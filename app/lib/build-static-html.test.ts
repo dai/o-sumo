@@ -42,7 +42,7 @@ describe('buildStaticHtmlViews', () => {
       imageHeight: 630,
       imageAlt: 'o-sumo 力士プロフィールページのOGP画像',
     };
-    const staticHtml = '<div id="seo-static-content" class="sr-only" data-o-sumo-seo="static"><div><dt>出身地</dt><dd>石川県</dd></div></div>';
+    const staticHtml = '<div id="seo-static-content" data-o-sumo-seo="static"><div><dt>出身地</dt><dd>石川県</dd></div></div>';
     const first = injectStaticPageHtml(template, metadata, staticHtml);
     const second = injectStaticPageHtml(first, metadata, staticHtml);
 
@@ -65,6 +65,9 @@ describe('buildStaticHtmlViews', () => {
       const rikishiHtml = readFileSync(join(tempOut, 'rikishi/4227/index.html'), 'utf8');
       expect(rikishiHtml).toContain('<title>大の里 | 力士プロフィール | o-sumo</title>');
       expect(rikishiHtml).toContain('<link rel="canonical" href="https://osada.us/rikishi/4227/"');
+      expect(rikishiHtml).toContain('id="seo-static-content"');
+      expect(rikishiHtml).toContain('data-o-sumo-seo="static"');
+      expect(rikishiHtml).not.toContain('class="sr-only"');
       expect(rikishiHtml).toContain('石川県河北郡津幡町');
       expect(rikishiHtml).toContain('令和五年五月場所');
       expect(rikishiHtml).toContain('201勝 72敗 26休');
@@ -78,9 +81,10 @@ describe('buildStaticHtmlViews', () => {
       expect(gyojiHtml).toContain('木村 庄之助');
       expect(gyojiHtml).toContain('春日野');
 
+      // Root index.html stays clean as the PWA/SPA fallback shell; _middleware.ts
+      // injects `/` static body text for crawlers dynamically.
       const homeHtml = readFileSync(join(tempOut, 'index.html'), 'utf8');
-      expect(homeHtml).toContain('data-o-sumo-seo="static"');
-      expect(homeHtml).toContain('/202611-banzuke/');
+      expect(homeHtml).not.toContain('data-o-sumo-seo="static"');
     } finally {
       rmSync(tempOut, { recursive: true, force: true });
     }

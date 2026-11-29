@@ -254,7 +254,7 @@ describe('buildSeoNoscriptHtml', () => {
     const html = await buildSeoStaticContainerHtml('/rikishi/4227/', '大の里 | 力士プロフィール | o-sumo', ctx);
     expect(html).not.toBeNull();
     expect(html).toContain('id="seo-static-content"');
-    expect(html).toContain('class="sr-only"');
+    expect(html).not.toContain('class="sr-only"');
     expect(html).toContain('data-o-sumo-seo="static"');
     expect(html).not.toContain('<noscript');
     expect(html).toContain('石川県河北郡津幡町');
