@@ -347,6 +347,11 @@ describe('onRequest SEO routing for sitemap-targeted HTML routes', () => {
         });
       }
       expect(appendedHtml).toContain('<meta name="robots" content="noindex" />');
+      const staticRemoval = spy.rewriters[0].registrations.find((r) => r.selector === '[data-o-sumo-seo="static"]');
+      expect(staticRemoval).toBeDefined();
+      const removeSpy = vi.fn();
+      (staticRemoval!.handlers.element as (el: { remove: () => void }) => void)({ remove: removeSpy });
+      expect(removeSpy).toHaveBeenCalledTimes(1);
     } finally {
       spy.restore();
     }

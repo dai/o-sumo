@@ -65,6 +65,27 @@ function AppShell() {
   const { t } = useTranslation('common')
   const archiveHubRoutes = getArchiveHubRouteDefinitions()
 
+  React.useEffect(() => {
+    const staticEl = document.getElementById('seo-static-content')
+    if (!staticEl) return
+    const mainEl = document.getElementById('main-content')
+    if (!mainEl) return
+
+    const removeIfReady = () => {
+      if (mainEl.querySelector('.route-loading, [aria-busy="true"]')) return false
+      if (mainEl.children.length === 0) return false
+      staticEl.remove()
+      return true
+    }
+
+    if (removeIfReady()) return
+    const observer = new MutationObserver(() => {
+      if (removeIfReady()) observer.disconnect()
+    })
+    observer.observe(mainEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['aria-busy', 'class'] })
+    return () => observer.disconnect()
+  }, [])
+
   return (
     <BrowserRouter>
       <AuthSessionProvider>
