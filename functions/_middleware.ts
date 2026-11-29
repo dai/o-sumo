@@ -211,6 +211,11 @@ export function rewritePageMetadataWithNoscript(
       element: (element: any) =>
         element.append(`<meta name="robots" content="${robotsContent}" />`, { html: true }),
     });
+    if (metadata.robots.includes('noindex')) {
+      rewriter.on('[data-o-sumo-seo="static"]', {
+        element: (element: any) => element.remove(),
+      });
+    }
   }
   if (noscriptHtml) {
     rewriter.on('body', {
@@ -326,12 +331,18 @@ export const onRequest = async (context: any): Promise<Response> => {
     }
   }
 
-  const noscriptContext: SeoNoscriptContext = {
-    fetchJson: async (path: string) => {
+  const fetchAssetJson = async (path: string): Promise<unknown> => {
+    try {
       const r = await context.env.ASSETS.fetch(new URL(path, requestUrl));
-      if (!r.ok) return null;
-      return r.json();
-    },
+      if (!r.ok || r.bodyUsed) return null;
+      return await r.json();
+    } catch {
+      return null;
+    }
+  };
+
+  const noscriptContext: SeoNoscriptContext = {
+    fetchJson: fetchAssetJson,
   };
 
   const collection = shareCollectionForPath(requestUrl.pathname);
@@ -396,9 +407,7 @@ export const onRequest = async (context: any): Promise<Response> => {
           // to avoid a duplicate `/api/v1/*.json` request on every bot hit.
           const expected = `/api/v1/${collection}.json`;
           if (path === expected) return payload;
-          const r = await context.env.ASSETS.fetch(new URL(path, requestUrl));
-          if (!r.ok) return null;
-          return r.json();
+          return fetchAssetJson(path);
         },
       }
     : noscriptContext;

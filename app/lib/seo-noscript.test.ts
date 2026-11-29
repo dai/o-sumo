@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { buildSeoNoscriptHtml, type SeoNoscriptContext } from './seo-noscript';
+import { buildSeoNoscriptHtml, buildSeoStaticContainerHtml, type SeoNoscriptContext } from './seo-noscript';
 import { getAllArchiveRouteConfigs, getDayPath } from './torikumi-routes';
 import { CURRENT_BASHO_ID } from './current-basho';
 
@@ -246,5 +246,47 @@ describe('buildSeoNoscriptHtml', () => {
   it('returns null for /rikishi/{not-a-number}/', async () => {
     const ctx = makeContext({});
     expect(await buildSeoNoscriptHtml('/rikishi/abc/', '...', ctx)).toBeNull();
+  });
+
+  it('renders full rikishi profile fields from /api/v1/rikishi/{id}.json', async () => {
+    const detail = JSON.parse(readFileSync(join(process.cwd(), 'public/api/v1/rikishi/4227.json'), 'utf8'));
+    const ctx = makeContext({ '/api/v1/rikishi/4227.json': detail });
+    const html = await buildSeoStaticContainerHtml('/rikishi/4227/', '大の里 | 力士プロフィール | o-sumo', ctx);
+    expect(html).not.toBeNull();
+    expect(html).toContain('id="seo-static-content"');
+    expect(html).toContain('class="sr-only"');
+    expect(html).toContain('data-o-sumo-seo="static"');
+    expect(html).not.toContain('<noscript');
+    expect(html).toContain('石川県河北郡津幡町');
+    expect(html).toContain('190cm');
+    expect(html).toContain('188kg');
+    expect(html).toContain('令和五年五月場所');
+    expect(html).toContain('201勝 72敗 26休');
+  });
+
+  it('renders full official profile fields from /api/v1/gyoji/{id}.json', async () => {
+    const detail = JSON.parse(readFileSync(join(process.cwd(), 'public/api/v1/gyoji/1987.json'), 'utf8'));
+    const ctx = makeContext({ '/api/v1/gyoji/1987.json': detail });
+    const html = await buildSeoStaticContainerHtml('/gyoji/1987/', '木村 庄之助 | 行司プロフィール | o-sumo', ctx);
+    expect(html).not.toBeNull();
+    expect(html).toContain('森田 善光');
+    expect(html).toContain('春日野');
+    expect(html).toContain('神奈川県横浜市鶴見区');
+    expect(html).toContain('1979-09');
+  });
+
+  it('excludes /my-rikishi/ and renders public informational pages', async () => {
+    const ctx = makeContext({});
+    expect(await buildSeoStaticContainerHtml('/my-rikishi/', 'マイ力士 | o-sumo', ctx)).toBeNull();
+    for (const [path, keyword] of [
+      ['/compare/', '合口'],
+      ['/analytics/', '集計'],
+      ['/about/', '日本相撲協会'],
+      ['/privacy/', 'Google'],
+      ['/terms/', '利用条件'],
+    ] as const) {
+      const html = await buildSeoStaticContainerHtml(path, `${path} | o-sumo`, ctx);
+      expect(html).toContain(keyword);
+    }
   });
 });
