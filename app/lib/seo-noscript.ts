@@ -2,12 +2,11 @@
  * Server-side and build-time SEO body builders for initial HTML.
  *
  * Used in two places:
- * - Build-time static HTML generation (`scripts/build_static_html.ts`) embeds
- *   `<div id="seo-static-content" class="sr-only" data-o-sumo-seo="static">`
- *   into per-route HTML files so static HTML extractors and crawlers read full
- *   page text without altering the SPA layout.
- * - Cloudflare Pages Functions middleware (`functions/_middleware.ts`) injects
- *   `<noscript data-o-sumo-seo="noscript">` as fallback markup for dynamic routes.
+ * - Build-time static HTML generation (`scripts/build_static_html.ts`) and
+ *   Cloudflare Pages Functions middleware (`functions/_middleware.ts`) emit
+ *   `<div id="seo-static-content" data-o-sumo-seo="static">` as normal visible
+ *   markup for crawlers and static extractors; middleware strips it for
+ *   browser navigations so human visitors only see the SPA.
  */
 
 import { KIMARITE_LIST, type Kimarite } from './kimarite-data';
@@ -229,7 +228,7 @@ function wrapNoscript(innerHtml: string): string {
 }
 
 function wrapStaticContainer(innerHtml: string): string {
-  return `<div id="seo-static-content" class="sr-only" data-o-sumo-seo="static">${innerHtml}</div>`;
+  return `<div id="seo-static-content" data-o-sumo-seo="static">${innerHtml}</div>`;
 }
 
 function renderUpdated(updatedAt: string | undefined): string {

@@ -3,10 +3,11 @@
  *
  * Invoked by `vite.config.ts` (`staticHtmlPlugin`) during `vite build` before
  * VitePWA generates the service worker precache manifest. For each public
- * route (excluding `/my-rikishi/`), this writes `<route>/index.html` (and
- * updates root `index.html`) with per-page metadata and a visually-hidden
- * `<div id="seo-static-content" class="sr-only" data-o-sumo-seo="static">`
+ * sub-route (excluding `/` and `/my-rikishi/`), this writes `<route>/index.html`
+ * with per-page metadata and a `<div id="seo-static-content" data-o-sumo-seo="static">`
  * container so static HTML extractors and crawlers receive full body text.
+ * Root `index.html` stays clean as the PWA/SPA fallback shell while `_middleware.ts`
+ * injects `/` body text dynamically for crawlers.
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -223,6 +224,10 @@ export async function writeStaticHtmlViews(
   const skipped: string[] = [];
 
   for (const pathname of routes) {
+    if (pathname === '/') {
+      skipped.push(pathname);
+      continue;
+    }
     const pageMeta = resolvePageMeta(pathname);
     if (pageMeta.isNotFound || pageMeta.robots?.includes('noindex')) {
       skipped.push(pathname);
