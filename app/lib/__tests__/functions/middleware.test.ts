@@ -668,14 +668,11 @@ describe('onRequest SEO visible body injection and edge stripping', () => {
     }
   });
 
-  it('keeps exactly one static block for Cloudflare AI Search on the experiment profile', async () => {
+  it('injects visible profile markup on /rikishi/{id}/ using the share payload', async () => {
     const spy = installHtmlRewriterSpy();
-    const logSpy = vi.spyOn(console, 'info').mockImplementation(() => {});
     try {
       const payload = { rikishi: [{ id: 4227, name: '大の里', yomi: 'おおのさと', currentRank: '横綱' }] };
-      const request = new Request('https://osada.us/rikishi/4227/', {
-        headers: { Accept: 'text/html', 'User-Agent': 'Cloudflare-AI-Search' },
-      });
+      const request = new Request('https://osada.us/rikishi/4227/', { headers: { Accept: 'text/html' } });
       const mockFetch = vi.fn().mockResolvedValue(new Response(JSON.stringify(payload), { status: 200 }));
       const mockNext = vi.fn().mockResolvedValue(makeHtmlResponse());
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -687,52 +684,31 @@ describe('onRequest SEO visible body injection and edge stripping', () => {
       await onRequest(context);
 
       expect(spy.rewriters).toHaveLength(1);
-      const staticPresence = spy.rewriters[0].registrations.find((r) => r.selector === '[data-o-sumo-seo="static"]');
-      expect(staticPresence).toBeDefined();
+      const staticRemoval = spy.rewriters[0].registrations.find((r) => r.selector === '[data-o-sumo-seo="static"]');
+      expect(staticRemoval).toBeDefined();
       const bodyReg = spy.rewriters[0].registrations.find((r) => r.selector === 'body');
-      expect(bodyReg).toBeDefined();
-      let onEndTag: ((tag: { before: (content: string, options?: { html?: boolean }) => void }) => void) | undefined;
-      let injected = '';
+      let appended = '';
+      const fakeBody = {
+        setInnerContent: () => {},
+        setAttribute: () => {},
+        append: (content: string, options?: { html?: boolean }) => {
+          if (options?.html) appended = content;
+        },
+      };
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      (bodyReg!.handlers.element as any)({ onEndTag: (handler: typeof onEndTag) => { onEndTag = handler; } });
-      onEndTag!({ before: (content) => { injected = content; } });
-      expect(injected).toContain('id="seo-static-content"');
-      expect(injected).toContain('大の里');
-      // When a built block is present, the same end-tag handler must not add a second copy.
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      (staticPresence!.handlers.element as any)({});
-      onEndTag = undefined;
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      (bodyReg!.handlers.element as any)({ onEndTag: (handler: typeof onEndTag) => { onEndTag = handler; } });
-      const before = vi.fn();
-      onEndTag!({ before });
-      expect(before).not.toHaveBeenCalled();
-      expect(logSpy).toHaveBeenNthCalledWith(2, '[AI Search strip experiment]', expect.objectContaining({
-        phase: 'content-decision',
-        existingStaticContent: false,
-        runtimeFallbackInjected: true,
-      }));
-      expect(logSpy).toHaveBeenNthCalledWith(3, '[AI Search strip experiment]', expect.objectContaining({
-        phase: 'content-decision',
-        existingStaticContent: true,
-        runtimeFallbackInjected: false,
-      }));
-      expect(logSpy).toHaveBeenCalledWith('[AI Search strip experiment]', expect.objectContaining({
-        phase: 'request',
-        userAgent: 'Cloudflare-AI-Search',
-        wouldInjectStaticBody: true,
-        runtimeInjectionOnlyIfMissing: true,
-        staticContentRemovalSkipped: true,
-      }));
+      (bodyReg!.handlers.element as any)(fakeBody);
+      expect(appended).toContain('data-o-sumo-seo="static"');
+      expect(appended).not.toContain('<noscript');
+      expect(appended).not.toContain('sr-only');
+      expect(appended).toContain('大の里');
+      expect(appended).toContain('力士プロフィール');
     } finally {
       spy.restore();
-      logSpy.mockRestore();
     }
   });
 
-  it('preserves static content on the AI Search experiment profile for browser navigation requests', async () => {
+  it('strips static content and skips body injection on browser navigation requests', async () => {
     const spy = installHtmlRewriterSpy();
-    const logSpy = vi.spyOn(console, 'info').mockImplementation(() => {});
     try {
       const payload = { rikishi: [{ id: 4227, name: '大の里', yomi: 'おおのさと', currentRank: '横綱' }] };
       const request = new Request('https://osada.us/rikishi/4227/', {
@@ -750,124 +726,8 @@ describe('onRequest SEO visible body injection and edge stripping', () => {
       await onRequest({ request, env: { ASSETS: { fetch: mockFetch } }, next: mockNext } as any);
 
       expect(spy.rewriters).toHaveLength(1);
-      const staticPresence = spy.rewriters[0].registrations.find((r) => r.selector === '[data-o-sumo-seo="static"]');
-      expect(staticPresence).toBeDefined();
-      const bodyReg = spy.rewriters[0].registrations.find((r) => r.selector === 'body');
-      expect(bodyReg).toBeDefined();
-      let onEndTag: ((tag: { before: (content: string, options?: { html?: boolean }) => void }) => void) | undefined;
-      let injected = '';
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      (bodyReg!.handlers.element as any)({ onEndTag: (handler: typeof onEndTag) => { onEndTag = handler; } });
-      onEndTag!({ before: (content) => { injected = content; } });
-      expect(injected).toContain('id="seo-static-content"');
-      expect(injected).toContain('大の里');
-      expect(logSpy).toHaveBeenNthCalledWith(2, '[AI Search strip experiment]', expect.objectContaining({
-        phase: 'content-decision',
-        existingStaticContent: false,
-        runtimeFallbackInjected: true,
-      }));
-      expect(logSpy).toHaveBeenCalledWith('[AI Search strip experiment]', expect.objectContaining({
-        phase: 'request',
-        userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/130.0.0.0 Safari/537.36',
-        secFetchMode: 'navigate',
-        secFetchDest: 'document',
-        secFetchSite: 'none',
-        wouldInjectStaticBody: false,
-        runtimeInjectionOnlyIfMissing: true,
-        staticContentRemovalSkipped: true,
-      }));
-    } finally {
-      spy.restore();
-      logSpy.mockRestore();
-    }
-  });
-
-  it('does not duplicate the built static block on the AI Search experiment profile', async () => {
-    const spy = installHtmlRewriterSpy();
-    const logSpy = vi.spyOn(console, 'info').mockImplementation(() => {});
-    try {
-      const payload = { rikishi: [{ id: 4227, name: '大の里', yomi: 'おおのさと', currentRank: '横綱' }] };
-      const request = new Request('https://osada.us/rikishi/4227/', {
-        headers: { 'User-Agent': 'Cloudflare-AI-Search' },
-      });
-      const mockFetch = vi.fn().mockResolvedValue(new Response(JSON.stringify(payload), { status: 200 }));
-      const mockNext = vi.fn().mockResolvedValue(makeHtmlResponse('<html><body><div id="seo-static-content" data-o-sumo-seo="static"></div></body></html>'));
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      await onRequest({ request, env: { ASSETS: { fetch: mockFetch } }, next: mockNext } as any);
-
-      const staticPresence = spy.rewriters[0].registrations.find((r) => r.selector === '[data-o-sumo-seo="static"]');
-      const bodyReg = spy.rewriters[0].registrations.find((r) => r.selector === 'body');
-      expect(staticPresence).toBeDefined();
-      expect(bodyReg).toBeDefined();
-      let onEndTag: ((tag: { before: (content: string, options?: { html?: boolean }) => void }) => void) | undefined;
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      (bodyReg!.handlers.element as any)({ onEndTag: (handler: typeof onEndTag) => { onEndTag = handler; } });
-      // Simulate the static selector firing as the existing body passes through.
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      (staticPresence!.handlers.element as any)({});
-      const before = vi.fn();
-      onEndTag!({ before });
-      expect(before).not.toHaveBeenCalled();
-      expect(logSpy).toHaveBeenNthCalledWith(2, '[AI Search strip experiment]', expect.objectContaining({
-        phase: 'content-decision',
-        existingStaticContent: true,
-        runtimeFallbackInjected: false,
-      }));
-    } finally {
-      spy.restore();
-      logSpy.mockRestore();
-    }
-  });
-
-  it('continues stripping static content on other profile pages for browser navigation requests', async () => {
-    const spy = installHtmlRewriterSpy();
-    const logSpy = vi.spyOn(console, 'info').mockImplementation(() => {});
-    try {
-      const request = new Request('https://osada.us/rikishi/111/', {
-        headers: {
-          'User-Agent': 'Mozilla/5.0 Chrome/130.0.0.0 Safari/537.36',
-          'Sec-Fetch-Dest': 'document',
-          'Sec-Fetch-Mode': 'navigate',
-          'Sec-Fetch-Site': 'same-origin',
-        },
-      });
-      const payload = { rikishi: [{ id: 111, name: 'test', yomi: 'test', currentRank: '前頭' }] };
-      const mockFetch = vi.fn().mockResolvedValue(new Response(JSON.stringify(payload), { status: 200 }));
-      const mockNext = vi.fn().mockResolvedValue(makeHtmlResponse());
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      await onRequest({ request, env: { ASSETS: { fetch: mockFetch } }, next: mockNext } as any);
-
-      expect(spy.rewriters).toHaveLength(1);
       expect(spy.rewriters[0].registrations.find((r) => r.selector === '[data-o-sumo-seo="static"]')).toBeDefined();
       expect(spy.rewriters[0].registrations.find((r) => r.selector === 'body')).toBeUndefined();
-      expect(logSpy).not.toHaveBeenCalled();
-    } finally {
-      spy.restore();
-      logSpy.mockRestore();
-    }
-  });
-
-  it('continues replacing static content with runtime profile markup for crawlers on other profiles', async () => {
-    const spy = installHtmlRewriterSpy();
-    try {
-      const payload = { rikishi: [{ id: 3842, name: '豊昇龍', yomi: 'ほうしょうりゅう', currentRank: '横綱' }] };
-      const request = new Request('https://osada.us/rikishi/3842/', {
-        headers: { 'User-Agent': 'Cloudflare-AI-Search' },
-      });
-      const mockFetch = vi.fn().mockResolvedValue(new Response(JSON.stringify(payload), { status: 200 }));
-      const mockNext = vi.fn().mockResolvedValue(makeHtmlResponse());
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      await onRequest({ request, env: { ASSETS: { fetch: mockFetch } }, next: mockNext } as any);
-
-      const staticRemoval = spy.rewriters[0].registrations.find((r) => r.selector === '[data-o-sumo-seo="static"]');
-      const bodyReg = spy.rewriters[0].registrations.find((r) => r.selector === 'body');
-      expect(staticRemoval).toBeDefined();
-      expect(bodyReg).toBeDefined();
-      let appended = '';
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      (bodyReg!.handlers.element as any)({ append: (content: string) => { appended = content; } });
-      expect(appended).toContain('id="seo-static-content"');
-      expect(appended).toContain('豊昇龍');
     } finally {
       spy.restore();
     }
