@@ -1,3 +1,24 @@
+# AI Search 本文除去条件の切り分け実験 (2026-11-30)
+
+- [x] `origin/docs/ai-search-strip-experiment` を取得して手順書を読み、`origin/main` から `codex/ai-search-strip-experiment` を新規作成する。
+- [x] `/rikishi/4227/` だけ静的本文の除去を止め、他パスのブラウザー向け除去を維持する。
+- [x] 対象パスの User-Agent、Sec-Fetch、分類判定、既存本文の有無、補完注入の実施有無、除去スキップを一時ログに記録する。
+- [x] 対象 middleware テスト、全テスト、型検査、ビルドを実行する。
+- [ ] デプロイ後、新規 AI Search インスタンスの初回クロールで `/rikishi/4227/` のチャンク本文を確認する。
+
+### Review
+
+- User-Agent / Sec-Fetch に関係なく `/rikishi/4227/` の既存静的本文を保持し、元の応答に本文ブロックがないときだけ runtime で補う。要求時ログに加え、本文有無と補完結果も記録する。
+- 他のプロフィールはこれまでどおり、ブラウザー向けリクエストで静的本文を除去する。
+- 対象パス限定の診断ログでクロール時の User-Agent / Sec-Fetch と判定を観測できる。ログは実験用であり、恒常運用前に除去する。
+- `npm test -- app/lib/__tests__/functions/middleware.test.ts`: 83 tests passed. `npm test`: 118 files / 1036 tests passed. `npm run typecheck`、`npm run build`、`git diff --check` も成功。
+- ビルド成果物 `dist/rikishi/4227/index.html` に `#seo-static-content` が存在し、出身地と通算成績を含むことを確認。
+- Wrangler Pages dev の HTTP 応答で対象ページは browser / Cloudflare-AI-Search 相当ともブロック1件、出身地・通算成績あり。対照 `/rikishi/3842/` は browser 相当でブロック0件、Cloudflare-AI-Search 相当で1件。ローカルの対象応答は SPA シェルだったためログは `existingStaticContent: false` / `runtimeFallbackInjected: true`。本番クロールのログではこの経路と既存本文保持を区別できる。
+- Cloudflare へのデプロイ、新規インスタンス作成、初回クロール確認は未実施。
+- Final review: 独立レビューで Critical / Important 指摘なし、実験差分はマージ可能と評価。
+- Final: minor (deferred): 補完 HTML を生成できない場合は `content-decision` ログが出ず、`request` ログだけでは本文処理の判定が保留になる。
+- Ruling: 対象パスでは既存本文を保持し、不在時のみ runtime 注入する — Pages の実配信が SPA シェルを返す経路でも本文を確保し、既存ブロックとの重複を避けるため — HTMLRewriter の既存ブロック検出が失敗すると重複または欠落が起こる可能性がある。
+
 # My Rikishi Production rollout (2026-10-26)
 
 - [x] Owner approved production rollout (gate opened).
