@@ -208,15 +208,7 @@ export function rewritePageMetadataWithNoscript(
   response: Response,
   metadata: PageMetadataForRewrite,
   noscriptHtml: string | null,
-  options: {
-    removeStaticContent?: boolean;
-    injectStaticContentIfMissing?: boolean;
-    onStaticContentDecision?: (decision: { existingStaticContent: boolean; runtimeFallbackInjected: boolean }) => void;
-  } = {},
 ) {
-  const removeStaticContent = options.removeStaticContent ?? true;
-  const injectStaticContentIfMissing = options.injectStaticContentIfMissing ?? false;
-  let hasStaticContent = false;
   const canonicalHref = escapeHtmlAttribute(metadata.canonicalUrl);
   const imageAlt = escapeHtmlAttribute(metadata.imageAlt);
   const imageWidth = String(metadata.imageWidth);
@@ -241,18 +233,12 @@ export function rewritePageMetadataWithNoscript(
       element: (element: any) =>
         element.append(`<link rel="canonical" href="${canonicalHref}" data-o-sumo-seo="canonical" />`, { html: true }),
     })
+    .on('[data-o-sumo-seo="static"]', {
+      element: (element: any) => element.remove(),
+    })
     .on('[data-o-sumo-seo="noscript"]', {
       element: (element: any) => element.remove(),
     });
-  if (removeStaticContent) {
-    rewriter.on('[data-o-sumo-seo="static"]', {
-      element: (element: any) => element.remove(),
-    });
-  } else if (injectStaticContentIfMissing) {
-    rewriter.on('[data-o-sumo-seo="static"]', {
-      element: () => { hasStaticContent = true; },
-    });
-  }
   if (metadata.robots) {
     const robotsContent = escapeHtmlAttribute(metadata.robots);
     rewriter.on('head', {
@@ -261,22 +247,9 @@ export function rewritePageMetadataWithNoscript(
     });
   }
   if (noscriptHtml) {
-    if (injectStaticContentIfMissing) {
-      rewriter.on('body', {
-        element: (element: any) => element.onEndTag((tag: any) => {
-          const runtimeFallbackInjected = !hasStaticContent;
-          if (runtimeFallbackInjected) tag.before(noscriptHtml, { html: true });
-          options.onStaticContentDecision?.({
-            existingStaticContent: hasStaticContent,
-            runtimeFallbackInjected,
-          });
-        }),
-      });
-    } else {
-      rewriter.on('body', {
-        element: (element: any) => element.append(noscriptHtml, { html: true }),
-      });
-    }
+    rewriter.on('body', {
+      element: (element: any) => element.append(noscriptHtml, { html: true }),
+    });
   }
   const transformed = rewriter.transform(response);
   const headers = prepareShareMetadataHeaders(transformed.headers);
@@ -412,25 +385,6 @@ export const onRequest = async (context: any): Promise<Response> => {
   };
 
   const includeStaticBody = shouldInjectSeoStaticContent(context.request);
-  const preserveStaticBodyForExperiment = requestUrl.pathname === '/rikishi/4227/';
-  const experimentLogContext = preserveStaticBodyForExperiment
-    ? {
-      pathname: requestUrl.pathname,
-      userAgent: context.request.headers.get('User-Agent') ?? '',
-      secFetchMode: context.request.headers.get('Sec-Fetch-Mode') ?? '',
-      secFetchDest: context.request.headers.get('Sec-Fetch-Dest') ?? '',
-      secFetchSite: context.request.headers.get('Sec-Fetch-Site') ?? '',
-      wouldInjectStaticBody: includeStaticBody,
-      runtimeInjectionOnlyIfMissing: true,
-    }
-    : null;
-  if (experimentLogContext) {
-    console.info('[AI Search strip experiment]', {
-      phase: 'request',
-      ...experimentLogContext,
-      staticContentRemovalSkipped: true,
-    });
-  }
 
   const collection = shareCollectionForPath(requestUrl.pathname);
   if (!collection) {
@@ -500,7 +454,7 @@ export const onRequest = async (context: any): Promise<Response> => {
         },
       }
     : noscriptContext;
-  const seoBodyHtml = (includeStaticBody || preserveStaticBodyForExperiment)
+  const seoBodyHtml = includeStaticBody
     ? await buildSeoStaticContainerHtml(requestUrl.pathname, override.title, noscriptContextForProfile)
     : null;
   const pageMeta = resolvePageMeta(requestUrl.pathname);
@@ -508,16 +462,5 @@ export const onRequest = async (context: any): Promise<Response> => {
     response,
     shareOverrideToMetadata(override, pageMeta.image),
     seoBodyHtml,
-    {
-      removeStaticContent: !preserveStaticBodyForExperiment,
-      injectStaticContentIfMissing: preserveStaticBodyForExperiment,
-      onStaticContentDecision: experimentLogContext
-        ? (decision) => console.info('[AI Search strip experiment]', {
-            phase: 'content-decision',
-            ...experimentLogContext,
-            ...decision,
-          })
-        : undefined,
-    },
   );
 };
