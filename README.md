@@ -363,7 +363,7 @@ GitHub Actions では取組予定、取組結果、ニュースを別々に取�
 
 - test runner: Vitest
 - component test: Testing Library
-- workflow: `.github/workflows/test.yml`
+- workflow: `.github/workflows/ci.yml`
 
 現在の主な対象:
 

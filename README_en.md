@@ -367,7 +367,7 @@ Workflows:
 
 - test runner: Vitest
 - component testing: Testing Library
-- workflow: `.github/workflows/test.yml`
+- workflow: `.github/workflows/ci.yml`
 
 Current main coverage:
 

@@ -148,7 +148,7 @@ See the [basho scheduling runbook](./scripts/ci/README.md) for enabling cron and
 
 ### Tests
 
-- Workflow: `.github/workflows/test.yml`
+- Workflow: `.github/workflows/ci.yml`
 - Runs on pull requests and pushes to `main`, `codex/**`, and `automation/data-updates`
 - Steps:
   - `npm ci`

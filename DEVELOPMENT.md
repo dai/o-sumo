@@ -148,7 +148,7 @@ npx wrangler pages deploy dist --project-name o-sumo --branch main
 
 ### テスト
 
-- Workflow: `.github/workflows/test.yml`
+- Workflow: `.github/workflows/ci.yml`
 - PR と `main` / `codex/**` / `automation/data-updates` push で実行
 - 実行内容:
   - `npm ci`
