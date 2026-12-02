@@ -4,6 +4,7 @@
   "description": "大相撲、 All about the OO-SUMO.",
   "scripts": {
     "dev": "vite dev --port 3001",
+    "dev:cloud": "vite dev --host 0.0.0.0 --port 3001",
     "build": "vite build",
     "build:matchups": "node scripts/build-compare-ogp-matchups.mjs",
     "images:rikishi": "node scripts/optimize_rikishi_images.mjs",

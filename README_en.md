@@ -37,6 +37,8 @@ Sumo data has been available to end users through MCP since November 4, 2026. [S
 - API changelog: [docs/api/changelog.md](./docs/api/changelog.md) / [docs/api/changelog.en.md](./docs/api/changelog.en.md)
 - Rikishi profile and matchup refresh runbook: [docs/rikishi-profile-refresh-runbook.md](./docs/rikishi-profile-refresh-runbook.md)
 - Gyoji and yobidashi refresh runbook: [docs/official-profile-refresh-runbook.md](./docs/official-profile-refresh-runbook.md)
+- Cloud workstation (Cursor / Codex): [docs/cloud-dev.en.md](./docs/cloud-dev.en.md) / [AGENTS.md](./AGENTS.md)
+- Cloud workstation and iPhone access: [docs/cloud-iphone-runbook.en.md](./docs/cloud-iphone-runbook.en.md)
 - Agent guide: [docs/agent-ready.md](./docs/agent-ready.md)
 
 ## Overview
@@ -365,7 +367,7 @@ Workflows:
 
 - test runner: Vitest
 - component testing: Testing Library
-- workflow: `.github/workflows/test.yml`
+- workflow: `.github/workflows/ci.yml`
 
 Current main coverage:
 

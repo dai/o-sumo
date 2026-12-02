@@ -268,6 +268,9 @@ export default defineConfig({
   },
   server: {
     port: 3001,
+    watch: {
+      ignored: ['**/app/lib/archive-route-index.generated.ts'],
+    },
   },
   test: {
     environment: 'jsdom',

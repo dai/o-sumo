@@ -1,5 +1,6 @@
 # Dependencies
 node_modules/
+.venv/
 pnpm-lock.yaml
 yarn.lock
 Mode=Exclusive
@@ -13,7 +14,9 @@ build/
 .env
 .env.local
 .env.*.local
-.dev.vars*
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
 
 # IDE
 .vscode/
