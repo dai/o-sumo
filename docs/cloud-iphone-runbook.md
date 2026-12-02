@@ -44,7 +44,14 @@ bash scripts/setup_cloud_dev.sh
 
 Git push が必要なら箱で `gh auth login` と `gh auth setup-git`。Instabox org Secret の `GH_TOKEN` / `GITHUB_TOKEN` を使う場合も credential helper は別途必要。
 
-Cloudflare は `npx wrangler login` か箱の環境の `CLOUDFLARE_API_TOKEN`。ローカル D1 は [wrangler.toml](../wrangler.toml) の `o-sumo-my-rikishi-local` を使う。実データベース ID をリポジトリに書かない。
+Cloudflare は箱の中でプロジェクト同梱の Wrangler を使う。普通の `wrangler login` は `localhost:8976` へコールバックするので Instabox では失敗する。デバイス認可にする:
+
+```bash
+cd /data/workspace/o-sumo
+./node_modules/.bin/wrangler login --device --browser false
+```
+
+表示された `https://dash.cloudflare.com/oauth2/device/verify` を PC か iPhone のブラウザで開き、コードを入れる。成功確認は `./node_modules/.bin/wrangler whoami`（値は出さない）。代替は箱の環境の `CLOUDFLARE_API_TOKEN`。ローカル D1 は [wrangler.toml](../wrangler.toml) の `o-sumo-my-rikishi-local` を使う。実データベース ID をリポジトリに書かない。
 
 `.dev.vars` は gitignore 済み。雛形は [.dev.vars.example](../.dev.vars.example)。本番の `GOOGLE_CLIENT_SECRET` と `AUTH_SESSION_SECRET` をコピーしない。署名鍵は Instabox org Secret に入れない（HTTPS ヘッダ置換しかできない）。
 

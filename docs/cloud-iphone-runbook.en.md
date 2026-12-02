@@ -27,7 +27,14 @@ npx --yes instabox@latest create --name o-sumo-dev --setup-file ./scripts/setup_
 
 ## Auth on the box (never print values)
 
-Use `gh auth login` and `gh auth setup-git` for pushes. Instabox org Secrets can hold `GH_TOKEN` / `GITHUB_TOKEN` but not signing keys. Use `npx wrangler login` or `CLOUDFLARE_API_TOKEN` for Cloudflare. Copy [.dev.vars.example](../.dev.vars.example) to gitignored `.dev.vars`. Do not copy production `GOOGLE_CLIENT_SECRET` or `AUTH_SESSION_SECRET`.
+Use `gh auth login` and `gh auth setup-git` for pushes. Instabox org Secrets can hold `GH_TOKEN` / `GITHUB_TOKEN` but not signing keys. Default `wrangler login` fails on Instabox because it callbacks to `localhost:8976`. Use the device grant from the project Wrangler:
+
+```bash
+cd /data/workspace/o-sumo
+./node_modules/.bin/wrangler login --device --browser false
+```
+
+Open `https://dash.cloudflare.com/oauth2/device/verify` on a phone or PC and enter the code. Confirm with `./node_modules/.bin/wrangler whoami`. `CLOUDFLARE_API_TOKEN` is the other option. Copy [.dev.vars.example](../.dev.vars.example) to gitignored `.dev.vars`. Do not copy production `GOOGLE_CLIENT_SECRET` or `AUTH_SESSION_SECRET`.
 
 ## Verify and open on iPhone
 
