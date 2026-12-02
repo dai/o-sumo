@@ -31,6 +31,9 @@ Notes:
 # Dev server
 npm run dev
 
+# Cloud workstation / LAN bind (iPhone: docs/cloud-iphone-runbook.en.md)
+npm run dev:cloud
+
 # Tests
 npm test
 
@@ -102,6 +105,8 @@ Useful local URLs:
 - `http://localhost:3001/{YYYYMMDD}-yotei`
 - `http://localhost:3001/kimarite`
 - `http://localhost:3001/analytics/`
+
+Cloud workstation and iPhone access: [docs/cloud-iphone-runbook.en.md](./docs/cloud-iphone-runbook.en.md). Production is `https://osada.us`. Branch checks use `https://<branch>.o-sumo.pages.dev`. Unpublished Vite uses Instabox `port publish` (no OAuth).
 
 ## Deploy
 
