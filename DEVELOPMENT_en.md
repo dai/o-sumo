@@ -106,7 +106,7 @@ Useful local URLs:
 - `http://localhost:3001/kimarite`
 - `http://localhost:3001/analytics/`
 
-Cloud workstation and iPhone access: [docs/cloud-iphone-runbook.en.md](./docs/cloud-iphone-runbook.en.md). Production is `https://osada.us`. Branch checks use `https://<branch>.o-sumo.pages.dev`. Unpublished Vite uses Instabox `port publish` (no OAuth).
+Cloud workstation (including Codex): [docs/cloud-dev.en.md](./docs/cloud-dev.en.md) and [AGENTS.md](./AGENTS.md). iPhone access: [docs/cloud-iphone-runbook.en.md](./docs/cloud-iphone-runbook.en.md). Production is `https://osada.us`. Branch checks use `https://<branch>.o-sumo.pages.dev`. Unpublished Vite uses Instabox `port publish` (no OAuth).
 
 ## Deploy
 

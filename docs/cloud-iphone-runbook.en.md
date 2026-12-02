@@ -4,6 +4,8 @@ Run the same o-sumo loop on Linux, then use iPhone Safari and GitHub Mobile away
 
 Japanese: [cloud-iphone-runbook.md](./cloud-iphone-runbook.md)
 
+The workstation itself (Codex and other clouds): [cloud-dev.en.md](./cloud-dev.en.md) and [skills/osumo-cloud-dev/SKILL.md](../skills/osumo-cloud-dev/SKILL.md).
+
 ## Split of roles
 
 - Production browsing and My Rikishi login: `https://osada.us` (`AUTH_ORIGIN`)

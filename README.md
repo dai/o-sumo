@@ -37,6 +37,7 @@ o-sumo は、大相撲の番付、取組、力士・行司・呼出名鑑を配�
 - API 変更履歴: [docs/api/changelog.md](./docs/api/changelog.md) / [docs/api/changelog.en.md](./docs/api/changelog.en.md)
 - 力士プロフィール・合い口更新手順: [docs/rikishi-profile-refresh-runbook.md](./docs/rikishi-profile-refresh-runbook.md)
 - 行司・呼出データ更新手順: [docs/official-profile-refresh-runbook.md](./docs/official-profile-refresh-runbook.md)
+- Cloud 作業機（Cursor / Codex）: [docs/cloud-dev.md](./docs/cloud-dev.md) / [AGENTS.md](./AGENTS.md)
 - Cloud 作業機と iPhone 操作: [docs/cloud-iphone-runbook.md](./docs/cloud-iphone-runbook.md)
 - エージェント向けガイド: [docs/agent-ready.md](./docs/agent-ready.md)
 

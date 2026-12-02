@@ -106,7 +106,7 @@ python scripts/update_sumo_data.py --torikumi-only --torikumi-scope schedule
 - `http://localhost:3001/kimarite`
 - `http://localhost:3001/analytics/`
 
-Cloud 作業機と iPhone からの確認・運用は [docs/cloud-iphone-runbook.md](./docs/cloud-iphone-runbook.md) を使う。本番は `https://osada.us`、ブランチは `https://<branch>.o-sumo.pages.dev`、未 push の Vite は Instabox の `port publish`（OAuth なし）。
+Cloud 作業機（Codex 含む）は [docs/cloud-dev.md](./docs/cloud-dev.md) と [AGENTS.md](./AGENTS.md)。iPhone からの確認・運用は [docs/cloud-iphone-runbook.md](./docs/cloud-iphone-runbook.md) を使う。本番は `https://osada.us`、ブランチは `https://<branch>.o-sumo.pages.dev`、未 push の Vite は Instabox の `port publish`（OAuth なし）。
 
 ## デプロイ
 

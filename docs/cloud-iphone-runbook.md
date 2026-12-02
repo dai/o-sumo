@@ -4,6 +4,8 @@ Windows ローカルと同じ作業を Linux 上で行い、外出時は iPhone 
 
 英語版: [cloud-iphone-runbook.en.md](./cloud-iphone-runbook.en.md)
 
+作業機そのもの（Codex / 他 Cloud からの接続含む）の正本は [cloud-dev.md](./cloud-dev.md) と [skills/osumo-cloud-dev/SKILL.md](../skills/osumo-cloud-dev/SKILL.md)。
+
 ## 役割分担
 
 - 本番閲覧とマイ力士ログイン: `https://osada.us`（`AUTH_ORIGIN` はここ）
