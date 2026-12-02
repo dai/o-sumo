@@ -31,6 +31,9 @@ Notes:
 # Dev server
 npm run dev
 
+# Cloud workstation / LAN bind (iPhone: docs/cloud-iphone-runbook.en.md)
+npm run dev:cloud
+
 # Tests
 npm test
 
@@ -103,6 +106,8 @@ Useful local URLs:
 - `http://localhost:3001/kimarite`
 - `http://localhost:3001/analytics/`
 
+Cloud workstation (including Codex): [docs/cloud-dev.en.md](./docs/cloud-dev.en.md) and [AGENTS.md](./AGENTS.md). iPhone access: [docs/cloud-iphone-runbook.en.md](./docs/cloud-iphone-runbook.en.md). Production is `https://osada.us`. Branch checks use `https://<branch>.o-sumo.pages.dev`. Unpublished Vite uses Instabox `port publish` (no OAuth).
+
 ## Deploy
 
 Use `wrangler pages deploy` for Cloudflare Pages.
@@ -143,7 +148,7 @@ See the [basho scheduling runbook](./scripts/ci/README.md) for enabling cron and
 
 ### Tests
 
-- Workflow: `.github/workflows/test.yml`
+- Workflow: `.github/workflows/ci.yml`
 - Runs on pull requests and pushes to `main`, `codex/**`, and `automation/data-updates`
 - Steps:
   - `npm ci`

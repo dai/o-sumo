@@ -1,9 +1,12 @@
 name: Test
 
 # Runs unit, type, blog, and build checks on PRs and protected branch pushes.
-# `automation/data-updates` keeps the bot's auto-generated update branch green.
+# GitHub blocks `pull_request_target` by default in public repos from 2026-12-02
+# (startup_failure, 0s, no jobs). This file is `ci.yml` so it is a new workflow
+# record; `.github/workflows/test.yml` on main still fires the blocked event
+# until this lands. `automation/data-updates` keeps the data-bot branch green.
 on:
-  pull_request_target:
+  pull_request:
   push:
     branches:
       - main
@@ -27,20 +30,12 @@ concurrency:
 
 jobs:
   test:
-    # SECURITY: For pull_request_target, only run when the PR originates from
-    # the same repository. A fork PR (`head.repo.full_name != repository`)
-    # could otherwise exfiltrate `secrets.GITHUB_TOKEN` via `actions/checkout`.
-    # Do NOT relax this guard without re-reading
-    # https://securitylab.github.com/research/github-actions-preventing-pwn-requests/.
-    if: github.event_name != 'pull_request_target' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 20
 
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ github.event_name == 'pull_request_target' && github.event.pull_request.head.sha || github.sha }}
 
       - name: Setup Node.js
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0

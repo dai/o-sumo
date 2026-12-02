@@ -80,8 +80,15 @@ class WorkflowConfigTest(unittest.TestCase):
         self.assertEqual(runs["Verify production freshness"]["if"],
                          "needs.publish.outputs.pushed != 'true'")
 
+    def test_test_workflow_runs_on_pull_request_not_target(self):
+        # pull_request_target is evaluated from the default branch and has been
+        # failing at GitHub startup (empty jobs). pull_request uses the PR head.
+        test_workflow = load("ci.yml")
+        self.assertIn("pull_request", test_workflow["on"])
+        self.assertNotIn("pull_request_target", test_workflow["on"])
+
     def test_test_workflow_ignores_data_only_pushes(self):
-        test_workflow = load("test.yml")
+        test_workflow = load("ci.yml")
         paths_ignore = set(test_workflow["on"]["push"].get("paths-ignore", []))
         expected_data_paths = {
             "app/lib/torikumi-data.ts",
