@@ -11,12 +11,12 @@ Windows ローカルと同じ o-sumo 作業を Linux 上で行う。公開サイ
 - Instabox 常設箱 `o-sumo-dev`（`agent-browser`、checkout `/data/workspace/o-sumo`）
 - `scripts/setup_cloud_dev.sh`（clone、`npm ci`、Python venv、placeholder `.dev.vars`）
 - `gh auth` と Wrangler OAuth（デバイス認可）。値は文書に書かない
+- PowerShell 7.5.4（linux-x64 tarball。`/usr/local/bin/pwsh`）
 - `npm run typecheck` / `npm test` / `npm run dev:cloud`（`0.0.0.0:3001`）
 - Cloudflare Pages Preview と GitHub Actions の `workflow_dispatch`
 
 まだ揃っていない / 意図的に載せないもの:
 
-- 箱の PowerShell 7（Debian 13 に `libicu74` が無く `.deb` が入らない）。`pwsh` 検証スクリプトは GitHub Actions か Cursor Cloud の Ubuntu で回す
 - 本番 Google OAuth / 本番 D1。`.dev.vars` はプレースホルダのみ。マイ力士ログイン検証は `https://osada.us` か Preview 専用クライアント
 - 製品をまたいだ Instabox ログイン。Cursor で承認したキーは Codex では使えない。Codex / Claude Code はそれぞれ `instabox login --agent` が必要
 - 無料枠は箱 1 台、アイドル約 30 分で pause

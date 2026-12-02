@@ -88,7 +88,6 @@ Long data jobs: GitHub Actions `workflow_dispatch`, not a 30-minute idle box.
 - Register Instabox URLs with Google OAuth
 - `instabox create` when `o-sumo-dev` already exists
 - Assume Cursor login works inside Codex (or the reverse)
-- Claim PowerShell works on Debian 13 Instabox (`pwsh` .deb needs libicu74; trixie does not provide it). Use GitHub Actions or Cursor Cloud Ubuntu for `pwsh` verify scripts
 
 ## Operator document
 

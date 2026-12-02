@@ -31,18 +31,24 @@ install_pwsh() {
     log "pwsh: $(pwsh -NoLogo -Command '$PSVersionTable.PSVersion.ToString()')"
     return
   fi
-  log "Installing PowerShell ${PWSH_VERSION}"
-  if have apt-get; then
-    root apt-get update -y
-    root apt-get install -y wget ca-certificates
-    local deb="powershell_${PWSH_VERSION}-1.deb_amd64.deb"
-    local url="https://github.com/PowerShell/PowerShell/releases/download/v${PWSH_VERSION}/${deb}"
-    wget -q -O "/tmp/${deb}" "$url"
-    root dpkg -i "/tmp/${deb}" || root apt-get install -y -f
-    rm -f "/tmp/${deb}"
+  log "Installing PowerShell ${PWSH_VERSION} (linux-x64 tarball; Debian .deb needs libicu74)"
+  if have wget || have apt-get; then
+    if have apt-get; then
+      root apt-get update -y
+      root apt-get install -y wget ca-certificates
+    fi
+    local tar="powershell-${PWSH_VERSION}-linux-x64.tar.gz"
+    local url="https://github.com/PowerShell/PowerShell/releases/download/v${PWSH_VERSION}/${tar}"
+    wget -q -O "/tmp/${tar}" "$url"
+    root mkdir -p /opt/microsoft/powershell/7
+    root tar -zxf "/tmp/${tar}" -C /opt/microsoft/powershell/7
+    root chmod +x /opt/microsoft/powershell/7/pwsh
+    root ln -sfn /opt/microsoft/powershell/7/pwsh /usr/local/bin/pwsh
+    rm -f "/tmp/${tar}"
+    log "pwsh: $(pwsh -NoLogo -Command '$PSVersionTable.PSVersion.ToString()')"
     return
   fi
-  log "WARNING: apt-get not found; install pwsh by hand"
+  log "WARNING: wget/apt-get not found; install pwsh by hand"
 }
 
 ensure_python_tools() {
