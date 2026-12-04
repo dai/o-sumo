@@ -1,0 +1,15 @@
+{
+  "tool_use_id": "call_function_vufjjq8w3xhh_3",
+  "agent_id": "aa6a080ff76f694a2",
+  "subagent_type": "Explore",
+  "task_description": "Review build, CI, scripts",
+  "token_usage": {
+    "input_tokens": 74427,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 1376128,
+    "output_tokens": 22755,
+    "api_call_count": 27
+  },
+  "started_at": "2026-12-04T14:13:14.0517523+09:00",
+  "completed_at": "2026-12-04T14:17:40.1698792+09:00"
+}

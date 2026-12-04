@@ -1,0 +1,105 @@
+{
+  "cli_version": "0.13.6-nightly.202612010623.ed6f8d34f",
+  "checkpoint_id": "01M8ZSMRK8939RYXJS7J7FEM1Q",
+  "session_id": "47f9d2d2-b472-486a-abb9-1e999ce93b1a",
+  "strategy": "manual-commit",
+  "created_at": "2026-12-04T05:50:16.0659505Z",
+  "branch": "add-rate-limiting2",
+  "checkpoints_count": 7,
+  "save_step_count": 7,
+  "files_touched": [
+    ".gitignore",
+    ".web-bot-auth/private.jwk.json",
+    ".web-bot-auth/public.jwk.json",
+    "DEVELOPMENT.md",
+    "DEVELOPMENT_en.md",
+    "app/banzuke/page.test.tsx",
+    "app/banzuke/page.tsx",
+    "app/lib/__tests__/functions/http-message-signatures-directory.test.ts",
+    "app/lib/__tests__/functions/no-committed-private-keys.test.ts",
+    "app/lib/web-bot-auth/signer.test.ts",
+    "app/torikumi/page.test.tsx",
+    "app/torikumi/page.tsx",
+    "docs/agent-ready.md",
+    "functions/.well-known/_web-bot-auth-keys.ts",
+    "functions/.well-known/http-message-signatures-directory.ts",
+    "functions/README.md",
+    "scripts/generate_web_bot_auth_keys.mjs"
+  ],
+  "agent": "Claude Code",
+  "model": "MiniMax-M4",
+  "turn_id": "bd1f1db320c7",
+  "compact_transcript_start": 0,
+  "token_usage": {
+    "input_tokens": 243189,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 8782032,
+    "output_tokens": 57028,
+    "api_call_count": 90,
+    "subagent_tokens": {
+      "input_tokens": 232565,
+      "cache_creation_tokens": 0,
+      "cache_read_tokens": 4962936,
+      "output_tokens": 58066,
+      "api_call_count": 86
+    },
+    "subagent_tokens_complete": true
+  },
+  "session_token_usage": {
+    "input_tokens": 243189,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 8782032,
+    "output_tokens": 57028,
+    "api_call_count": 90,
+    "subagent_tokens": {
+      "input_tokens": 232565,
+      "cache_creation_tokens": 0,
+      "cache_read_tokens": 4962936,
+      "output_tokens": 58066,
+      "api_call_count": 86
+    },
+    "subagent_tokens_complete": true
+  },
+  "redaction": {
+    "replacements": 65,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 1,
+      "credentialed_uri": 0,
+      "entropy": 64,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  },
+  "skill_events_version": 1,
+  "skill_events": [
+    {
+      "id": "prompt-skill-claude-code-plan-2026-12-04T05:11:47.1637213Z",
+      "event_type": "prompt_invocation",
+      "skill": {
+        "name": "plan"
+      },
+      "source": {
+        "agent": "claude-code",
+        "signal": "prompt_slash_command",
+        "confidence": "explicit"
+      },
+      "turn_id": "9340ddd27e77",
+      "timestamp": "2026-12-04T05:11:47.1637213Z",
+      "native": {
+        "command": "/plan"
+      },
+      "collapse": {
+        "target": "user_message",
+        "label": "/plan",
+        "default_collapsed": true
+      }
+    }
+  ],
+  "session_metrics": {
+    "turn_count": 7
+  }
+}

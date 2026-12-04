@@ -1,0 +1,15 @@
+{
+  "tool_use_id": "call_function_vufjjq8w3xhh_1",
+  "agent_id": "a3b8e0902759205bc",
+  "subagent_type": "Explore",
+  "task_description": "Review app/ SPA",
+  "token_usage": {
+    "input_tokens": 100752,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 2886196,
+    "output_tokens": 21612,
+    "api_call_count": 43
+  },
+  "started_at": "2026-12-04T14:13:11.3120352+09:00",
+  "completed_at": "2026-12-04T14:17:34.7886308+09:00"
+}

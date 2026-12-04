@@ -1,0 +1,15 @@
+{
+  "tool_use_id": "call_function_vufjjq8w3xhh_2",
+  "agent_id": "a32188fd1f39ebdeb",
+  "subagent_type": "Explore",
+  "task_description": "Review functions/ edge code",
+  "token_usage": {
+    "input_tokens": 57386,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 700612,
+    "output_tokens": 13699,
+    "api_call_count": 16
+  },
+  "started_at": "2026-12-04T14:13:12.6741488+09:00",
+  "completed_at": "2026-12-04T14:15:54.9390303+09:00"
+}
