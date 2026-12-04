@@ -1,11 +1,14 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
+import { vi } from 'vitest';
 import { MARCH2026_TORIKUMI_DATA } from '../lib/march2026-torikumi-data';
 import { MAY2026_TORIKUMI_DATA } from '../lib/may2026-data';
 import { JULY2026_TORIKUMI_DATA } from '../lib/july2026-data';
 import { torikumiArchive } from '../lib/torikumi-data';
 import { getDayPath } from '../lib/torikumi-routes';
+import { resetPastArchiveDocumentsForTests } from '../lib/archive-client';
+import { primeCommittedArchives, readCommittedArchiveDocuments } from '../test/prime-archives';
 import TorikumiHubPage, { findLatestAbsentees } from './page';
 
 describe('TorikumiHubPage', () => {
@@ -223,5 +226,33 @@ describe('TorikumiHubPage', () => {
     expect(firstMarchScheduleDay!.pathDate).toBe('20260308');
     expect(screen.queryByText('取組予定未更新')).not.toBeInTheDocument();
     expect(screen.getAllByRole('link').some((l) => l.getAttribute('href') === '/20260308-yotei/')).toBe(true);
+  });
+
+  it('renders an uncached past hub once the archive fetch resolves', async () => {
+    resetPastArchiveDocumentsForTests();
+    const september = readCommittedArchiveDocuments().find((document) => document.monthKey === '202609');
+    expect(september).toBeDefined();
+    const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+      new Response(JSON.stringify(september), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      }),
+    );
+
+    try {
+      render(
+        <MemoryRouter initialEntries={['/202609-torikumi']}>
+          <TorikumiHubPage mode="result" />
+        </MemoryRouter>,
+      );
+
+      // The first render is the loading branch; the loaded render must
+      // call the same hooks or React throws and blanks the page.
+      expect(screen.getByRole('status')).toBeInTheDocument();
+      expect(await screen.findByRole('heading', { level: 1, name: /九月場所/ })).toBeInTheDocument();
+    } finally {
+      fetchMock.mockRestore();
+      primeCommittedArchives();
+    }
   });
 });

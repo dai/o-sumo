@@ -9,31 +9,51 @@
  *     proving the operator controls the private key (RFC 9421
  *     HTTP Message Signatures over `@authority`).
  *
- * The signing keypair is embedded in `_web-bot-auth-keys.ts` (generated
- * by `scripts/generate_web_bot_auth_keys.mjs`) and travels with the
- * Pages Function bundle. The RFC 9421 signature-base / parameters /
- * base64url primitives live in `app/lib/web-bot-auth/rfc9421.ts` so
- * the SPA client signer and this server function stay in lock-step.
- * Rotating the key only requires re-running the generation script and
- * committing the updated `_web-bot-auth-keys.ts`.
+ * The Ed25519 private JWK is read from the `WEB_BOT_AUTH_PRIVATE_JWK`
+ * Pages secret (a JSON string) and never lives in the repository. The
+ * public JWK and its `kid` thumbprint are derived from the secret at
+ * request time, so the published key cannot drift from the signing key.
+ * To rotate the key, run `scripts/generate_web_bot_auth_keys.mjs` and
+ * update the secret; the `kid` in the JWKS changes, which signals key
+ * rotation to verifiers.
+ *
+ * The RFC 9421 signature-base / parameters / base64url primitives live
+ * in `app/lib/web-bot-auth/rfc9421.ts` so the SPA client signer and
+ * this server function stay in lock-step.
  */
 
-import {
-  WEB_BOT_AUTH_JWKS,
-  WEB_BOT_AUTH_PRIVATE_JWK,
-  WEB_BOT_AUTH_PUBLIC_JWK,
-} from './_web-bot-auth-keys';
 import {
   base64UrlEncode,
   buildSignatureBase,
   buildSignatureParams,
   formatSignatureHeader,
   formatSignatureInputHeader,
+  jwkThumbprint,
 } from '../../app/lib/web-bot-auth/rfc9421';
 
 const DIRECTORY_CONTENT_TYPE = 'application/http-message-signatures-directory+json';
 const SIGNATURE_TAG = 'http-message-signatures-directory';
 const SIGNATURE_WINDOW_SECONDS = 60;
+
+interface WebBotAuthEnv {
+  WEB_BOT_AUTH_PRIVATE_JWK?: string;
+}
+
+interface Ed25519PrivateJwk {
+  kty: 'OKP';
+  crv: 'Ed25519';
+  d: string;
+  x: string;
+}
+
+interface Ed25519PublicJwk {
+  kty: 'OKP';
+  crv: 'Ed25519';
+  alg: 'EdDSA';
+  use: 'sig';
+  x: string;
+  kid: string;
+}
 
 function randomNonce(byteLength = 32): string {
   const bytes = new Uint8Array(byteLength);
@@ -42,14 +62,54 @@ function randomNonce(byteLength = 32): string {
 }
 
 /**
- * Sign a string with the embedded Ed25519 private JWK using Web Crypto.
- * Cloudflare Workers / Pages Functions expose `crypto.subtle` and the
- * `Ed25519` algorithm directly.
+ * The signing identity is unavailable (secret unset, malformed, or the
+ * public and private halves do not match). Serve an explicit error
+ * rather than an unsigned directory.
  */
-async function signEd25519(message: string): Promise<ArrayBuffer> {
+function keyUnavailable(): Response {
+  return new Response(JSON.stringify({ error: 'web-bot-auth-key-unavailable' }), {
+    status: 503,
+    headers: {
+      'Content-Type': 'application/json',
+      'Cache-Control': 'no-store',
+    },
+  });
+}
+
+/**
+ * Parse and validate the secret. Only the members Web Crypto needs are
+ * kept so stray `key_ops` / `ext` / `alg` values cannot break import.
+ */
+function parsePrivateJwk(raw: unknown): Ed25519PrivateJwk | null {
+  if (typeof raw !== 'string' || raw.trim() === '') {
+    return null;
+  }
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    return null;
+  }
+  if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
+    return null;
+  }
+  const jwk = parsed as Record<string, unknown>;
+  if (jwk.kty !== 'OKP' || jwk.crv !== 'Ed25519') {
+    return null;
+  }
+  if (typeof jwk.d !== 'string' || jwk.d === '') {
+    return null;
+  }
+  if (typeof jwk.x !== 'string' || jwk.x === '') {
+    return null;
+  }
+  return { kty: 'OKP', crv: 'Ed25519', d: jwk.d, x: jwk.x };
+}
+
+async function signEd25519(privateJwk: Ed25519PrivateJwk, message: string): Promise<ArrayBuffer> {
   const key = await crypto.subtle.importKey(
     'jwk',
-    WEB_BOT_AUTH_PRIVATE_JWK as unknown as JsonWebKey,
+    { kty: privateJwk.kty, crv: privateJwk.crv, d: privateJwk.d, x: privateJwk.x },
     { name: 'Ed25519' },
     false,
     ['sign'],
@@ -57,25 +117,49 @@ async function signEd25519(message: string): Promise<ArrayBuffer> {
   return crypto.subtle.sign('Ed25519', key, new TextEncoder().encode(message));
 }
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export const onRequestGet = async (context: any): Promise<Response> => {
+async function verifyEd25519(
+  publicJwk: Ed25519PublicJwk,
+  signature: ArrayBuffer,
+  message: string,
+): Promise<boolean> {
+  const key = await crypto.subtle.importKey(
+    'jwk',
+    { kty: publicJwk.kty, crv: publicJwk.crv, x: publicJwk.x },
+    { name: 'Ed25519' },
+    false,
+    ['verify'],
+  );
+  return crypto.subtle.verify('Ed25519', key, signature, new TextEncoder().encode(message));
+}
+
+export const onRequestGet = async (context: {
+  request: Request;
+  env?: WebBotAuthEnv;
+}): Promise<Response> => {
+  const privateJwk = parsePrivateJwk(context.env?.WEB_BOT_AUTH_PRIVATE_JWK);
+  if (!privateJwk) {
+    return keyUnavailable();
+  }
+
   const url = new URL(context.request.url);
   const authority = url.host;
   const now = Math.floor(Date.now() / 1000);
   const created = now;
   const expires = now + SIGNATURE_WINDOW_SECONDS;
 
-  if (!WEB_BOT_AUTH_PUBLIC_JWK.kid) {
-    return new Response(
-      JSON.stringify({ error: 'web-bot-auth-key-missing-kid' }),
-      { status: 500, headers: { 'Content-Type': 'application/json' } },
-    );
-  }
+  const publicJwk: Ed25519PublicJwk = {
+    kty: 'OKP',
+    crv: 'Ed25519',
+    alg: 'EdDSA',
+    use: 'sig',
+    x: privateJwk.x,
+    kid: await jwkThumbprint({ kty: 'OKP', crv: 'Ed25519', x: privateJwk.x }),
+  };
 
   const nonce = randomNonce(32);
   const signatureParams = buildSignatureParams({
     coveredComponents: ['@authority'],
-    keyId: WEB_BOT_AUTH_PUBLIC_JWK.kid,
+    keyId: publicJwk.kid,
     created,
     expires,
     nonce,
@@ -83,10 +167,22 @@ export const onRequestGet = async (context: any): Promise<Response> => {
   });
 
   const signatureBase = buildSignatureBase({ authority, signatureParams });
-  const signatureBytes = await signEd25519(signatureBase);
-  const signatureValue = base64UrlEncode(signatureBytes);
+  let signatureBytes: ArrayBuffer;
+  let signatureVerifies: boolean;
+  try {
+    signatureBytes = await signEd25519(privateJwk, signatureBase);
+    // Only publish a key that actually verifies the signature we are
+    // about to send, so a mismatched `x` / `d` pair fails loudly.
+    signatureVerifies = await verifyEd25519(publicJwk, signatureBytes, signatureBase);
+  } catch {
+    return keyUnavailable();
+  }
+  if (!signatureVerifies) {
+    return keyUnavailable();
+  }
 
-  const body = JSON.stringify(WEB_BOT_AUTH_JWKS);
+  const signatureValue = base64UrlEncode(signatureBytes);
+  const body = JSON.stringify({ keys: [publicJwk] });
   return new Response(body, {
     status: 200,
     headers: {
@@ -98,5 +194,4 @@ export const onRequestGet = async (context: any): Promise<Response> => {
   });
 };
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const onRequest = onRequestGet;

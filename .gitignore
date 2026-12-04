@@ -38,6 +38,9 @@ __pycache__/
 .cloudflare/
 wrangler.env.json
 
+# Web Bot Auth signing key — only ever held as the WEB_BOT_AUTH_PRIVATE_JWK Pages secret
+.web-bot-auth/private.jwk.json
+
 # OS
 Thumbs.db
 .DS_Store

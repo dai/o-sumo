@@ -53,6 +53,7 @@ export function findLatestAbsentees(archive: TorikumiDataSet): AbsenteeEntry[] {
 
 export default function TorikumiHubPage({ mode }: { mode: TorikumiPageMode }) {
   const [sortOrder, setSortOrder] = React.useState<SortOrder>('asc');
+  const { t, i18n } = useTranslation('common');
   const { archive, archiveState, resultPath, schedulePath, banzukePath } = useArchive();
   if (archiveState.loading || archiveState.error || !archiveState.document) {
     return <ArchivePending error={archiveState.error} onRetry={archiveState.reload} />;
@@ -60,7 +61,6 @@ export default function TorikumiHubPage({ mode }: { mode: TorikumiPageMode }) {
   const sourceDays = mode === 'result' ? archive.resultDays : archive.scheduleDays;
   const days = sortArchiveDays(sourceDays ?? [], sortOrder);
   const absentees = mode === 'schedule' ? findLatestAbsentees(archive) : [];
-  const { t, i18n } = useTranslation('common');
   const bashoTitle = formatBashoTitle({ year: archive.year, bashoName: archive.bashoName }, i18n.language);
 
   const modeLabel = mode === 'result'
