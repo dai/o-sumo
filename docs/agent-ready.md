@@ -28,7 +28,7 @@ For setup and example requests, use the public agent guide in [Japanese](https:/
 | `/.well-known/acp.json` | ACP (Agentic Commerce Protocol) discovery document. Advertises `protocol.name = "acp"`, `api_base_url`, `transports`, and `capabilities.services`. Served as a static JSON file alongside the other `.well-known/*` endpoints; satisfies `checks.commerce.acp` on isitagentready.com. |
 | `/.well-known/poppy.json` | Personal Agent Protocol (Poppy) discovery document. Website-only declaration (`protocol_version: "0.1"`, `organization: { name, domain }`, `web: {}`); `auth` is intentionally absent because o-sumo publishes no agent/API/session surface that requires authorization (spec §3.1 only requires `auth` when one of `agent`, `apis`, `feedback`, or `web.browser_session_endpoint` is present). Served as a static JSON file with `Content-Type: application/json; charset=utf-8` and `Cache-Control: public, max-age=300`. |
 | `/platform/v2/x402/discovery/resources` | x402 Bazaar discovery resources endpoint (SEP/Bazaar extension). Advertises discoverable API resources, pricing, and input/output schemas for autonomous agent commerce. |
-| `/api`, `/api/v1` | Public API directory endpoints protected with x402 payment middleware. Returns HTTP 402 Payment Required with `Payment-Required` base64 header, Base USDC payment requirements, and Bazaar extension when unauthenticated. |
+| `/api`, `/api/v1` | x402 demonstration endpoints. Always return HTTP 402 Payment Required with a `Payment-Required` base64 header, Base USDC payment requirements, and the Bazaar extension. Payments are not verified and no content is sold, so the directory is never served from these routes; the same links are public at `/.well-known/api-catalog` and under `/api/v1/*.json`. |
 | `/auth.md` | Top-level Auth.md instructions for metadata-only anonymous public access, including registration and claim information URIs and the no-credential constraint. |
 | `/index.md`, `/<route>/index.md` | Static Markdown views served with `Content-Type: text/markdown; charset=utf-8` and `Vary: Accept`. Satisfies the "Markdown for Agents" check. `index.md` files are pre-rendered at build time by `scripts/build_markdown_views.ts`, so the views work on the Cloudflare Pages Free plan. The matching `functions/_middleware.ts` calls `prefersMarkdown()` (`app/lib/content-negotiation.ts`) to evaluate the `Accept` header per RFC 9110 §12.5.1 and rewrites markdown-positive requests to the pre-rendered `index.md` with the correct `Content-Type`. |
 
@@ -99,7 +99,7 @@ Browser WebMCP, described below, is separate.
 
 ## MCP Servers
 
-The [MCP Registry manifest](../mcp/server.json) is versioned separately and describes only the structured server. The MCP Server Card advertises both services. Public JSON files under `/api/v1/` are available anonymously. The directory endpoints `/api` and `/api/v1` use x402.
+The [MCP Registry manifest](../mcp/server.json) is versioned separately and describes only the structured server. The MCP Server Card advertises both services. Public JSON files under `/api/v1/` are available anonymously. The directory endpoints `/api` and `/api/v1` always answer with an x402 402 response and never serve content; use `/.well-known/api-catalog` for the endpoint list.
 
 o-sumo exposes two complementary Model Context Protocol (MCP) Streamable HTTP endpoints:
 

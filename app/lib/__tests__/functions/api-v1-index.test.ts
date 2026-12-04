@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { onRequest, onRequestGet } from '../../../../functions/api/v1';
 
 describe('/api/v1 GET function', () => {
-  it('returns 402 Payment Required when payment authorization is absent', async () => {
+  it('returns 402 Payment Required with a valid x402 v2 payload', async () => {
     const request = new Request('https://osada.us/api/v1');
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const context: any = { request, env: {} };
@@ -26,7 +26,7 @@ describe('/api/v1 GET function', () => {
     expect(body.extensions.bazaar.info.input.method).toBe('GET');
   });
 
-  it('returns 200 with the v1 directory when PAYMENT-SIGNATURE is present', async () => {
+  it('still returns 402 when a payment header is present, because payments are not verified', async () => {
     const request = new Request('https://osada.us/api/v1', {
       headers: {
         'PAYMENT-SIGNATURE': 'dummy-signature',
@@ -35,16 +35,23 @@ describe('/api/v1 GET function', () => {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const context: any = { request, env: {} };
     const response = await onRequestGet(context);
-    expect(response.status).toBe(200);
+    expect(response.status).toBe(402);
+    const body = (await response.json()) as { x402Version: number; error: string };
+    expect(body.x402Version).toBe(2);
+    expect(body.error).toBe('Payment required');
+  });
+
+  it('advertises the v1 directory as Bazaar example output only', async () => {
+    const request = new Request('https://osada.us/api/v1');
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const context: any = { request, env: {} };
+    const response = await onRequestGet(context);
     const body = (await response.json()) as {
-      name: string;
-      version: string;
-      resources: Array<{ path: string; description: string }>;
+      extensions: { bazaar: { info: { output: { example: { name: string; resources: Array<{ path: string }> } } } } };
     };
-    expect(body.name).toBe('o-sumo public API v1');
-    expect(body.version).toBe('1.0.0');
-    expect(Array.isArray(body.resources)).toBe(true);
-    const paths = body.resources.map((r) => r.path);
+    const example = body.extensions.bazaar.info.output.example;
+    expect(example.name).toBe('o-sumo public API v1');
+    const paths = example.resources.map((resource) => resource.path);
     expect(paths).toContain('/api/v1/banzuke.json');
     expect(paths).toContain('/api/v1/torikumi.json');
     expect(paths).toContain('/api/v1/rikishi.json');

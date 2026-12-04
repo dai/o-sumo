@@ -1,11 +1,15 @@
 /**
- * x402 Payment Protocol middleware and discovery helpers for Cloudflare Pages Functions.
+ * x402 Payment Protocol helpers for Cloudflare Pages Functions.
  *
  * Implements the x402 v2 protocol specification (HTTP transport):
- * - Responds with HTTP 402 Payment Required when payment authorization is absent
+ * - Responds with HTTP 402 Payment Required
  * - Encodes payment requirements into the `Payment-Required` header (Base64 JSON) and JSON body
  * - Advertises the Bazaar discovery extension with input/output schema for AI agents
- * - Allows authenticated requests carrying `PAYMENT-SIGNATURE` or `X-PAYMENT`
+ *
+ * This site does not verify payments. The 402 response is a protocol
+ * demonstration for agent-readiness scanners, and no request is ever
+ * treated as paid: there is deliberately no code path that serves a
+ * resource in exchange for a payment header.
  *
  * Specification:
  * - Protocol: https://x402.org
@@ -164,15 +168,6 @@ export function buildX402PaymentRequiredPayload(
   };
 }
 
-export function hasPaymentSignature(request: Request): boolean {
-  return (
-    request.headers.has('PAYMENT-SIGNATURE') ||
-    request.headers.has('payment-signature') ||
-    request.headers.has('X-PAYMENT') ||
-    request.headers.has('x-payment')
-  );
-}
-
 export function encodeBase64(str: string): string {
   if (typeof Buffer !== 'undefined') {
     return Buffer.from(str, 'utf-8').toString('base64');
@@ -215,23 +210,4 @@ export function createX402PaymentRequiredResponse(
       'Payment-Required': base64Header,
     },
   });
-}
-
-
-/**
- * Higher-order Pages Function handler applying x402 payment protection.
- */
-export function withX402Payment(
-  handler: (context: any) => Promise<Response>,
-  options: X402RouteOptions,
-): (context: any) => Promise<Response> {
-  return async (context: any): Promise<Response> => {
-    const request: Request = context.request;
-    if (hasPaymentSignature(request)) {
-      return handler(context);
-    }
-
-    const requestUrl = new URL(request.url);
-    return createX402PaymentRequiredResponse(requestUrl, options, context.env);
-  };
 }
