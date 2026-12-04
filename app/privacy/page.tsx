@@ -134,7 +134,7 @@ export default function PrivacyPage() {
         </div>
       </main>
       <footer className="privacy-footer">
-        <nav aria-label="ポリシーリンク">
+        <nav aria-label={t('a11y.policyLinks')}>
           <HomeLink placement="footer" /><span> | </span>
           <a href="/terms/">利用規約 / Terms of Service</a><span> | </span>
           <a href={contactUrl} target="_blank" rel="noopener noreferrer">運営者への連絡</a>

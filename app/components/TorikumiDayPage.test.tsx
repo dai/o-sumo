@@ -614,6 +614,47 @@ describe('TorikumiDayPage', () => {
     }
   });
 
+  it('renders the refreshed bouts after a manual refresh', async () => {
+    const firstResultDay = torikumiArchive.resultDays[0];
+    const firstMatch = firstResultDay.data.makuuchi.matches[0];
+    const refreshedDay: TorikumiArchiveDay = {
+      ...firstResultDay,
+      data: {
+        ...firstResultDay.data,
+        makuuchi: {
+          ...firstResultDay.data.makuuchi,
+          matches: [
+            { ...firstMatch, kimarite: 'うっちゃり', winner: firstMatch.winner === 'east' ? 'west' : 'east' },
+            ...firstResultDay.data.makuuchi.matches.slice(1),
+          ],
+        },
+      },
+    };
+    const refreshed: TorikumiDataSet = {
+      ...torikumiArchive,
+      resultUpdatedAt: '2099-12-31T23:59:59+09:00',
+      resultDays: [refreshedDay, ...torikumiArchive.resultDays.slice(1)],
+    };
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => refreshed,
+    }));
+
+    try {
+      const user = userEvent.setup();
+      renderPage(firstResultDay, 'result');
+      expect(screen.queryByText(/うっちゃり/)).not.toBeInTheDocument();
+
+      await user.click(screen.getByRole('button', { name: '最新に更新' }));
+
+      await waitFor(() => {
+        expect(screen.getByText(/うっちゃり/)).toBeInTheDocument();
+      });
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it('surfaces an error state when the fetch rejects (AbortController or network failure)', async () => {
     const firstResultDay = torikumiArchive.resultDays[0];
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new DOMException('The operation was aborted', 'AbortError')));

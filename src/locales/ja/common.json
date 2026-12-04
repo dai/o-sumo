@@ -816,5 +816,24 @@
       "xLink": "Daisuke on X (@daisuke)",
       "githubLink": "GitHub リポジトリ (dai/o-sumo)"
     }
+  },
+  "a11y": {
+    "aboutFooterLinks": "Aboutページのフッターリンク",
+    "banzukeRelatedLinks": "番付ページの関連リンク",
+    "homeExternalLinks": "ホームの外部リンク",
+    "policyLinks": "ポリシーリンク",
+    "compareCard": "力士対戦カード",
+    "hoshiLink": "{{name}} {{day}}日目の取組結果へ ({{result}})",
+    "openProfile": "{{name}}のo-sumoプロフィールを開く",
+    "leaderboardTable": "{{division}}の勝敗順成績表",
+    "sortToggleGroup": "{{label}}の切り替え",
+    "dayChipTitle": "{{day}} ({{mode}})",
+    "dayModeResult": "結果",
+    "dayModeSchedule": "予定",
+    "pagePrimaryLinks": "{{mode}}ページの主要導線",
+    "pageFooterLinks": "{{mode}}ページフッターリンク",
+    "listPrimaryLinks": "{{mode}}一覧の主要導線",
+    "listFooterLinks": "{{mode}}一覧フッターリンク",
+    "pastBashoLinks": "{{basho}}への導線"
   }
 }

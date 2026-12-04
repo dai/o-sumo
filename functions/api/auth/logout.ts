@@ -2,6 +2,7 @@ import {
   clearSessionCookie,
   getRawSessionToken,
   hashSessionToken,
+  isSameOriginRequest,
   type AuthEnv,
 } from '../../lib/auth';
 import { revokeSession } from '../../lib/db';
@@ -15,8 +16,7 @@ function json(body: unknown, status = 200): Response {
 }
 
 export const onRequestPost: PagesFunction<LogoutEnv> = async ({ request, env }) => {
-  const expectedOrigin = env.AUTH_ORIGIN ?? new URL(request.url).origin;
-  if (request.headers.get('Origin') !== expectedOrigin) return json({ error: 'forbidden' }, 403);
+  if (!isSameOriginRequest(request, env.AUTH_ORIGIN)) return json({ error: 'forbidden' }, 403);
 
   const rawToken = getRawSessionToken(request);
   if (rawToken) await revokeSession(env.MY_RIKISHI_DB, await hashSessionToken(rawToken));

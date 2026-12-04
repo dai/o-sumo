@@ -493,7 +493,7 @@ function TorikumiDayBar({
               ref={isActive ? activeRef : undefined}
               className={`mokufuda-chip${isActive ? ' active' : ''}${isPending ? ' pending' : ''}`}
               aria-current={isActive ? 'page' : undefined}
-              title={`${dayItem.label} (${mode === 'result' ? '結果' : '予定'})`}
+              title={t('a11y.dayChipTitle', { day: dayItem.label, mode: t(mode === 'result' ? 'a11y.dayModeResult' : 'a11y.dayModeSchedule') })}
             >
               <span className="mokufuda-chip__main">{main}</span>
               <span className="mokufuda-chip__sub">{sub}</span>
@@ -567,7 +567,14 @@ export default function TorikumiDayPage({ day, mode }: { day: TorikumiArchiveDay
   const bashoTitle = formatBashoTitle({ year: archive.year, bashoName: archive.bashoName, monthKey }, i18n.language);
   const prevDay = getAdjacentDay(day, mode, 'prev');
   const nextDay = getAdjacentDay(day, mode, 'next');
-  const visibleDay = getVisibleDayData(day, archive, mode);
+  // After a manual refresh, read the day being viewed from the refreshed
+  // dataset. The `day` prop still points at the build-time archive, so
+  // without this the table kept showing the pre-refresh bouts.
+  const currentDay = liveData
+    ? (mode === 'result' ? liveData.resultDays : liveData.scheduleDays)
+        ?.find((candidate) => candidate.pathDate === day.pathDate) ?? day
+    : day;
+  const visibleDay = getVisibleDayData(currentDay, archive, mode);
   const visibleDayData = visibleDay.data;
   const isJa = i18n.language.startsWith('ja');
 
@@ -715,7 +722,7 @@ export default function TorikumiDayPage({ day, mode }: { day: TorikumiArchiveDay
               { label: dayHeadLabel },
             ]}
           />
-          <nav className="archive-nav" aria-label={`${modeLabel}ページの主要導線`}>
+          <nav className="archive-nav" aria-label={t('a11y.pagePrimaryLinks', { mode: modeLabel })}>
             <Link to={mode === 'result' ? resultPath : schedulePath} className="archive-link">{t('archives.list')}</Link>
             <Link to={banzukePath} className="archive-link">{t('archives.banzuke')}</Link>
           </nav>
@@ -828,7 +835,7 @@ export default function TorikumiDayPage({ day, mode }: { day: TorikumiArchiveDay
       </main>
 
       <footer className="torikumi-footer">
-        <nav aria-label={`${modeLabel}ページフッターリンク`}>
+        <nav aria-label={t('a11y.pageFooterLinks', { mode: modeLabel })}>
           <HomeLink placement="footer" />
           <span> | </span>
           <Link to={resultPath}>{t('archives.result')}</Link>

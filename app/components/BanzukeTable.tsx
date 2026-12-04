@@ -79,7 +79,7 @@ const Hoshitori = ({ rikishi, resultLinkMap }: { rikishi: Rikishi; resultLinkMap
                 : <span className="hoshi empty">・</span>;
 
           return href && result !== 'empty' ? (
-            <Link key={day} to={href} className="hoshi-link" aria-label={`${displayShikona(rikishi, profileNameMap)} ${day}日目の取組結果へ (${markerLabel})`}>
+            <Link key={day} to={href} className="hoshi-link" aria-label={t('a11y.hoshiLink', { name: displayShikona(rikishi, profileNameMap), day, result: markerLabel })}>
               {marker}
             </Link>
           ) : (
@@ -113,7 +113,7 @@ const RikishiCell = ({ rikishi, resultLinkMap }: { rikishi: Rikishi; resultLinkM
 
   return (
     <div className={`rikishi-cell${isMyRikishi ? ' is-my-rikishi' : ''}${expanded ? ' is-expanded' : ''}`} id={`rikishi-${rikishi.id}`}>
-      <Link to={rikishiProfilePath(rikishi.id)} className="rikishi-photo-link rikishi-fold" aria-label={`${name}のo-sumoプロフィールを開く`}>
+      <Link to={rikishiProfilePath(rikishi.id)} className="rikishi-photo-link rikishi-fold" aria-label={t('a11y.openProfile', { name })}>
         <RikishiPortrait
           id={rikishi.id}
           slot="banzuke"
@@ -220,7 +220,7 @@ export function BanzukeLeaderboard({
       {displayedList.length === 0 ? (
         <p className="leaderboard-empty">{t('banzuke.searchEmpty')}</p>
       ) : (
-        <div className="leaderboard-table" role="table" aria-label={`${divisionTitle}の勝敗順成績表`}>
+        <div className="leaderboard-table" role="table" aria-label={t('a11y.leaderboardTable', { division: divisionTitle })}>
           <div className="leaderboard-head" role="rowgroup">
             <div className="lb-cell lb-rank">{t('banzuke.leaderboardRank')}</div>
             <div className="lb-cell lb-rikishi">{t('rikishi.name')}</div>

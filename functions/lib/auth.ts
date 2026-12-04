@@ -84,3 +84,22 @@ export function clearSessionCookie(response: Response): Response {
 export function getRawSessionToken(request: Request): string | null {
   return readCookie(request, SESSION_COOKIE);
 }
+
+/**
+ * True when the request's `Origin` header matches the site origin.
+ *
+ * `AUTH_ORIGIN` is normalized through `URL.origin`, so a dashboard value
+ * with a trailing slash (`https://osada.us/`), an uppercase host, or an
+ * explicit default port still matches. An unparseable value fails closed.
+ */
+export function isSameOriginRequest(request: Request, configuredOrigin?: string): boolean {
+  const origin = request.headers.get('Origin');
+  if (!origin) return false;
+  let expected: string;
+  try {
+    expected = new URL(configuredOrigin ?? request.url).origin;
+  } catch {
+    return false;
+  }
+  return origin === expected;
+}

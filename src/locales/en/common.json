@@ -816,5 +816,24 @@
       "xLink": "Daisuke on X (@daisuke)",
       "githubLink": "GitHub Repository (dai/o-sumo)"
     }
+  },
+  "a11y": {
+    "aboutFooterLinks": "About page footer links",
+    "banzukeRelatedLinks": "Banzuke page related links",
+    "homeExternalLinks": "Home page external links",
+    "policyLinks": "Policy links",
+    "compareCard": "Rikishi matchup card",
+    "hoshiLink": "Go to {{name}}'s day {{day}} bout result ({{result}})",
+    "openProfile": "Open {{name}}'s o-sumo profile",
+    "leaderboardTable": "{{division}} win-loss standings table",
+    "sortToggleGroup": "Toggle {{label}}",
+    "dayChipTitle": "{{day}} ({{mode}})",
+    "dayModeResult": "results",
+    "dayModeSchedule": "schedule",
+    "pagePrimaryLinks": "Main links for the {{mode}} page",
+    "pageFooterLinks": "{{mode}} page footer links",
+    "listPrimaryLinks": "Main links for the {{mode}} list",
+    "listFooterLinks": "{{mode}} list footer links",
+    "pastBashoLinks": "Links to {{basho}}"
   }
 }

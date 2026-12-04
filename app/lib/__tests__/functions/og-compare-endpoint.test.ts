@@ -199,3 +199,43 @@ describe('compare OGP endpoint — KV ミス (未知ペア)', () => {
     expect(res.headers.get('X-Compare-Og-Cache')).toBe('HIT');
   });
 });
+
+describe('compare OGP endpoint — 別オリジンへのリダイレクト防止', () => {
+  it.each([
+    ['プロトコル相対 URL', '//evil.example/x.png'],
+    ['バックスラッシュ版', '/\\evil.example/x.png'],
+    ['absolute URL', 'https://evil.example/x.png'],
+  ])('%s が KV に入っていても cache-miss フォールバック', async (_label, value) => {
+    const expectedKey = await compareImageKey([4227, 3622]);
+    const cache = createMockKv({
+      [`compare/matchup/${expectedKey}`]: value,
+    });
+
+    const res = await onRequestGet(
+      buildContext({
+        ids: '4227,3622',
+        env: { COMPARE_OG_CACHE: cache },
+      }),
+    );
+
+    expect(res.status).toBe(302);
+    expect(res.headers.get('Location')).toContain('og-compare-default.jpg');
+    expect(res.headers.get('X-Compare-Og-Reason')).toBe('cache-miss');
+  });
+
+  it('KV 読み取りが例外を投げたら 500 ではなく cache-error フォールバック', async () => {
+    const cache = createMockKv();
+    cache.get.mockRejectedValueOnce(new Error('KV unavailable'));
+
+    const res = await onRequestGet(
+      buildContext({
+        ids: '4227,3622',
+        env: { COMPARE_OG_CACHE: cache },
+      }),
+    );
+
+    expect(res.status).toBe(302);
+    expect(res.headers.get('Location')).toContain('og-compare-default.jpg');
+    expect(res.headers.get('X-Compare-Og-Reason')).toBe('cache-error');
+  });
+});

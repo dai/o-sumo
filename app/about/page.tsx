@@ -87,7 +87,7 @@ export default function AboutPage() {
       </main>
 
       <footer className="about-footer">
-        <nav aria-label="Aboutページのフッターリンク">
+        <nav aria-label={t('a11y.aboutFooterLinks')}>
           <HomeLink placement="footer" />
           <span> | </span>
           <a href="https://x.com/daisuke" target="_blank" rel="noopener noreferrer">

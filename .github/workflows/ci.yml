@@ -12,12 +12,11 @@ on:
       - main
       - codex/**
       - automation/data-updates
-    paths-ignore:
-      - 'app/lib/torikumi-data.ts'
-      - 'app/lib/sumo-data.ts'
-      - 'public/api/v1/torikumi.json'
-      - 'public/api/v1/banzuke.json'
-      - 'public/api/v1/news.json'
+    # No `paths-ignore`: the data bot's commits touch only
+    # app/lib/torikumi-data.ts, app/lib/sumo-data.ts and the public JSON
+    # files, and those are exactly the commits that need typecheck, tests
+    # and a build. Skipping them let a malformed generated .ts reach main
+    # and break the Pages build with no CI signal.
 
 # Tests only need to read source. No write, no PR comment, no deploy surface.
 permissions:
@@ -79,3 +78,8 @@ jobs:
 
       - name: Build app
         run: npm run build
+
+      # `vite build` regenerates the tracked archive artifacts from
+      # app/lib/*-data.ts. A diff here means they were committed stale.
+      - name: Verify tracked archive artifacts are current
+        run: git diff --exit-code -- public/api/v1/archive app/lib/archive-route-index.generated.ts
