@@ -17,16 +17,18 @@ import { buildSeoStaticContainerHtml, type SeoNoscriptContext } from '../app/lib
 const CRAWLER_USER_AGENT_PATTERN =
   /Cloudflare-AI-Search|Cloudflare-AutoRAG|CloudflareBrowserRenderingCrawler|HeadlessChrome|Googlebot|Bingbot|Slurp|DuckDuckBot|Baiduspider|YandexBot|Applebot|OAI-SearchBot|GPTBot|ChatGPT-User|ClaudeBot|Claude-Web|anthropic-ai|PerplexityBot|Amazonbot|Bytespider|PetalBot|facebookexternalhit|Twitterbot|LinkedInBot|Slackbot|Discordbot|WhatsApp|bot\b|crawler|spider|curl|wget|python-requests|httpie|undici|node-fetch|axios/i;
 
+/**
+ * Headers that mark a request as a crawler regardless of User-Agent.
+ * Shared with the `Vary` list below so the two cannot drift apart.
+ */
+const CRAWLER_SIGNAL_HEADERS = ['cf-brapi-request-id', 'signature-agent', 'signature-input'] as const;
+
 export function shouldInjectSeoStaticContent(request: Request): boolean {
   const userAgent = request.headers.get('User-Agent') ?? '';
   if (CRAWLER_USER_AGENT_PATTERN.test(userAgent)) {
     return true;
   }
-  if (
-    request.headers.has('cf-brapi-request-id') ||
-    request.headers.has('signature-agent') ||
-    request.headers.has('signature-input')
-  ) {
+  if (CRAWLER_SIGNAL_HEADERS.some((header) => request.headers.has(header))) {
     return true;
   }
   const url = new URL(request.url);
@@ -257,7 +259,16 @@ export function rewritePageMetadataWithNoscript(
     .split(',')
     .map((entry) => entry.trim())
     .filter(Boolean);
-  for (const varyHeader of ['Sec-Fetch-Dest', 'Sec-Fetch-Mode', 'Sec-Fetch-Site', 'User-Agent']) {
+  // Every header `shouldInjectSeoStaticContent` reads must be listed here.
+  // Otherwise a response cached for one class (browser vs crawler) can be
+  // served to the other for up to `max-age`.
+  for (const varyHeader of [
+    'Sec-Fetch-Dest',
+    'Sec-Fetch-Mode',
+    'Sec-Fetch-Site',
+    'User-Agent',
+    ...CRAWLER_SIGNAL_HEADERS,
+  ]) {
     if (!existingVary.some((entry) => entry.toLowerCase() === varyHeader.toLowerCase())) {
       existingVary.push(varyHeader);
     }
@@ -454,10 +465,10 @@ export const onRequest = async (context: any): Promise<Response> => {
         },
       }
     : noscriptContext;
-  const seoBodyHtml = includeStaticBody
+  const pageMeta = resolvePageMeta(requestUrl.pathname);
+  const seoBodyHtml = includeStaticBody && !pageMeta.robots?.includes('noindex')
     ? await buildSeoStaticContainerHtml(requestUrl.pathname, override.title, noscriptContextForProfile)
     : null;
-  const pageMeta = resolvePageMeta(requestUrl.pathname);
   return rewritePageMetadataWithNoscript(
     response,
     shareOverrideToMetadata(override, pageMeta.image),

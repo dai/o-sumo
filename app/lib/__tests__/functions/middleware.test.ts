@@ -767,6 +767,52 @@ describe('onRequest SEO visible body injection and edge stripping', () => {
       },
     }))).toBe(false);
   });
+
+  it('varies the rewritten HTML on every header the crawler classifier reads', async () => {
+    const request = new Request('https://osada.us/archives/', { headers: { Accept: 'text/html' } });
+    const mockNext = vi.fn().mockResolvedValue(makeHtmlResponse());
+    const response = await onRequest(makeContext(request, mockNext));
+
+    const vary = (response.headers.get('Vary') ?? '')
+      .split(',')
+      .map((entry) => entry.trim().toLowerCase());
+    // `shouldInjectSeoStaticContent` reads all of these; a response cached
+    // without them in `Vary` could be served to the other class.
+    for (const header of [
+      'accept',
+      'sec-fetch-dest',
+      'sec-fetch-mode',
+      'sec-fetch-site',
+      'user-agent',
+      'cf-brapi-request-id',
+      'signature-agent',
+      'signature-input',
+    ]) {
+      expect(vary).toContain(header);
+    }
+  });
+
+  it('varies the rewritten profile HTML the same way', async () => {
+    const payload = { rikishi: [{ id: 4227, name: '大の里' }] };
+    const request = new Request('https://osada.us/rikishi/4227/', { headers: { Accept: 'text/html' } });
+    const mockFetch = vi.fn().mockResolvedValue(new Response(JSON.stringify(payload), { status: 200 }));
+    const mockNext = vi.fn().mockResolvedValue(makeHtmlResponse());
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const response = await onRequest({ request, env: { ASSETS: { fetch: mockFetch } }, next: mockNext } as any);
+
+    const vary = (response.headers.get('Vary') ?? '')
+      .split(',')
+      .map((entry) => entry.trim().toLowerCase());
+    expect(vary).toEqual(expect.arrayContaining([
+      'sec-fetch-dest',
+      'sec-fetch-mode',
+      'sec-fetch-site',
+      'user-agent',
+      'cf-brapi-request-id',
+      'signature-agent',
+      'signature-input',
+    ]));
+  });
 });
 
 describe('onRequest trailing-slash enforcement', () => {
