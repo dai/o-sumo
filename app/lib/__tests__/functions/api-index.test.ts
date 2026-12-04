@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { onRequest, onRequestGet } from '../../../../functions/api';
 
 describe('/api GET function', () => {
-  it('returns 402 Payment Required when payment authorization is absent', async () => {
+  it('returns 402 Payment Required with a valid x402 v2 payload', async () => {
     const request = new Request('https://osada.us/api');
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const context: any = { request, env: {} };
@@ -26,7 +26,7 @@ describe('/api GET function', () => {
     expect(body.extensions.bazaar.info.input.method).toBe('GET');
   });
 
-  it('returns 200 with API directory when PAYMENT-SIGNATURE is present', async () => {
+  it('still returns 402 when a payment header is present, because payments are not verified', async () => {
     const request = new Request('https://osada.us/api', {
       headers: {
         'PAYMENT-SIGNATURE': 'dummy-payment-signature',
@@ -35,17 +35,23 @@ describe('/api GET function', () => {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const context: any = { request, env: {} };
     const response = await onRequestGet(context);
-    expect(response.status).toBe(200);
+    expect(response.status).toBe(402);
+    const body = (await response.json()) as { x402Version: number; error: string };
+    expect(body.x402Version).toBe(2);
+    expect(body.error).toBe('Payment required');
+  });
+
+  it('advertises the directory as Bazaar example output only', async () => {
+    const request = new Request('https://osada.us/api');
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const context: any = { request, env: {} };
+    const response = await onRequestGet(context);
     const body = (await response.json()) as {
-      name: string;
-      version: string;
-      endpoints: { v1: Record<string, string> };
-      discovery: Record<string, string>;
+      extensions: { bazaar: { info: { output: { example: { name: string; endpoints: { v1: Record<string, string> } } } } } };
     };
-    expect(body.name).toBe('o-sumo public API');
-    expect(body.version).toBe('1.0.0');
-    expect(body.endpoints.v1.banzuke).toBe('/api/v1/banzuke.json');
-    expect(body.discovery.acp).toBe('/.well-known/acp.json');
+    const example = body.extensions.bazaar.info.output.example;
+    expect(example.name).toBe('o-sumo public API');
+    expect(example.endpoints.v1.banzuke).toBe('/api/v1/banzuke.json');
   });
 
   it('onRequest is identical to onRequestGet', () => {
