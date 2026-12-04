@@ -1,5 +1,5 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 
 /** Roots whose text can be painted with the self-hosted webfonts. */
 export const DISPLAYED_TEXT_ROOTS = ['app', 'src', 'public', 'index.html'] as const;
@@ -45,12 +45,15 @@ export function isRequiredWebfontCharacter(character: string): boolean {
   return true;
 }
 
-function walk(path: string, characters: Set<string>): void {
+function walk(path: string, characters: Set<string>, feedPath: string): void {
+  // News items use the platform font in app/index.css. Keep the Python
+  // checker in sync so feed publication and subset generation agree.
+  if (path === feedPath) return;
   const stats = statSync(path);
   if (stats.isDirectory()) {
     for (const entry of readdirSync(path)) {
       if (SKIP_DIRECTORIES.has(entry)) continue;
-      walk(join(path, entry), characters);
+      walk(join(path, entry), characters, feedPath);
     }
     return;
   }
@@ -76,8 +79,9 @@ function walk(path: string, characters: Set<string>): void {
 /** Unique characters that appear in displayed site text, sorted by code point. */
 export function collectDisplayedCharacters(repoRoot: string): string {
   const characters = new Set<string>();
+  const feedPath = resolve(repoRoot, 'public', 'api', 'v1', 'news.json');
   for (const root of DISPLAYED_TEXT_ROOTS) {
-    walk(join(repoRoot, root), characters);
+    walk(resolve(repoRoot, root), characters, feedPath);
   }
   return [...characters]
     .sort((left, right) => (left.codePointAt(0) ?? 0) - (right.codePointAt(0) ?? 0))
