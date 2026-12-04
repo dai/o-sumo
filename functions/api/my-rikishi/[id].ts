@@ -1,13 +1,12 @@
 /// <reference types="@cloudflare/workers-types" />
 
-import { getSessionUser, type AuthEnv } from '../../lib/auth';
+import { getSessionUser, isSameOriginRequest, type AuthEnv } from '../../lib/auth';
 import { deleteMyRikishi } from '../../lib/db';
 
 type DeleteEnv = AuthEnv & { AUTH_ORIGIN?: string };
 
 export const onRequestDelete: PagesFunction<DeleteEnv, 'id'> = async ({ request, env, params }) => {
-  const expectedOrigin = env.AUTH_ORIGIN ?? new URL(request.url).origin;
-  if (request.headers.get('Origin') !== expectedOrigin) {
+  if (!isSameOriginRequest(request, env.AUTH_ORIGIN)) {
     return Response.json({ error: 'forbidden' }, { status: 403, headers: { 'Cache-Control': 'no-store' } });
   }
   const user = await getSessionUser(request, env);

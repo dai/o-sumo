@@ -11,6 +11,7 @@ import { responsiveRikishiImage } from '../lib/rikishi-avatar';
 import { MAY2026_TORIKUMI_DATA } from '../lib/may2026-data';
 import { resetPastArchiveDocumentsForTests } from '../lib/archive-client';
 import { primeCommittedArchives, readCommittedArchiveDocuments } from '../test/prime-archives';
+import { i18n } from '../lib/i18n';
 
 function LocationSearchProbe() {
   return <output data-testid="location-search">{useLocation().search}</output>;
@@ -345,6 +346,21 @@ describe('BanzukePage', () => {
     } finally {
       fetchMock.mockRestore();
       primeCommittedArchives();
+    }
+  });
+
+  it('names the footer navigation in English when the language is English', async () => {
+    await i18n.changeLanguage('en');
+    try {
+      render(
+        <MemoryRouter>
+          <BanzukePage />
+        </MemoryRouter>,
+      );
+
+      expect(screen.getByRole('navigation', { name: 'Banzuke page related links' })).toBeInTheDocument();
+    } finally {
+      await i18n.changeLanguage('ja');
     }
   });
 });

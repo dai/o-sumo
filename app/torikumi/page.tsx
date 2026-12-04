@@ -118,7 +118,7 @@ export default function TorikumiHubPage({ mode }: { mode: TorikumiPageMode }) {
                   : t('torikumi.hub.scheduleArchiveDescription')}
             </p>
           </div>
-          <nav className="archive-nav" aria-label={`${modeLabel}一覧の主要導線`}>
+          <nav className="archive-nav" aria-label={t('a11y.listPrimaryLinks', { mode: modeLabel })}>
             <Link
               to={mode === 'result' ? schedulePath : resultPath}
               className="archive-link"
@@ -158,7 +158,7 @@ export default function TorikumiHubPage({ mode }: { mode: TorikumiPageMode }) {
       </main>
 
       <footer className="torikumi-footer">
-        <nav aria-label={`${modeLabel}一覧フッターリンク`}>
+        <nav aria-label={t('a11y.listFooterLinks', { mode: modeLabel })}>
           <HomeLink placement="footer" />
           <span> | </span>
           <Link to={banzukePath}>{t('torikumi.hub.footerBanzuke')}</Link>

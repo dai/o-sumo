@@ -350,7 +350,7 @@ function CompareVsCard({ profiles }: { profiles: [RikishiProfile, RikishiProfile
   const avatarB = generatedRikishiAvatarDataUrl({ id: profileB.id, name: profileB.name, side: 'west' });
 
   return (
-    <section className="compare-vs-card" aria-label="力士対戦カード">
+    <section className="compare-vs-card" aria-label={t('a11y.compareCard')}>
       {/* Rikishi A (East) */}
       <div className="compare-vs-card__side compare-vs-card__side--east">
         <img

@@ -300,7 +300,7 @@ export default function BanzukePage() {
 
       <footer className="page-footer">
         <p>{t('banzuke.footerCopyright')}</p>
-        <nav aria-label="番付ページの関連リンク">
+        <nav aria-label={t('a11y.banzukeRelatedLinks')}>
           <HomeLink placement="footer" />
           {" | "}
           <Link to={getHubPathForMonthKey(monthKey, 'result')}>{t('banzuke.footerResult')}</Link>
