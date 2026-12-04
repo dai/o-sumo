@@ -78,11 +78,22 @@ response so peers can verify outbound bot/agent requests by referring
 to the public key set advertised in this directory.
 
 The signing keypair is generated out-of-band by
-`scripts/generate_web_bot_auth_keys.mjs` and inlined as a module
-constant in `.well-known/_web-bot-auth-keys.ts` (Cloudflare Pages
-Functions run on the Workers runtime and cannot read arbitrary files at
-request time). The public JWK is also checked into
-`.web-bot-auth/public.jwk.json` for offline tooling.
+`scripts/generate_web_bot_auth_keys.mjs`. The private JWK is uploaded as
+the `WEB_BOT_AUTH_PRIVATE_JWK` Pages secret and is never committed; the
+Function derives the published public JWK and its `kid` thumbprint from
+that secret at request time, so the published key cannot drift from the
+signing key. `.web-bot-auth/public.jwk.json` is kept as a reference copy
+only. If the secret is unset, malformed, or its public and private
+halves do not match, the Function returns `503` instead of an unsigned
+directory.
+
+```bash
+node scripts/generate_web_bot_auth_keys.mjs
+cat .web-bot-auth/private.jwk.json | npx wrangler pages secret put WEB_BOT_AUTH_PRIVATE_JWK --project-name o-sumo
+```
+
+Set the secret before deploying; for local `wrangler pages dev`, put
+`WEB_BOT_AUTH_PRIVATE_JWK=<json>` in `.dev.vars` (gitignored).
 
 The Function signs each response with a fresh
 `created`/`expires`/`nonce` triple and returns:

@@ -157,13 +157,12 @@ export default function BanzukePage() {
   const displayedJuryo = filterMyRikishiGroups(filteredJuryo, isSaved, myRikishiOnly);
   const resultCount = countRikishi(displayedMakuuchi) + countRikishi(displayedJuryo);
 
-  const leaderboardMakuuchi = React.useMemo(() => {
-    return sortLeaderboardRikishi(filteredMakuuchi, sortOrder);
-  }, [filteredMakuuchi, sortOrder]);
-
-  const leaderboardJuryo = React.useMemo(() => {
-    return sortLeaderboardRikishi(filteredJuryo, sortOrder);
-  }, [filteredJuryo, sortOrder]);
+  // No hooks below the early return above: the loading render and the
+  // loaded render must call the same hooks in the same order. These two
+  // were `useMemo`, but their dependencies are rebuilt on every render,
+  // so the memo never hit and only added a hook-order hazard.
+  const leaderboardMakuuchi = sortLeaderboardRikishi(filteredMakuuchi, sortOrder);
+  const leaderboardJuryo = sortLeaderboardRikishi(filteredJuryo, sortOrder);
 
   return (
     <div className="page-container">

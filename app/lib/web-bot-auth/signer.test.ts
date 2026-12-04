@@ -16,7 +16,7 @@ const sampleJwks = {
       alg: 'EdDSA',
       use: 'sig',
       kid: 'test-kid-abc',
-      x: 'j1RResRnGlZcJQrVs1lAUzhxm4qwWXc0wgmErRVz2v8',
+      x: 'ZmFrZS1lZDI1NTE5LXB1YmxpYy1rZXktZm9yLXRlc3Rz',
     },
   ],
 };
