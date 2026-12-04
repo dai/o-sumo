@@ -54,14 +54,15 @@ def is_required_webfont_character(character: str) -> bool:
     return True
 
 
-def _walk(path: Path, characters: set[str]) -> None:
-    if not path.exists():
+def _walk(path: Path, characters: set[str], feed_path: Path) -> None:
+    # News items use the platform font. Keep app/lib/webfont-charset.ts in sync.
+    if path == feed_path or not path.exists():
         return
     if path.is_dir():
         for entry in sorted(path.iterdir(), key=lambda item: item.name):
             if entry.name in SKIP_DIRECTORIES:
                 continue
-            _walk(entry, characters)
+            _walk(entry, characters, feed_path)
         return
 
     if path.suffix.lower() in SKIP_EXTENSIONS:
@@ -81,8 +82,9 @@ def _walk(path: Path, characters: set[str]) -> None:
 
 def collect_displayed_characters(repo_root: Path) -> str:
     characters: set[str] = set()
+    feed_path = repo_root / "public" / "api" / "v1" / "news.json"
     for root_name in DISPLAYED_TEXT_ROOTS:
-        _walk(repo_root / root_name, characters)
+        _walk(repo_root / root_name, characters, feed_path)
     return "".join(sorted(characters, key=ord))
 
 

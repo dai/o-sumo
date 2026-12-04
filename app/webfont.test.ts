@@ -1,4 +1,5 @@
-import { readFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { collectDisplayedCharacters, isRequiredWebfontCharacter } from './lib/webfont-charset';
@@ -62,6 +63,30 @@ describe('self-hosted webfonts', () => {
 
       gtag('config', 'G-MK6YQ7YP77');
     </script>`);
+  });
+
+  it('uses a platform font for news items without excluding other data', () => {
+    const css = readFileSync(join(repoRoot, 'app/index.css'), 'utf8');
+    expect(css).toMatch(/\.news-item-link\s*\{[^}]*font-family:\s*system-ui,\s*sans-serif;/);
+    for (const field of ['date', 'title']) {
+      const rule = css.split(`.news-item-${field} {`)[1]?.split('}')[0];
+      expect(rule).toBeDefined();
+      expect(rule).not.toContain('font-family');
+    }
+
+    const root = mkdtempSync(join(tmpdir(), 'webfont-news-'));
+    try {
+      mkdirSync(join(root, 'app'));
+      mkdirSync(join(root, 'src'));
+      const dataDir = join(root, 'public', 'api', 'v1');
+      mkdirSync(dataDir, { recursive: true });
+      writeFileSync(join(root, 'index.html'), 'A');
+      writeFileSync(join(dataDir, 'news.json'), '\u6F14\u7949');
+      writeFileSync(join(dataDir, 'rikishi.json'), '\u6F14');
+      expect(collectDisplayedCharacters(root)).toBe('A\u6F14');
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
   });
 
   it('covers every displayed character the upstream fonts can draw', () => {

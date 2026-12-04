@@ -30,6 +30,17 @@ class CheckWebfontCoverageTest(unittest.TestCase):
             self.assertEqual(M.find_missing_codepoints(root), [])
             self.assertEqual(M.main(["--root", str(root)]), 0)
 
+    def test_skips_only_the_platform_font_feed(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self._setup_repo(root, coverage=["0041"])
+            feed_dir = root / "public" / "api" / "v1"
+            feed_dir.mkdir(parents=True)
+            (feed_dir / "news.json").write_text("\u6f14\u7949", encoding="utf-8")
+            self.assertEqual(M.find_missing_codepoints(root), [])
+            (feed_dir / "rikishi.json").write_text("\u6f14", encoding="utf-8")
+            self.assertEqual(M.find_missing_codepoints(root), [("U+6F14", "\u6f14")])
+
     def test_fails_and_reports_missing_codepoints(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
