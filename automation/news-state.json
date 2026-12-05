@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "latestGood": {
-    "updatedAt": "2026-12-04T10:15:36.344275+00:00",
+    "updatedAt": "2026-12-05T00:31:56.874754+00:00",
     "sources": [
       {
         "id": "sumo-association",
@@ -46,8 +46,8 @@
     ],
     "lastFailureStreak": 0
   },
-  "lastAttemptAt": "2026-12-04T10:15:36.353559+00:00",
-  "lastSuccessAt": "2026-12-04T10:15:36.344275+00:00",
+  "lastAttemptAt": "2026-12-05T00:31:56.885571+00:00",
+  "lastSuccessAt": "2026-12-05T00:31:56.874754+00:00",
   "consecutiveFailures": 0,
   "processedRuns": {
     "35048162526": {
@@ -1197,9 +1197,13 @@
     "47314070708": {
       "attemptedAt": "2026-12-04T10:15:36.353559+00:00",
       "outcome": "success"
+    },
+    "47455022158": {
+      "attemptedAt": "2026-12-05T00:31:56.885571+00:00",
+      "outcome": "success"
     }
   },
-  "lastRunId": "47314070708",
+  "lastRunId": "47455022158",
   "lastPublishedDate": "2026-12-04",
   "lastPublishedSha": "9d5b23af12b323548df67880020020a9e612a950",
   "initializedAt": "2026-09-16T02:29:25.410449+00:00"
