@@ -1,0 +1,47 @@
+{
+  "cli_version": "0.13.6-nightly.202612010623.ed6f8d34f",
+  "checkpoint_id": "01M99R4FVYFECBXD0E75FA2WKA",
+  "strategy": "manual-commit",
+  "branch": "add-rate-limiting2",
+  "checkpoints_count": 25,
+  "files_touched": [
+    "app/lib/__tests__/functions/api-index.test.ts",
+    "app/lib/__tests__/functions/api-v1-index.test.ts",
+    "app/lib/__tests__/functions/x402.test.ts",
+    "docs/agent-ready.md",
+    "functions/api/index.ts",
+    "functions/api/v1/index.ts",
+    "functions/lib/x402.ts",
+    "package-lock.json"
+  ],
+  "sessions": [
+    {
+      "metadata": "/0/metadata.json",
+      "transcript": "/0/full.jsonl",
+      "compact_transcript": "/0/transcript.jsonl",
+      "content_hash": "/0/content_hash.txt",
+      "prompt": "/0/prompt.txt"
+    }
+  ],
+  "token_usage": {
+    "input_tokens": 251503,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 39590484,
+    "output_tokens": 107285,
+    "api_call_count": 158
+  },
+  "redaction": {
+    "replacements": 101,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 4,
+      "credentialed_uri": 0,
+      "entropy": 97,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  }
+}
