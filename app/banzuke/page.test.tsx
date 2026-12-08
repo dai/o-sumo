@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, useLocation } from 'react-router-dom';
+import { vi } from 'vitest';
 import BanzukePage from './page';
 import BanzukeTable from '../components/BanzukeTable';
 import type { RankGroup } from '../lib/sumo-data';
@@ -8,6 +9,9 @@ import { torikumiArchive } from '../lib/torikumi-data';
 import { formatUpdatedAt } from '../lib/updated-at';
 import { responsiveRikishiImage } from '../lib/rikishi-avatar';
 import { MAY2026_TORIKUMI_DATA } from '../lib/may2026-data';
+import { resetPastArchiveDocumentsForTests } from '../lib/archive-client';
+import { primeCommittedArchives, readCommittedArchiveDocuments } from '../test/prime-archives';
+import { i18n } from '../lib/i18n';
 
 function LocationSearchProbe() {
   return <output data-testid="location-search">{useLocation().search}</output>;
@@ -315,6 +319,49 @@ describe('BanzukePage', () => {
     expect(screen.queryByText('大の里')).not.toBeInTheDocument();
 
     localStorage.clear();
+  });
+
+  it('renders an uncached past banzuke once the archive fetch resolves', async () => {
+    resetPastArchiveDocumentsForTests();
+    const september = readCommittedArchiveDocuments().find((document) => document.monthKey === '202609');
+    expect(september).toBeDefined();
+    const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+      new Response(JSON.stringify(september), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      }),
+    );
+
+    try {
+      render(
+        <MemoryRouter initialEntries={['/202609-banzuke']}>
+          <BanzukePage />
+        </MemoryRouter>,
+      );
+
+      // The first render is the loading branch; the loaded render must
+      // call the same hooks or React throws and blanks the page.
+      expect(screen.getByRole('status')).toBeInTheDocument();
+      expect(await screen.findByRole('heading', { level: 2, name: /九月場所 番付一覧/ })).toBeInTheDocument();
+    } finally {
+      fetchMock.mockRestore();
+      primeCommittedArchives();
+    }
+  });
+
+  it('names the footer navigation in English when the language is English', async () => {
+    await i18n.changeLanguage('en');
+    try {
+      render(
+        <MemoryRouter>
+          <BanzukePage />
+        </MemoryRouter>,
+      );
+
+      expect(screen.getByRole('navigation', { name: 'Banzuke page related links' })).toBeInTheDocument();
+    } finally {
+      await i18n.changeLanguage('ja');
+    }
   });
 });
 

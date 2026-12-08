@@ -31,6 +31,9 @@ npm install
 # 開発サーバー
 npm run dev
 
+# Cloud 作業機 / LAN から待つ（iPhone 確認は docs/cloud-iphone-runbook.md）
+npm run dev:cloud
+
 # テスト
 npm test
 
@@ -103,6 +106,8 @@ python scripts/update_sumo_data.py --torikumi-only --torikumi-scope schedule
 - `http://localhost:3001/kimarite`
 - `http://localhost:3001/analytics/`
 
+Cloud 作業機（Codex 含む）は [docs/cloud-dev.md](./docs/cloud-dev.md) と [AGENTS.md](./AGENTS.md)。iPhone からの確認・運用は [docs/cloud-iphone-runbook.md](./docs/cloud-iphone-runbook.md) を使う。本番は `https://osada.us`、ブランチは `https://<branch>.o-sumo.pages.dev`、未 push の Vite は Instabox の `port publish`（OAuth なし）。
+
 ## デプロイ
 
 Cloudflare Pages に対して `wrangler pages deploy` を使います。
@@ -143,7 +148,7 @@ npx wrangler pages deploy dist --project-name o-sumo --branch main
 
 ### テスト
 
-- Workflow: `.github/workflows/test.yml`
+- Workflow: `.github/workflows/ci.yml`
 - PR と `main` / `codex/**` / `automation/data-updates` push で実行
 - 実行内容:
   - `npm ci`
@@ -200,7 +205,7 @@ npx wrangler pages deploy dist --project-name o-sumo --branch main
 - `mcp/server-card.json`（`public/.well-known/` からの相対パス）は、相撲データ用と検索用の接続先を示す[MCP Server Card](https://osada.us/mcp/server-card)のミラーです。[レジストリ用マニフェスト](./mcp/server.json)は相撲データ用MCPを別途記述します。
 - `agent-skills/index.json` — Agent Skills Discovery RFC v0.2.0 形式のスキル index。sha256 ダイジェストはビルド時に計算
 - `poppy.json` — Personal Agent Protocol 0.1 discovery (`web: {}` のみの最小宣言、`auth` 不在)
-- `http-message-signatures-directory` — Web Bot Auth (IETF WebBotAuth WG) 署名ディレクトリ。Cloudflare Pages Function (`functions/.well-known/http-message-signatures-directory.ts`) が Ed25519 JWK を JWKS として公開し、RFC 9421 で自己署名します。署名鍵ペアは `scripts/generate_web_bot_auth_keys.mjs` で生成し、`functions/.well-known/_web-bot-auth-keys.ts` にインライン化されます（Pages の Workers ランタイムはリクエスト時に任意の fs を読めないため）
+- `http-message-signatures-directory` — Web Bot Auth (IETF WebBotAuth WG) 署名ディレクトリ。Cloudflare Pages Function (`functions/.well-known/http-message-signatures-directory.ts`) が Ed25519 JWK を JWKS として公開し、RFC 9421 で自己署名します。署名鍵ペアは `scripts/generate_web_bot_auth_keys.mjs` で生成し、秘密鍵は Pages secret `WEB_BOT_AUTH_PRIVATE_JWK` として登録します（リポジトリにはコミットしません）。公開鍵と `kid` は Function が実行時に secret から導出します
 
 `openid-configuration` は 2026-08-10 時点で削除済み（404 が正常）。一方 `oauth-authorization-server` は metadata-only な AS 宣言として残置しています（Lesson #5）。代わりに `auth.md` で「匿名・資格情報不要の公開読み取り専用」であることを宣言しています。
 

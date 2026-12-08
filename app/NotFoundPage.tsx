@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import MetaHead from './components/MetaHead';
 import { torikumiMonthKey } from './lib/torikumi-data';
 
@@ -12,6 +13,7 @@ const NAV_LINKS = [
 ] as const;
 
 export default function NotFoundPage() {
+  const { t } = useTranslation('common');
   return (
     <div className="not-found-page">
       <MetaHead>
@@ -35,7 +37,7 @@ export default function NotFoundPage() {
       <div className="container">
         <p style={{ textAlign: 'center' }}>下記のリンクから最新の大相撲情報をご覧ください。</p>
         <div className="primary-navigation-shell">
-          <nav className="primary-navigation" aria-label="主要ナビゲーション">
+          <nav className="primary-navigation" aria-label={t('global.primaryNavigation')}>
             {NAV_LINKS.map((link) => (
               <Link key={link.to} to={link.to} className="primary-navigation__link">
                 {link.label}

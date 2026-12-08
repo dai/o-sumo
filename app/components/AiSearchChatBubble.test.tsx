@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { act, fireEvent, render, waitFor } from '@testing-library/react';
 import type { ChatBubbleSnippet } from '@cloudflare/ai-search-snippet/chat';
 import AiSearchChatBubble from './AiSearchChatBubble';
-import { AI_SEARCH_API_URL } from '../lib/ai-search';
+import { AI_CHAT_API_URL } from '../lib/ai-search';
 import { i18n } from '../lib/i18n';
 
 describe('AiSearchChatBubble', () => {
@@ -21,7 +21,7 @@ describe('AiSearchChatBubble', () => {
   });
 
   it('mounts chat-bubble-snippet with centralized API URL and Japanese UI copy', async () => {
-    expect(AI_SEARCH_API_URL).toBe('https://ask.osada.us/');
+    expect(AI_CHAT_API_URL).toBe('https://ask.osada.us/');
 
     const { container } = render(<AiSearchChatBubble />);
     const snippet = container.querySelector('chat-bubble-snippet') as ChatBubbleSnippet | null;

@@ -36,6 +36,18 @@
 
 リポジトリ内部で開発時に参照する Skill も公開しています。
 
+### `osumo-cloud-dev`
+
+- 場所: `skills/osumo-cloud-dev/SKILL.md`
+- 目的: Cursor Cloud / Codex / Claude Code などから共有 Instabox `o-sumo-dev` に接続する
+- 主な対象:
+  - `instabox login --agent`（製品ごとに別ログイン）
+  - 箱は 1 台だけ。`create` で 2 台目を作らない
+  - Wrangler は `login --device`（localhost コールバックは失敗する）
+  - 確認は `bash scripts/cloud_dev_doctor.sh`（値は出さない）
+
+人間向けの状態メモは `docs/cloud-dev.md`。公開 well-known スキルではない。
+
 ### `osumo-api`
 
 - 場所: `skills/osumo-api/SKILL.md`

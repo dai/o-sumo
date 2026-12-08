@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import '@cloudflare/ai-search-snippet/chat';
 import type { ChatBubbleSnippet, Theme as SnippetTheme } from '@cloudflare/ai-search-snippet';
-import { AI_SEARCH_API_URL, buildAiChatTranslations } from '../lib/ai-search';
+import { AI_CHAT_API_URL, buildAiChatTranslations } from '../lib/ai-search';
 import { readThemeFromDataset } from '../lib/theme';
 import './ai-search-chat-bubble.css';
 
@@ -53,7 +53,7 @@ export default function AiSearchChatBubble() {
     <chat-bubble-snippet
       ref={bubbleRef}
       className="ai-search-chat-bubble"
-      api-url={AI_SEARCH_API_URL}
+      api-url={AI_CHAT_API_URL}
       placeholder={translations.chatPlaceholder}
       theme={theme}
       translations={translationsJson}

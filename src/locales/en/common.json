@@ -61,6 +61,23 @@
         "Checking rikishi and banzuke records...",
         "Putting the answer together..."
       ]
+    },
+    "siteSearch": {
+      "open": "Open site search",
+      "buttonLabel": "Site search",
+      "placeholder": "Search the site (e.g. Onosato)",
+      "resultsAriaLabel": "Search results",
+      "emptyDescription": "Type a keyword. For today's bout results, see the torikumi pages.",
+      "noResultsTitle": "No results",
+      "noResultsDescription": "No pages match \"{query}\".",
+      "resultsCount": "{n} result",
+      "resultsCountPlural": "{n} results",
+      "resultsCountZero": "0 results",
+      "navigateHint": "navigate",
+      "selectHint": "open",
+      "closeHint": "close",
+      "loading": "Loading",
+      "errorPrefix": "Error:"
     }
   },
   "pwa": {
@@ -826,5 +843,24 @@
       "xLink": "Daisuke on X (@daisuke)",
       "githubLink": "GitHub Repository (dai/o-sumo)"
     }
+  },
+  "a11y": {
+    "aboutFooterLinks": "About page footer links",
+    "banzukeRelatedLinks": "Banzuke page related links",
+    "homeExternalLinks": "Home page external links",
+    "policyLinks": "Policy links",
+    "compareCard": "Rikishi matchup card",
+    "hoshiLink": "Go to {{name}}'s day {{day}} bout result ({{result}})",
+    "openProfile": "Open {{name}}'s o-sumo profile",
+    "leaderboardTable": "{{division}} win-loss standings table",
+    "sortToggleGroup": "Toggle {{label}}",
+    "dayChipTitle": "{{day}} ({{mode}})",
+    "dayModeResult": "results",
+    "dayModeSchedule": "schedule",
+    "pagePrimaryLinks": "Main links for the {{mode}} page",
+    "pageFooterLinks": "{{mode}} page footer links",
+    "listPrimaryLinks": "Main links for the {{mode}} list",
+    "listFooterLinks": "{{mode}} list footer links",
+    "pastBashoLinks": "Links to {{basho}}"
   }
 }

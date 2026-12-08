@@ -143,6 +143,24 @@ function markdownViewsPlugin(): Plugin {
   }
 }
 
+function staticHtmlPlugin(): Plugin {
+  let outDir = 'dist'
+  let publicDir = 'public'
+
+  return {
+    name: 'generate-static-html-views',
+    apply: 'build',
+    configResolved(config) {
+      outDir = resolve(config.root, config.build.outDir)
+      publicDir = resolve(config.root, 'public')
+    },
+    async closeBundle() {
+      const { writeStaticHtmlViews } = await import('./scripts/build_static_html')
+      await writeStaticHtmlViews(publicDir, outDir)
+    },
+  }
+}
+
 export default defineConfig({
   plugins: [
     react(),
@@ -152,6 +170,7 @@ export default defineConfig({
     mcpServerCardPlugin(),
     a2aAgentCardPlugin(),
     markdownViewsPlugin(),
+    staticHtmlPlugin(),
     VitePWA({
       registerType: 'autoUpdate',
       injectRegister: null,
@@ -195,6 +214,8 @@ export default defineConfig({
           'fonts/**',
           // Past basho JSON is fetched at runtime, never precached.
           'api/v1/archive/**',
+          // Per-route static HTML snapshots exist for crawlers and curl; root index.html stays precached.
+          '*/**/index.html',
         ],
         // These paths serve standalone HTML, Markdown, or protocol responses.
         // They must never receive the SPA shell from an installed service worker.
@@ -247,6 +268,9 @@ export default defineConfig({
   },
   server: {
     port: 3001,
+    watch: {
+      ignored: ['**/app/lib/archive-route-index.generated.ts'],
+    },
   },
   test: {
     environment: 'jsdom',

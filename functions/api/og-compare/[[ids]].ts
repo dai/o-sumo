@@ -78,6 +78,29 @@ function matchupRedirect(imagePath: string): Response {
   });
 }
 
+/**
+ * KV の値を同一オリジンのルート相対パスに正規化する。
+ * - `/` 始まりでない値 (旧 base64 等の残骸) は拒否
+ * - `//evil.example/x.png` や `/\evil.example` のようなプロトコル相対 URL は
+ *   ブラウザが別オリジンへのリダイレクトとして解決するため、URL として
+ *   解決した上でオリジンを比較して拒否する
+ */
+function toSameOriginPath(value: string, requestUrl: string): string | null {
+  if (!value.startsWith('/')) {
+    return null;
+  }
+  let resolved: URL;
+  try {
+    resolved = new URL(value, requestUrl);
+  } catch {
+    return null;
+  }
+  if (resolved.origin !== new URL(requestUrl).origin) {
+    return null;
+  }
+  return `${resolved.pathname}${resolved.search}`;
+}
+
 export const onRequestGet = (async (
   context: EventContext<CompareOgEnv, any, Record<string, unknown>>,
 ): Promise<Response> => {
@@ -98,15 +121,21 @@ export const onRequestGet = (async (
   }
 
   const normalized = normalizeIds(rawIds);
-  const key = await compareImageKey(normalized);
-  const cacheKey = `compare/matchup/${key}`;
+  let imagePath: string | null;
+  try {
+    const key = await compareImageKey(normalized);
+    imagePath = await cache.get(`compare/matchup/${key}`);
+  } catch {
+    // KV エラーで 500 を返さず、ドキュメント化されたフォールバックに倒す
+    return staticFallback('cache-error');
+  }
 
-  const imagePath = await cache.get(cacheKey);
-  if (typeof imagePath !== 'string' || !imagePath.startsWith('/')) {
+  const safePath = typeof imagePath === 'string' ? toSameOriginPath(imagePath, context.request.url) : null;
+  if (!safePath) {
     return staticFallback('cache-miss');
   }
 
-  return matchupRedirect(imagePath);
+  return matchupRedirect(safePath);
 }) as unknown as PagesFunction<CompareOgEnv>;
 
 export const onRequestHead = onRequestGet;

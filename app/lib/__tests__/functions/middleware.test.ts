@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { onRequest, HOME_LINK_HEADERS, rewritePageMetadata } from '../../../../functions/_middleware';
+import { onRequest, HOME_LINK_HEADERS, rewritePageMetadata, shouldInjectSeoStaticContent } from '../../../../functions/_middleware';
 import { installHtmlRewriterSpy } from '../../../test/html-rewriter-spy';
 
 describe('Cloudflare Pages Functions _middleware', () => {
@@ -347,6 +347,11 @@ describe('onRequest SEO routing for sitemap-targeted HTML routes', () => {
         });
       }
       expect(appendedHtml).toContain('<meta name="robots" content="noindex" />');
+      const staticRemoval = spy.rewriters[0].registrations.find((r) => r.selector === '[data-o-sumo-seo="static"]');
+      expect(staticRemoval).toBeDefined();
+      const removeSpy = vi.fn();
+      (staticRemoval!.handlers.element as (el: { remove: () => void }) => void)({ remove: removeSpy });
+      expect(removeSpy).toHaveBeenCalledTimes(1);
     } finally {
       spy.restore();
     }
@@ -515,7 +520,7 @@ describe('onRequest SEO routing for sitemap-targeted HTML routes', () => {
   });
 });
 
-describe('onRequest SEO noscript injection', () => {
+describe('onRequest SEO visible body injection and edge stripping', () => {
   function makeHtmlResponse(body = '<!DOCTYPE html><html><body></body></html>'): Response {
     return new Response(body, {
       status: 200,
@@ -531,7 +536,7 @@ describe('onRequest SEO noscript injection', () => {
         ASSETS: {
           fetch: vi.fn().mockImplementation(async (_url: URL) => {
             // Stub the per-month banzuke.json (and anything else) as empty so
-            // the noscript builder takes its fixture-driven code paths.
+            // the body builder takes its fixture-driven code paths.
             return new Response('null', { status: 200, headers: { 'Content-Type': 'application/json' } });
           }),
         },
@@ -540,7 +545,7 @@ describe('onRequest SEO noscript injection', () => {
     };
   }
 
-  it('registers a body handler that appends <noscript> for /kimarite/', async () => {
+  it('registers a body handler that appends visible static markup (no noscript / sr-only) for /kimarite/', async () => {
     const spy = installHtmlRewriterSpy();
     try {
       const request = new Request('https://osada.us/kimarite/', { headers: { Accept: 'text/html' } });
@@ -560,7 +565,10 @@ describe('onRequest SEO noscript injection', () => {
       };
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       (bodyRegistrations[0].handlers.element as any)(fakeBody);
-      expect(appended).toContain('<noscript');
+      expect(appended).toContain('id="seo-static-content"');
+      expect(appended).toContain('data-o-sumo-seo="static"');
+      expect(appended).not.toContain('<noscript');
+      expect(appended).not.toContain('sr-only');
       expect(appended).toContain('決まり手一覧');
       expect(appended).toContain('寄り切り');
     } finally {
@@ -568,7 +576,7 @@ describe('onRequest SEO noscript injection', () => {
     }
   });
 
-  it('registers a body handler that appends <noscript> hub links for the homepage', async () => {
+  it('registers a body handler that appends visible hub links for the homepage', async () => {
     const spy = installHtmlRewriterSpy();
     try {
       const request = new Request('https://osada.us/', { headers: { Accept: 'text/html' } });
@@ -588,7 +596,9 @@ describe('onRequest SEO noscript injection', () => {
       };
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       (bodyRegistrations[0].handlers.element as any)(fakeBody);
-      expect(appended).toContain('<noscript');
+      expect(appended).toContain('data-o-sumo-seo="static"');
+      expect(appended).not.toContain('<noscript');
+      expect(appended).not.toContain('sr-only');
       expect(appended).toContain('o-sumo | 大相撲 番付・星取表');
       expect(appended).toContain('番付');
       expect(appended).toContain('取組予定');
@@ -617,7 +627,7 @@ describe('onRequest SEO noscript injection', () => {
     }
   });
 
-  it('injects a body noscript on /archives/ listing all archived months', async () => {
+  it('injects visible static body on /archives/ listing all archived months', async () => {
     const spy = installHtmlRewriterSpy();
     try {
       const request = new Request('https://osada.us/archives/', { headers: { Accept: 'text/html' } });
@@ -658,7 +668,7 @@ describe('onRequest SEO noscript injection', () => {
     }
   });
 
-  it('injects a profile noscript on /rikishi/{id}/ using the share payload', async () => {
+  it('injects visible profile markup on /rikishi/{id}/ using the share payload', async () => {
     const spy = installHtmlRewriterSpy();
     try {
       const payload = { rikishi: [{ id: 4227, name: '大の里', yomi: 'おおのさと', currentRank: '横綱' }] };
@@ -674,6 +684,8 @@ describe('onRequest SEO noscript injection', () => {
       await onRequest(context);
 
       expect(spy.rewriters).toHaveLength(1);
+      const staticRemoval = spy.rewriters[0].registrations.find((r) => r.selector === '[data-o-sumo-seo="static"]');
+      expect(staticRemoval).toBeDefined();
       const bodyReg = spy.rewriters[0].registrations.find((r) => r.selector === 'body');
       let appended = '';
       const fakeBody = {
@@ -685,12 +697,121 @@ describe('onRequest SEO noscript injection', () => {
       };
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       (bodyReg!.handlers.element as any)(fakeBody);
-      expect(appended).toContain('<noscript');
+      expect(appended).toContain('data-o-sumo-seo="static"');
+      expect(appended).not.toContain('<noscript');
+      expect(appended).not.toContain('sr-only');
       expect(appended).toContain('大の里');
       expect(appended).toContain('力士プロフィール');
     } finally {
       spy.restore();
     }
+  });
+
+  it('strips static content and skips body injection on browser navigation requests', async () => {
+    const spy = installHtmlRewriterSpy();
+    try {
+      const payload = { rikishi: [{ id: 4227, name: '大の里', yomi: 'おおのさと', currentRank: '横綱' }] };
+      const request = new Request('https://osada.us/rikishi/4227/', {
+        headers: {
+          Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+          'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/130.0.0.0 Safari/537.36',
+          'Sec-Fetch-Dest': 'document',
+          'Sec-Fetch-Mode': 'navigate',
+          'Sec-Fetch-Site': 'none',
+        },
+      });
+      const mockFetch = vi.fn().mockResolvedValue(new Response(JSON.stringify(payload), { status: 200 }));
+      const mockNext = vi.fn().mockResolvedValue(makeHtmlResponse());
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      await onRequest({ request, env: { ASSETS: { fetch: mockFetch } }, next: mockNext } as any);
+
+      expect(spy.rewriters).toHaveLength(1);
+      expect(spy.rewriters[0].registrations.find((r) => r.selector === '[data-o-sumo-seo="static"]')).toBeDefined();
+      expect(spy.rewriters[0].registrations.find((r) => r.selector === 'body')).toBeUndefined();
+    } finally {
+      spy.restore();
+    }
+  });
+
+  it('classifies crawlers, browser rendering bots, workbox precache, and human navigations accurately', () => {
+    expect(shouldInjectSeoStaticContent(new Request('https://osada.us/rikishi/4227/'))).toBe(true);
+    expect(shouldInjectSeoStaticContent(new Request('https://osada.us/rikishi/4227/', {
+      headers: { 'User-Agent': 'Cloudflare-AI-Search' },
+    }))).toBe(true);
+    expect(shouldInjectSeoStaticContent(new Request('https://osada.us/rikishi/4227/', {
+      headers: {
+        'User-Agent': 'CloudflareBrowserRenderingCrawler/1.0',
+        'Sec-Fetch-Dest': 'document',
+        'Sec-Fetch-Mode': 'navigate',
+      },
+    }))).toBe(true);
+    expect(shouldInjectSeoStaticContent(new Request('https://osada.us/rikishi/4227/', {
+      headers: {
+        'User-Agent': 'Mozilla/5.0 Chrome/130.0.0.0 Safari/537.36',
+        'Sec-Fetch-Dest': 'document',
+        'Sec-Fetch-Mode': 'navigate',
+        'cf-brapi-request-id': 'abc123',
+      },
+    }))).toBe(true);
+    expect(shouldInjectSeoStaticContent(new Request('https://osada.us/index.html?__WB_REVISION__=abc', {
+      headers: {
+        'User-Agent': 'Mozilla/5.0 Chrome/130.0.0.0 Safari/537.36',
+      },
+    }))).toBe(false);
+    expect(shouldInjectSeoStaticContent(new Request('https://osada.us/rikishi/4227/', {
+      headers: {
+        'User-Agent': 'Mozilla/5.0 Chrome/130.0.0.0 Safari/537.36',
+        'Sec-Fetch-Dest': 'document',
+        'Sec-Fetch-Mode': 'navigate',
+        'Sec-Fetch-Site': 'same-origin',
+      },
+    }))).toBe(false);
+  });
+
+  it('varies the rewritten HTML on every header the crawler classifier reads', async () => {
+    const request = new Request('https://osada.us/archives/', { headers: { Accept: 'text/html' } });
+    const mockNext = vi.fn().mockResolvedValue(makeHtmlResponse());
+    const response = await onRequest(makeContext(request, mockNext));
+
+    const vary = (response.headers.get('Vary') ?? '')
+      .split(',')
+      .map((entry) => entry.trim().toLowerCase());
+    // `shouldInjectSeoStaticContent` reads all of these; a response cached
+    // without them in `Vary` could be served to the other class.
+    for (const header of [
+      'accept',
+      'sec-fetch-dest',
+      'sec-fetch-mode',
+      'sec-fetch-site',
+      'user-agent',
+      'cf-brapi-request-id',
+      'signature-agent',
+      'signature-input',
+    ]) {
+      expect(vary).toContain(header);
+    }
+  });
+
+  it('varies the rewritten profile HTML the same way', async () => {
+    const payload = { rikishi: [{ id: 4227, name: '大の里' }] };
+    const request = new Request('https://osada.us/rikishi/4227/', { headers: { Accept: 'text/html' } });
+    const mockFetch = vi.fn().mockResolvedValue(new Response(JSON.stringify(payload), { status: 200 }));
+    const mockNext = vi.fn().mockResolvedValue(makeHtmlResponse());
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const response = await onRequest({ request, env: { ASSETS: { fetch: mockFetch } }, next: mockNext } as any);
+
+    const vary = (response.headers.get('Vary') ?? '')
+      .split(',')
+      .map((entry) => entry.trim().toLowerCase());
+    expect(vary).toEqual(expect.arrayContaining([
+      'sec-fetch-dest',
+      'sec-fetch-mode',
+      'sec-fetch-site',
+      'user-agent',
+      'cf-brapi-request-id',
+      'signature-agent',
+      'signature-input',
+    ]));
   });
 });
 

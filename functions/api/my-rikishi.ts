@@ -1,6 +1,6 @@
 /// <reference types="@cloudflare/workers-types" />
 
-import { getSessionUser, type AuthEnv, type AuthUser } from '../lib/auth';
+import { getSessionUser, isSameOriginRequest, type AuthEnv, type AuthUser } from '../lib/auth';
 import {
   MY_RIKISHI_MAX_COUNT,
   listMyRikishi,
@@ -19,11 +19,6 @@ function json(body: unknown, status = 200): Response {
   });
 }
 
-function isSameOrigin(request: Request, env: MyRikishiEnv): boolean {
-  const expected = env.AUTH_ORIGIN ?? new URL(request.url).origin;
-  return request.headers.get('Origin') === expected;
-}
-
 export async function handleMyRikishiRequest(
   request: Request,
   env: MyRikishiEnv,
@@ -36,7 +31,7 @@ export async function handleMyRikishiRequest(
   }
 
   if (request.method === 'PUT') {
-    if (!isSameOrigin(request, env)) return json({ error: 'forbidden' }, 403);
+    if (!isSameOriginRequest(request, env.AUTH_ORIGIN)) return json({ error: 'forbidden' }, 403);
     let body: unknown;
     try {
       body = await request.json();

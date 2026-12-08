@@ -547,7 +547,7 @@ export default function Home() {
             <h2 className="past-basho-heading">
               {formatBashoTitle({ year: pastBasho.year, bashoName: pastBasho.name, monthKey: pastBasho.id }, i18n.language)}
             </h2>
-            <nav className="past-basho-actions" aria-label={`${pastBasho.name}への導線`}>
+            <nav className="past-basho-actions" aria-label={t('a11y.pastBashoLinks', { basho: pastBasho.name })}>
               <Link to={`${pastBasho.banzukePath}/`} className="cta-button secondary">
                 {t('home.heroBanzuke')}
               </Link>
@@ -578,7 +578,7 @@ export default function Home() {
       <footer className="home-footer">
         <p>{t('home.footerCopyright')}</p>
         <p className="home-footer-credit">{t('home.footerDataCredit')}</p>
-        <nav aria-label="ホームの外部リンク">
+        <nav aria-label={t('a11y.homeExternalLinks')}>
           <HomeLink placement="footer" />
           {' | '}
           <Link to="/about/">{t('home.footerAbout')}</Link>

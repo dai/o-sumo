@@ -115,7 +115,7 @@ export default function TermsPage() {
         </div>
       </main>
       <footer className="privacy-footer">
-        <nav aria-label="ポリシーリンク">
+        <nav aria-label={t('a11y.policyLinks')}>
           <HomeLink placement="footer" /><span> | </span>
           <a href="/privacy/">プライバシーポリシー / Privacy Policy</a><span> | </span>
           <a href="https://x.com/daisuke" target="_blank" rel="noopener noreferrer">運営者への連絡</a>

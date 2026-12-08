@@ -12,7 +12,37 @@ import {
 } from '../app/lib/share-meta-response';
 import type { ShareMetaOverride } from '../app/lib/share-meta';
 import { resolvePageMeta, type ImageMeta } from '../app/lib/page-meta';
-import { buildSeoNoscriptHtml, type SeoNoscriptContext } from '../app/lib/seo-noscript';
+import { buildSeoStaticContainerHtml, type SeoNoscriptContext } from '../app/lib/seo-noscript';
+
+const CRAWLER_USER_AGENT_PATTERN =
+  /Cloudflare-AI-Search|Cloudflare-AutoRAG|CloudflareBrowserRenderingCrawler|HeadlessChrome|Googlebot|Bingbot|Slurp|DuckDuckBot|Baiduspider|YandexBot|Applebot|OAI-SearchBot|GPTBot|ChatGPT-User|ClaudeBot|Claude-Web|anthropic-ai|PerplexityBot|Amazonbot|Bytespider|PetalBot|facebookexternalhit|Twitterbot|LinkedInBot|Slackbot|Discordbot|WhatsApp|bot\b|crawler|spider|curl|wget|python-requests|httpie|undici|node-fetch|axios/i;
+
+/**
+ * Headers that mark a request as a crawler regardless of User-Agent.
+ * Shared with the `Vary` list below so the two cannot drift apart.
+ */
+const CRAWLER_SIGNAL_HEADERS = ['cf-brapi-request-id', 'signature-agent', 'signature-input'] as const;
+
+export function shouldInjectSeoStaticContent(request: Request): boolean {
+  const userAgent = request.headers.get('User-Agent') ?? '';
+  if (CRAWLER_USER_AGENT_PATTERN.test(userAgent)) {
+    return true;
+  }
+  if (CRAWLER_SIGNAL_HEADERS.some((header) => request.headers.has(header))) {
+    return true;
+  }
+  const url = new URL(request.url);
+  if (url.searchParams.has('__WB_REVISION__')) {
+    return false;
+  }
+  const secFetchMode = (request.headers.get('Sec-Fetch-Mode') ?? '').toLowerCase();
+  const secFetchDest = (request.headers.get('Sec-Fetch-Dest') ?? '').toLowerCase();
+  const secFetchSite = request.headers.get('Sec-Fetch-Site');
+  if (secFetchMode === 'navigate' || secFetchDest === 'document' || secFetchSite !== null) {
+    return false;
+  }
+  return true;
+}
 
 /**
  * Trailing-slash enforcement for SPA routes.
@@ -204,6 +234,12 @@ export function rewritePageMetadataWithNoscript(
     .on('head', {
       element: (element: any) =>
         element.append(`<link rel="canonical" href="${canonicalHref}" data-o-sumo-seo="canonical" />`, { html: true }),
+    })
+    .on('[data-o-sumo-seo="static"]', {
+      element: (element: any) => element.remove(),
+    })
+    .on('[data-o-sumo-seo="noscript"]', {
+      element: (element: any) => element.remove(),
     });
   if (metadata.robots) {
     const robotsContent = escapeHtmlAttribute(metadata.robots);
@@ -219,6 +255,25 @@ export function rewritePageMetadataWithNoscript(
   }
   const transformed = rewriter.transform(response);
   const headers = prepareShareMetadataHeaders(transformed.headers);
+  const existingVary = (headers.get('Vary') ?? '')
+    .split(',')
+    .map((entry) => entry.trim())
+    .filter(Boolean);
+  // Every header `shouldInjectSeoStaticContent` reads must be listed here.
+  // Otherwise a response cached for one class (browser vs crawler) can be
+  // served to the other for up to `max-age`.
+  for (const varyHeader of [
+    'Sec-Fetch-Dest',
+    'Sec-Fetch-Mode',
+    'Sec-Fetch-Site',
+    'User-Agent',
+    ...CRAWLER_SIGNAL_HEADERS,
+  ]) {
+    if (!existingVary.some((entry) => entry.toLowerCase() === varyHeader.toLowerCase())) {
+      existingVary.push(varyHeader);
+    }
+  }
+  headers.set('Vary', existingVary.join(', '));
   if (metadata.robots) {
     headers.set('X-Robots-Tag', metadata.robots);
   }
@@ -326,13 +381,21 @@ export const onRequest = async (context: any): Promise<Response> => {
     }
   }
 
-  const noscriptContext: SeoNoscriptContext = {
-    fetchJson: async (path: string) => {
+  const fetchAssetJson = async (path: string): Promise<unknown> => {
+    try {
       const r = await context.env.ASSETS.fetch(new URL(path, requestUrl));
-      if (!r.ok) return null;
-      return r.json();
-    },
+      if (!r.ok || r.bodyUsed) return null;
+      return await r.json();
+    } catch {
+      return null;
+    }
   };
+
+  const noscriptContext: SeoNoscriptContext = {
+    fetchJson: fetchAssetJson,
+  };
+
+  const includeStaticBody = shouldInjectSeoStaticContent(context.request);
 
   const collection = shareCollectionForPath(requestUrl.pathname);
   if (!collection) {
@@ -345,7 +408,9 @@ export const onRequest = async (context: any): Promise<Response> => {
 
     const pageMeta = resolvePageMeta(requestUrl.pathname);
     if (!pageMeta.isNotFound) {
-      const noscriptHtml = await buildSeoNoscriptHtml(requestUrl.pathname, pageMeta.title, noscriptContext);
+      const seoBodyHtml = includeStaticBody && !pageMeta.robots?.includes('noindex')
+        ? await buildSeoStaticContainerHtml(requestUrl.pathname, pageMeta.title, noscriptContext)
+        : null;
       const responseForRewrite = headers
         ? new Response(response.body, {
             status: response.status,
@@ -365,7 +430,7 @@ export const onRequest = async (context: any): Promise<Response> => {
           imageAlt: pageMeta.image.alt,
           ...(pageMeta.robots ? { robots: pageMeta.robots } : {}),
         },
-        noscriptHtml,
+        seoBodyHtml,
       );
     }
 
@@ -396,17 +461,17 @@ export const onRequest = async (context: any): Promise<Response> => {
           // to avoid a duplicate `/api/v1/*.json` request on every bot hit.
           const expected = `/api/v1/${collection}.json`;
           if (path === expected) return payload;
-          const r = await context.env.ASSETS.fetch(new URL(path, requestUrl));
-          if (!r.ok) return null;
-          return r.json();
+          return fetchAssetJson(path);
         },
       }
     : noscriptContext;
-  const noscriptHtml = await buildSeoNoscriptHtml(requestUrl.pathname, override.title, noscriptContextForProfile);
   const pageMeta = resolvePageMeta(requestUrl.pathname);
+  const seoBodyHtml = includeStaticBody && !pageMeta.robots?.includes('noindex')
+    ? await buildSeoStaticContainerHtml(requestUrl.pathname, override.title, noscriptContextForProfile)
+    : null;
   return rewritePageMetadataWithNoscript(
     response,
     shareOverrideToMetadata(override, pageMeta.image),
-    noscriptHtml,
+    seoBodyHtml,
   );
 };

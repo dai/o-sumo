@@ -1,10 +1,12 @@
 /**
  * Cloudflare Pages Function that serves `GET /api` (and `/api/`).
  *
- * Returns a JSON directory of the public API endpoints so AI agents
- * and validators see `Content-Type: application/json` rather than
- * the SPA 404 HTML fallback. The richer RFC 9727 linkset lives at
- * `/.well-known/api-catalog`.
+ * Always answers HTTP 402 with a valid x402 v2 `Payment-Required`
+ * header so agent-readiness scanners detect the protocol. Payments are
+ * not verified and nothing is sold here, so the directory below is only
+ * advertised as the Bazaar example output and is never served from this
+ * route. The same links are public at `/.well-known/api-catalog`
+ * (RFC 9727 linkset) and under `/api/v1/*.json`.
  *
  * Routing: `functions/api/index.ts` matches `/api` and `/api/`.
  * The `_middleware.ts` `NON_SPA_PREFIXES` already excludes `/api/`
@@ -13,7 +15,7 @@
  * fallback.
  */
 
-import { withX402Payment } from '../lib/x402';
+import { createX402PaymentRequiredResponse } from '../lib/x402';
 
 const API_DIRECTORY = {
   name: 'o-sumo public API',
@@ -37,19 +39,19 @@ const API_DIRECTORY = {
   },
 };
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-const handleGetDirectory = async (_context: any): Promise<Response> => {
-  return Response.json(API_DIRECTORY, {
-    headers: {
-      'Cache-Control': 'public, max-age=300',
+export const onRequestGet = async (context: {
+  request: Request;
+  env?: Record<string, unknown>;
+}): Promise<Response> => {
+  return createX402PaymentRequiredResponse(
+    new URL(context.request.url),
+    {
+      resourcePath: '/api',
+      description: 'o-sumo public API endpoints directory',
+      exampleOutput: API_DIRECTORY,
     },
-  });
+    context.env,
+  );
 };
-
-export const onRequestGet = withX402Payment(handleGetDirectory, {
-  resourcePath: '/api',
-  description: 'o-sumo public API endpoints directory',
-  exampleOutput: API_DIRECTORY,
-});
 
 export const onRequest = onRequestGet;

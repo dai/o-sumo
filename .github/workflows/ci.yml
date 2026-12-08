@@ -1,20 +1,22 @@
 name: Test
 
 # Runs unit, type, blog, and build checks on PRs and protected branch pushes.
-# `automation/data-updates` keeps the bot's auto-generated update branch green.
+# GitHub blocks `pull_request_target` by default in public repos from 2026-12-02
+# (startup_failure, 0s, no jobs). This file is `ci.yml` so it is a new workflow
+# record; `.github/workflows/test.yml` on main still fires the blocked event
+# until this lands. `automation/data-updates` keeps the data-bot branch green.
 on:
-  pull_request_target:
+  pull_request:
   push:
     branches:
       - main
       - codex/**
       - automation/data-updates
-    paths-ignore:
-      - 'app/lib/torikumi-data.ts'
-      - 'app/lib/sumo-data.ts'
-      - 'public/api/v1/torikumi.json'
-      - 'public/api/v1/banzuke.json'
-      - 'public/api/v1/news.json'
+    # No `paths-ignore`: the data bot's commits touch only
+    # app/lib/torikumi-data.ts, app/lib/sumo-data.ts and the public JSON
+    # files, and those are exactly the commits that need typecheck, tests
+    # and a build. Skipping them let a malformed generated .ts reach main
+    # and break the Pages build with no CI signal.
 
 # Tests only need to read source. No write, no PR comment, no deploy surface.
 permissions:
@@ -27,23 +29,15 @@ concurrency:
 
 jobs:
   test:
-    # SECURITY: For pull_request_target, only run when the PR originates from
-    # the same repository. A fork PR (`head.repo.full_name != repository`)
-    # could otherwise exfiltrate `secrets.GITHUB_TOKEN` via `actions/checkout`.
-    # Do NOT relax this guard without re-reading
-    # https://securitylab.github.com/research/github-actions-preventing-pwn-requests/.
-    if: github.event_name != 'pull_request_target' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 20
 
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ github.event_name == 'pull_request_target' && github.event.pull_request.head.sha || github.sha }}
 
       - name: Setup Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           cache: npm
@@ -84,3 +78,8 @@ jobs:
 
       - name: Build app
         run: npm run build
+
+      # `vite build` regenerates the tracked archive artifacts from
+      # app/lib/*-data.ts. A diff here means they were committed stale.
+      - name: Verify tracked archive artifacts are current
+        run: git diff --exit-code -- public/api/v1/archive app/lib/archive-route-index.generated.ts

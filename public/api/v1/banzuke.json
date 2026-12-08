@@ -691,8 +691,8 @@
           "yomi": "わかもとはる",
           "rank": "前頭7",
           "side": "east",
-          "wins": 12,
-          "losses": 3,
+          "wins": 13,
+          "losses": 2,
           "draws": 0,
           "results": [
             "win",
@@ -709,7 +709,7 @@
             "win",
             "loss",
             "win",
-            "loss"
+            "win"
           ],
           "profileUrl": "https://www.sumo.or.jp/ResultRikishiData/profile/3371/",
           "memo": ""

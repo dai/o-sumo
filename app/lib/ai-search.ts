@@ -1,8 +1,11 @@
 import type { TFunction } from 'i18next';
 import type { Translations } from '@cloudflare/ai-search-snippet';
 
-/** Public Cloudflare AI Search endpoint for o-sumo. */
-export const AI_SEARCH_API_URL = 'https://ask.osada.us/' as const;
+// Cloudflare AI Search public endpoint for site search (not the ask.osada.us chat instance).
+export const AI_SEARCH_API_URL = 'https://8a166360-977c-4187-adb5-617146005775.search.ai.cloudflare.com/';
+
+/** Public Cloudflare AI Search endpoint for the o-sumo chat bubble. */
+export const AI_CHAT_API_URL = 'https://ask.osada.us/' as const;
 
 /**
  * Builds the localized Translations object consumed by `<chat-bubble-snippet>`.

@@ -1233,6 +1233,8 @@
 }
 
 .news-item-link {
+  /* Feed text must not depend on the self-hosted font subset. */
+  font-family: system-ui, sans-serif;
   display: grid;
   grid-template-columns: 6.5rem 1fr;
   gap: 1rem;
@@ -1258,7 +1260,6 @@
 }
 
 .news-item-date {
-  font-family: var(--font-sans);
   font-size: 0.82rem;
   font-weight: 600;
   color: var(--color-dark-text);
@@ -1273,7 +1274,6 @@
 }
 
 .news-item-title {
-  font-family: var(--font-serif);
   font-size: 1rem;
   font-weight: 600;
   line-height: 1.5;

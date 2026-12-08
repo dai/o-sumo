@@ -80,17 +80,19 @@ class WorkflowConfigTest(unittest.TestCase):
         self.assertEqual(runs["Verify production freshness"]["if"],
                          "needs.publish.outputs.pushed != 'true'")
 
-    def test_test_workflow_ignores_data_only_pushes(self):
-        test_workflow = load("test.yml")
-        paths_ignore = set(test_workflow["on"]["push"].get("paths-ignore", []))
-        expected_data_paths = {
-            "app/lib/torikumi-data.ts",
-            "app/lib/sumo-data.ts",
-            "public/api/v1/torikumi.json",
-            "public/api/v1/banzuke.json",
-            "public/api/v1/news.json",
-        }
-        self.assertTrue(expected_data_paths.issubset(paths_ignore))
+    def test_test_workflow_runs_on_pull_request_not_target(self):
+        # pull_request_target is evaluated from the default branch and has been
+        # failing at GitHub startup (empty jobs). pull_request uses the PR head.
+        test_workflow = load("ci.yml")
+        self.assertIn("pull_request", test_workflow["on"])
+        self.assertNotIn("pull_request_target", test_workflow["on"])
+
+    def test_test_workflow_runs_on_data_only_pushes(self):
+        # The data bot's commits touch only these files. They must still run
+        # typecheck, tests, and the build so a malformed generated .ts cannot
+        # reach main and break the Pages build unnoticed.
+        test_workflow = load("ci.yml")
+        self.assertNotIn("paths-ignore", test_workflow["on"]["push"])
 
 
 if __name__ == "__main__":

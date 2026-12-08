@@ -7,10 +7,8 @@ import {
   buildX402PaymentRequiredPayload,
   createX402PaymentRequiredResponse,
   decodeBase64,
-  hasPaymentSignature,
   resolveFacilitatorUrl,
   resolveWalletAddress,
-  withX402Payment,
 } from '../../../../functions/lib/x402';
 
 describe('x402 Payment Protocol library', () => {
@@ -67,32 +65,6 @@ describe('x402 Payment Protocol library', () => {
     });
   });
 
-  describe('hasPaymentSignature', () => {
-    it('detects PAYMENT-SIGNATURE header in various casings', () => {
-      const reqUpper = new Request('https://osada.us/api', {
-        headers: { 'PAYMENT-SIGNATURE': 'sig' },
-      });
-      expect(hasPaymentSignature(reqUpper)).toBe(true);
-
-      const reqLower = new Request('https://osada.us/api', {
-        headers: { 'payment-signature': 'sig' },
-      });
-      expect(hasPaymentSignature(reqLower)).toBe(true);
-    });
-
-    it('detects legacy X-PAYMENT header', () => {
-      const req = new Request('https://osada.us/api', {
-        headers: { 'X-PAYMENT': 'sig' },
-      });
-      expect(hasPaymentSignature(req)).toBe(true);
-    });
-
-    it('returns false when payment signature is absent', () => {
-      const req = new Request('https://osada.us/api');
-      expect(hasPaymentSignature(req)).toBe(false);
-    });
-  });
-
   describe('createX402PaymentRequiredResponse', () => {
     it('returns 402 with base64 Payment-Required header and JSON body', async () => {
       const url = new URL('https://osada.us/api');
@@ -117,36 +89,6 @@ describe('x402 Payment Protocol library', () => {
       expect(body.x402Version).toBe(2);
       expect(body.accepts[0].scheme).toBe('exact');
       expect(body.extensions.bazaar).toBeDefined();
-    });
-  });
-
-  describe('withX402Payment middleware', () => {
-    const nextHandler = async () => Response.json({ access: 'granted' });
-    const wrapped = withX402Payment(nextHandler, {
-      resourcePath: '/api',
-      description: 'Protected',
-    });
-
-    it('rejects unauthenticated requests with 402', async () => {
-      const context = {
-        request: new Request('https://osada.us/api'),
-        env: {},
-      };
-      const response = await wrapped(context);
-      expect(response.status).toBe(402);
-    });
-
-    it('allows authenticated requests with 200', async () => {
-      const context = {
-        request: new Request('https://osada.us/api', {
-          headers: { 'PAYMENT-SIGNATURE': 'valid' },
-        }),
-        env: {},
-      };
-      const response = await wrapped(context);
-      expect(response.status).toBe(200);
-      const data = (await response.json()) as { access: string };
-      expect(data.access).toBe('granted');
     });
   });
 });

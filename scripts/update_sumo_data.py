@@ -559,6 +559,8 @@ def build_profile_day_marks(result_days: list[dict]) -> tuple[list[int], dict[in
         for division_key in ("makuuchi", "juryo"):
             division = day_data.get(division_key, {})
             for match in list(division.get("matches", [])):
+                if match.get("isPlayoff") is True:
+                    continue
                 east_url = str(match.get("eastProfileUrl", ""))
                 west_url = str(match.get("westProfileUrl", ""))
                 winner = match.get("winner")

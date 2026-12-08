@@ -26,7 +26,7 @@ python scripts/ci/validate_news.py
 ```
 
 ### `scripts/fonts/check_webfont_coverage.py`
-`scripts/ci/run_data_update.py` の `validate` フェーズ末尾で自動実行され、更新データに `scripts/fonts/coverage.txt` 未収録の文字が含まれていないかを検査する（`main` が `app/webfont.test.ts` 落ちのまま公開されるのを防ぐ）。
+`scripts/ci/run_data_update.py` の `validate` フェーズ末尾で自動実行され、更新データに `scripts/fonts/coverage.txt` 未収録の文字が含まれていないかを検査する（`main` が `app/webfont.test.ts` 落ちのまま公開されるのを防ぐ）。ニュースの見出しは端末標準フォントで表示するため、`public/api/v1/news.json` のみフォント収録対象外。ニュースの構造・鮮度などの検証は引き続き行う。
 不足文字でブロックされた場合は、ローカルで `npm run fonts:subset` を実行し、再生成されたフォント一式を PR で反映する。
 
 ## オフシーズン運用および十一月場所（11月場所）再開手順

@@ -856,6 +856,25 @@ class LoadTorikumiDayTest(unittest.TestCase):
                 MODULE.load_torikumi_day(637, 1, 1)
 
 
+class RankGroupResultDaysTest(unittest.TestCase):
+    def test_playoff_loss_does_not_overwrite_regular_bout_win(self):
+        contender = {"profileUrl": "/contender"}
+        groups = [{"east": [contender], "west": []}]
+        days = [{
+            "day": 15,
+            "status": "published",
+            "data": {"makuuchi": {"matches": [
+                {"eastProfileUrl": "/contender", "westProfileUrl": "/opponent", "winner": "east"},
+                {"eastProfileUrl": "/champion", "westProfileUrl": "/contender", "winner": "east", "isPlayoff": True},
+            ]}},
+        }]
+
+        MODULE.apply_result_days_to_rank_groups(groups, days)
+
+        self.assertEqual(contender["results"], ["win"])
+        self.assertEqual((contender["wins"], contender["losses"]), (1, 0))
+
+
 class SenshurakuPublicationStatusTest(unittest.TestCase):
     def make_day(self, *, winner: str | None, kimarite: str) -> dict:
         match = {

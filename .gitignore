@@ -1,5 +1,6 @@
 # Dependencies
 node_modules/
+.venv/
 pnpm-lock.yaml
 yarn.lock
 Mode=Exclusive
@@ -13,7 +14,9 @@ build/
 .env
 .env.local
 .env.*.local
-.dev.vars*
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
 
 # IDE
 .vscode/
@@ -34,6 +37,9 @@ __pycache__/
 .wrangler/
 .cloudflare/
 wrangler.env.json
+
+# Web Bot Auth signing key — only ever held as the WEB_BOT_AUTH_PRIVATE_JWK Pages secret
+.web-bot-auth/private.jwk.json
 
 # OS
 Thumbs.db

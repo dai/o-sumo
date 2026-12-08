@@ -29,11 +29,14 @@ export function useArchiveDocument(monthKey: string): ArchiveDocumentState {
   const [error, setError] = useState<Error | undefined>(undefined);
 
   useEffect(() => {
+    // Clear the previous month's error on navigation, including when the
+    // target month is already cached. Otherwise a failed fetch keeps the
+    // error UI up after moving to a month that loaded fine.
+    setError(undefined);
     if (!/^\d{6}$/.test(monthKey) || getLoadedArchiveDocument(monthKey)) {
       return undefined;
     }
     let cancelled = false;
-    setError(undefined);
     loadArchiveDocument(monthKey).catch((reason: unknown) => {
       if (!cancelled) setError(toError(reason));
     });

@@ -14,7 +14,7 @@ export default function SortToggle({ value, onChange, label }: SortToggleProps) 
   return (
     <div className="sort-toggle" aria-label={label ?? defaultLabel}>
       <span className="sort-toggle-label">{label ?? defaultLabel}</span>
-      <div className="sort-toggle-buttons" role="group" aria-label={`${label ?? defaultLabel}の切り替え`}>
+      <div className="sort-toggle-buttons" role="group" aria-label={t('a11y.sortToggleGroup', { label: label ?? defaultLabel })}>
         <button
           type="button"
           className={`sort-toggle-button${value === 'asc' ? ' active' : ''}`}

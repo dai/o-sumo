@@ -1,0 +1,7 @@
+# Copy to .dev.vars in the repo root. Never commit .dev.vars.
+# Do not copy production Google OAuth or production AUTH_SESSION_SECRET.
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=
+AUTH_SESSION_SECRET=local-development-only
+AUTH_ORIGIN=http://127.0.0.1:3002
+# AUTH_SESSION_TTL_SECONDS=2592000

@@ -67,4 +67,37 @@ describe('My Rikishi API', () => {
     );
     expect(post.status).toBe(405);
   });
+
+  it('accepts a configured AUTH_ORIGIN with a trailing slash or uppercase host', async () => {
+    const user = { id: 'user-a', displayName: 'A' };
+    const put = (configuredOrigin: string) => handleMyRikishiRequest(
+      new Request('https://osada.us/api/my-rikishi', {
+        method: 'PUT',
+        headers: { 'content-type': 'application/json', origin: 'https://osada.us' },
+        body: JSON.stringify({ ids: [1] }),
+      }),
+      { MY_RIKISHI_DB: createDb(), AUTH_ORIGIN: configuredOrigin },
+      user,
+    );
+
+    expect((await put('https://osada.us/')).status).toBe(200);
+    expect((await put('https://OSADA.US')).status).toBe(200);
+    expect((await put('https://osada.us:443')).status).toBe(200);
+  });
+
+  it('fails closed when AUTH_ORIGIN is unparseable or points elsewhere', async () => {
+    const user = { id: 'user-a', displayName: 'A' };
+    const put = (configuredOrigin: string) => handleMyRikishiRequest(
+      new Request('https://osada.us/api/my-rikishi', {
+        method: 'PUT',
+        headers: { 'content-type': 'application/json', origin: 'https://osada.us' },
+        body: JSON.stringify({ ids: [1] }),
+      }),
+      { MY_RIKISHI_DB: createDb(), AUTH_ORIGIN: configuredOrigin },
+      user,
+    );
+
+    expect((await put('osada.us')).status).toBe(403);
+    expect((await put('https://preview.o-sumo.pages.dev')).status).toBe(403);
+  });
 });

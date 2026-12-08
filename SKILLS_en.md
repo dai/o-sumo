@@ -32,9 +32,17 @@ To add a skill, create its published SKILL.md and register it in `SKILL_MANIFEST
 
 ## Internal Skill
 
-The following skill is published for internal repository development.
+The following skills are for repository development, not the public well-known index.
+
+### `osumo-cloud-dev`
+
+- Location: `skills/osumo-cloud-dev/SKILL.md`
+- Purpose: attach Cursor Cloud, Codex, Claude Code, or another Linux agent to Instabox `o-sumo-dev`
+- Notes: one box only; `instabox login --agent` per product; Wrangler `--device`; `bash scripts/cloud_dev_doctor.sh`
+- Operator doc: `docs/cloud-dev.en.md`
 
 ### `osumo-api`
+
 
 - Location: `skills/osumo-api/SKILL.md`
 - Purpose: guide for fetching, parsing, and integrating the o-sumo public API (`/api/v1/banzuke.json`, `/api/v1/torikumi.json`)
