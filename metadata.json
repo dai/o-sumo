@@ -1,0 +1,49 @@
+{
+  "cli_version": "0.13.6-nightly.202612010623.ed6f8d34f",
+  "checkpoint_id": "01M99VP26TYJCSZEFY0GDTG8RG",
+  "strategy": "manual-commit",
+  "branch": "chore/stop-torikumi-cron",
+  "checkpoints_count": 1,
+  "files_touched": [
+    "DEVELOPMENT.md",
+    "DEVELOPMENT_en.md",
+    "PRODUCT.md",
+    "README.md",
+    "README_en.md",
+    "docs/api/policy.en.md",
+    "docs/api/policy.md",
+    "docs/api/v1.en.md",
+    "docs/api/v1.md",
+    "docs/official-profile-refresh-runbook.md"
+  ],
+  "sessions": [
+    {
+      "metadata": "/0/metadata.json",
+      "transcript": "/0/full.jsonl",
+      "compact_transcript": "/0/transcript.jsonl",
+      "content_hash": "/0/content_hash.txt",
+      "prompt": "/0/prompt.txt"
+    }
+  ],
+  "token_usage": {
+    "input_tokens": 182,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 694932,
+    "output_tokens": 293,
+    "api_call_count": 2
+  },
+  "redaction": {
+    "replacements": 6,
+    "layers": {
+      "betterleaks": 2,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 6,
+      "key_context": 0,
+      "provider_token": 2,
+      "shell_stdin": 0
+    }
+  }
+}
