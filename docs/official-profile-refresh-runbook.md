@@ -38,7 +38,7 @@ python scripts/update_official_profiles.py --output-root public/api/v1
 git diff -- public/api/v1/gyoji.json public/api/v1/gyoji public/api/v1/yobidashi.json public/api/v1/yobidashi
 ```
 
-5. 以下のPowerShell検査で、一覧・個別JSONの件数整合、正の数値ID、写真・画像フィールド不在を確認します。通常の公式スナップショットは行司42名、呼出45名です。人数が変わった場合は協会の一覧と差分を確認してから進めます。
+5. 以下のPowerShell検査で、一覧・個別JSONの件数整合、正の数値ID、写真・画像フィールド不在を確認します。2026年11月8日取得の公式スナップショットは行司41名、呼出45名です。人数が変わった場合は協会の一覧と差分を確認してから進めます。
 
 ```powershell
 $checks = @('gyoji', 'yobidashi') | ForEach-Object {

@@ -12,7 +12,7 @@ o-sumo API は個人運用のベストエフォート提供です。商用 SLA �
 
 現在の更新フロー:
 
-- 取組予定と結果は現在、手動実行で更新します。定期実行を有効にする場合の設定は[場所中の定期実行手順](../../scripts/ci/README.md)を参照してください。
+- 取組予定と結果は現在、手動実行で更新します（`schedule` は場所外のため削除済み）。定期実行の有効化・無効化手順は[場所ごとの cron 設定手順](../../scripts/ci/README.md)を参照してください。
 - ニュース更新: `news-feed-update.yml` を JST 09:05・19:05 の1日2回実行（公開は19:05の実行時）
 - 更新は `data-update.yml` と `scripts/ci/run_data_update.py` で直列化します。
 - ニュースの取得状態は `automation/news-state` に保持し、`scripts/ci/news_state.py` の判定で選んだ検証済みスナップショットを `main` に公開します。公開時刻・再試行の詳細は実装を参照してください。

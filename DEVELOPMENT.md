@@ -84,7 +84,7 @@ python scripts/update_sumo_data.py --torikumi-only --torikumi-scope schedule
 
 場所ごとの力士プロフィール更新手順は `docs/rikishi-profile-refresh-runbook.md` を参照してください。
 
-現在の番付と取組のJSONは2026年十一月場所を配信しています。九月場所は不変スナップショットとして保持しています。現行と過去場所の参照方法は[API仕様](./docs/api/v1.md)、切り替え手順は[README](./README.md#令和八年十一月場所の更新運用)を参照してください。
+現在の番付と取組のJSONは2026年十一月場所を配信しています。九月場所は不変スナップショットとして保持しています。過去場所は `app/lib/{march,may,july,september}2026-*.ts` の不変スナップショットと `public/api/v1/archive/{YYYYMM}.json`（`npm run archive:generate` で再生成）の両方で参照できます。現行と過去場所の参照方法は[API仕様](./docs/api/v1.md)、切り替え手順は[README](./README.md#場所切替と更新運用)を参照してください。
 
 ローカル確認先:
 
@@ -93,6 +93,9 @@ python scripts/update_sumo_data.py --torikumi-only --torikumi-scope schedule
 - `http://localhost:3001/rikishi`
 - `http://localhost:3001/rikishi/{id}`
 - `http://localhost:3001/my-rikishi/`
+- `http://localhost:3001/privacy/`
+- `http://localhost:3001/about/`
+- `http://localhost:3001/terms/`
 - `http://localhost:3001/compare/?ids={id1},{id2}`
 - `http://localhost:3001/gyoji/`
 - `http://localhost:3001/gyoji/{id}/`
@@ -127,13 +130,13 @@ npx wrangler pages deploy dist --project-name o-sumo --branch main
 ### データ更新
 
 - Workflow: `.github/workflows/daily-data-update.yml`
-- 現在のトリガー: `workflow_dispatch`（手動実行）
-- 更新対象: 取組予定のみ（`--torikumi-only --torikumi-scope schedule`）
+- 現在のトリガー: `workflow_dispatch`（手動実行）。`schedule` は場所外のため削除済みで、場所中に追加する手順は `scripts/ci/README.md` を参照
+- 更新対象: 取組予定のみ（`--torikumi-only --torikumi-scope schedule --skip-rikishi-fetch --strict-torikumi-fetch`）
 - 共通の `data-update.yml` が差分を検証し、`main` へ直接公開
 
 - Workflow: `.github/workflows/realtime-torikumi-direct-update.yml`
-- 現在のトリガー: `workflow_dispatch`（手動実行）
-- 更新対象: 取組結果のみ（`--torikumi-only --torikumi-scope result --skip-rikishi-fetch`）
+- 現在のトリガー: `workflow_dispatch`（手動実行）。`schedule` は場所外のため削除済み
+- 更新対象: 取組結果のみ（`--torikumi-only --torikumi-scope result --skip-rikishi-fetch --strict-torikumi-fetch`）
 - 変更がある場合は検証後に `main` へ直接 push。競合時は rebase を中止して手動再実行
 - 実行ログへ `github.event.schedule` / JST現在時刻 / `resultUpdatedAt` / `scheduleUpdatedAt` を出力
 
@@ -144,21 +147,25 @@ npx wrangler pages deploy dist --project-name o-sumo --branch main
 
 3 つの Workflow はいずれも、公開後に `data-update.yml` の `delivery` ジョブで配信を確認します。push した場合は、そのコミットの Test 成功に加えて、本番の `torikumi.json`・`banzuke.json`・`news.json` の `updatedAt` が公開した値以上になるまで待ちます。Cloudflare Pages のチェック成功だけでは公開済みとみなしません。push がない実行でも、本番が `main` のデータに追いついているかを確認し、遅れていれば失敗として通知します。
 
-定期実行を有効にする設定は[場所中の定期実行手順](./scripts/ci/README.md)、十一月場所の運用は[README](./README.md#令和八年十一月場所の更新運用)を参照してください。
+定期実行の有効化・無効化手順は[場所ごとの cron 設定手順](./scripts/ci/README.md)、場所切替と更新運用は[README](./README.md#場所切替と更新運用)を参照してください。
 
 ### テスト
 
 - Workflow: `.github/workflows/ci.yml`
-- PR と `main` / `codex/**` / `automation/data-updates` push で実行
+- PR（`pull_request`）と `main` / `codex/**` / `automation/data-updates` push で実行。`paths-ignore` は設定していません
 - 実行内容:
-  - `npm ci`
+  - Node.js 22 で `npm ci`
   - `npm run typecheck`
   - `npm test`
+  - Python 3.12 と `scripts/ci/requirements.txt` を導入し、`python -m unittest` でデータパーサーと CI ヘルパーを検証
+  - `bash scripts/ci/push_realtime_update_test.sh`
+  - `npm run blog:generate` と `public/api/v1/blog.json` の差分検査
   - `npm run build`
+  - `public/api/v1/archive` と `app/lib/archive-route-index.generated.ts` の差分検査
 
 ## 現在の主要ファイル
 
-- `app/main.tsx`: ルーティング定義。`/`, `/archives/`, `/rikishi/`, `/rikishi/:id`, `/my-rikishi/`, `/compare/`, `/gyoji/`, `/gyoji/:id`, `/yobidashi/`, `/yobidashi/:id`, `/kimarite/`, `/analytics/`, および `app/lib/torikumi-routes.ts` 由来の月キー URL を含む
+- `app/main.tsx`: ルーティング定義。`/`, `/archives/`, `/rikishi/`, `/rikishi/:id`, `/my-rikishi/`, `/compare/`, `/gyoji/`, `/gyoji/:id`, `/yobidashi/`, `/yobidashi/:id`, `/kimarite/`, `/analytics/`, `/about/`, `/privacy/`, `/terms/`, および `app/lib/torikumi-routes.ts` 由来の月キー URL を含む
 - `app/page.tsx`: トップページ
 - `app/archives/page.tsx`: 過去場所一覧ページ
 - `app/banzuke/page.tsx`: 番付ページ
@@ -184,8 +191,11 @@ npx wrangler pages deploy dist --project-name o-sumo --branch main
 - `app/lib/july2026-data.ts`: 七月場所不変スナップショット（取組）
 - `app/lib/july2026-banzuke-data.ts`: 七月場所番付不変スナップショット
 - `app/lib/archive-basho-data.ts`: 過去場所 + 現行場所の集約データ
+- `app/lib/archive-months.ts` / `app/lib/archive-client.ts`: 過去場所の月キーと `/api/v1/archive/{YYYYMM}.json` の読み込み
+- `app/lib/archive-route-index.generated.ts`: `scripts/build_archive_json.ts` が生成する月別ルート索引（手で編集しない）
+- `app/lib/march2026-*.ts` / `app/lib/may2026-*.ts`: 三月・五月場所の不変スナップショット
 - `app/lib/basho-status.ts`: 場所ステータス（live / upcoming / final）判定
-- `app/lib/my-rikishi.ts`: マイ力士の登録状態（localStorage 同期、最大10件）
+- `app/lib/my-rikishi.ts`: マイ力士の登録状態（localStorage 同期、最大20件）
 - `app/lib/webmcp.ts`: WebMCP 4 ツール定義（`search_rikishi`, `list_basho`, `get_banzuke_for_month`, `get_torikumi_for_day`）
 - `app/lib/agent-skills.ts`: Agent Skills Index メタデータ
 - `app/lib/official-profile.ts`: 行司・呼出の型、API取得、数値IDパス
@@ -195,6 +205,7 @@ npx wrangler pages deploy dist --project-name o-sumo --branch main
 - `scripts/update_sumo_data.py`: データ生成スクリプト
 - `scripts/update_official_profiles.py`: 行司・呼出データ生成スクリプト
 - `scripts/update_news_feed.py`: ニュースフィード生成スクリプト
+- `scripts/build_archive_json.ts`: 過去場所 JSON とルート索引の生成（`npm run archive:generate`）
 
 ## AI Agent 対応 (Agent-Ready)
 
