@@ -29,15 +29,14 @@ python scripts/ci/validate_news.py
 `scripts/ci/run_data_update.py` の `validate` フェーズ末尾で自動実行され、更新データに `scripts/fonts/coverage.txt` 未収録の文字が含まれていないかを検査する（`main` が `app/webfont.test.ts` 落ちのまま公開されるのを防ぐ）。ニュースの見出しは端末標準フォントで表示するため、`public/api/v1/news.json` のみフォント収録対象外。ニュースの構造・鮮度などの検証は引き続き行う。
 不足文字でブロックされた場合は、ローカルで `npm run fonts:subset` を実行し、再生成されたフォント一式を PR で反映する。
 
-## オフシーズン運用および十一月場所（11月場所）再開手順
+## 場所ごとの cron 設定手順
 
-- 2026年9月場所（秋場所）千秋楽（9月27日）終了および翌日確認に伴い、`daily-data-update.yml` と `realtime-torikumi-direct-update.yml` の `schedule` は削除され、オフシーズン中は `workflow_dispatch`（手動実行）のみの運用となります。
-- これによりオフシーズン中の無駄な定期自動実行を抑止し、GitHub Actions の実行リソースを節約します。
-- `news-feed-update.yml` はオフシーズン中もJST 09:05と19:05に実行します。ニュースの公開は19:05の実行時です。
+`daily-data-update.yml` と `realtime-torikumi-direct-update.yml` は、場所中は `schedule` を有効にし、場所外は `schedule` を削除して `workflow_dispatch`（手動実行）のみで運用します。場所外の定期実行は GitHub Actions の実行リソースを無駄にします。
 
-### 十一月場所（2026年11月場所）での再開手順
+- 現在の状態: 両ワークフローとも `schedule` は削除済みで、`workflow_dispatch` のみです。
+- `news-feed-update.yml` は場所の内外を問わず JST 09:05 と 19:05 に実行します。ニュースの公開は 19:05 の実行時です。
 
-十一月場所（2026年11月8日初日、取組公開11月6日頃予定）に向け、取組自動更新を再開する際は以下の設定を追加した PR を作成して `main` へマージします。
+### 有効化（場所中）
 
 1. **`daily-data-update.yml`**:
    `on:` に以下を追加：
@@ -56,5 +55,9 @@ python scripts/ci/validate_news.py
      workflow_dispatch:
    ```
 3. `python -m unittest scripts.ci.workflow_config_test` を実行し、JST スロット検証がパスすることを確認。
-4. PR を作成してマージ。マージ完了後、GitHub Actions にてスケジュール実行が有効になります。
+4. PR を作成してマージ。マージ完了後、GitHub Actions にてスケジュール実行が有効になります（`main` のみ）。
+
+### 無効化（場所終了後）
+
+千秋楽の最終結果と翌日の確認後に、別 PR で両ワークフローの `schedule` ブロックを削除し、`workflow_dispatch` のみを残します。削除後も `python -m unittest scripts.ci.workflow_config_test` がパスすることを確認してください。
 

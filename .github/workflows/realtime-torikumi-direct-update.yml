@@ -1,7 +1,7 @@
 name: Realtime Torikumi Direct Update
+# Off-season: `schedule` is omitted so the workflow never runs unattended.
+# Re-add it for a basho (see scripts/ci/README.md).
 on:
-  schedule:
-    - cron: '*/3 6-9 * * *'
   workflow_dispatch:
 # The caller must grant the permissions requested by the reusable workflow,
 # even when its steps authenticate with GH_PAT.
