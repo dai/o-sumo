@@ -14,7 +14,7 @@ Anonymous read-only access requires no API key. Search and query-time grounding 
 
 Current update flows:
 
-- Torikumi schedules and results currently run on manual dispatch. See the [basho scheduling runbook](../../scripts/ci/README.md) for the cron configuration when scheduled updates are enabled.
+- Torikumi schedules and results currently run on manual dispatch (the `schedule` blocks are removed off-season). See the [cron configuration runbook](../../scripts/ci/README.md) for enabling and disabling scheduled runs.
 - News update: run `news-feed-update.yml` twice daily at JST 09:05 and 19:05 (publication on the 19:05 run)
 - Updates use the serialized `data-update.yml` workflow and `scripts/ci/run_data_update.py`.
 - News acquisition state is kept on `automation/news-state`; the selected validated snapshot is published to `main` according to `scripts/ci/news_state.py`. See those files for publication and retry rules.
