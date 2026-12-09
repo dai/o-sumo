@@ -1,0 +1,96 @@
+{
+  "cli_version": "0.13.6",
+  "checkpoint_id": "01M9C4162AV0K2G8W8X7KYTZC3",
+  "session_id": "0208a3da-abdb-41c7-a182-bd53763a7cc4",
+  "strategy": "manual-commit",
+  "created_at": "2026-12-09T00:42:40.5744166Z",
+  "branch": "feat/mcp-directory-submit",
+  "checkpoints_count": 4,
+  "save_step_count": 5,
+  "files_touched": [
+    "docs/agent-ready.md",
+    "package-lock.json"
+  ],
+  "agent": "Claude Code",
+  "model": "MiniMax-M4",
+  "turn_id": "b30bca3f46c4",
+  "compact_transcript_start": 0,
+  "token_usage": {
+    "input_tokens": 738140,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 6592356,
+    "output_tokens": 18926,
+    "api_call_count": 20
+  },
+  "session_token_usage": {
+    "input_tokens": 1372592,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 33020412,
+    "output_tokens": 147448,
+    "api_call_count": 152
+  },
+  "redaction": {
+    "replacements": 8,
+    "layers": {
+      "betterleaks": 4,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 8,
+      "key_context": 0,
+      "provider_token": 4,
+      "shell_stdin": 0
+    }
+  },
+  "skill_events_version": 1,
+  "skill_events": [
+    {
+      "id": "prompt-skill-claude-code-plan-2026-12-08T02:38:08.8886322Z",
+      "event_type": "prompt_invocation",
+      "skill": {
+        "name": "plan"
+      },
+      "source": {
+        "agent": "claude-code",
+        "signal": "prompt_slash_command",
+        "confidence": "explicit"
+      },
+      "turn_id": "3b4d56d385d5",
+      "timestamp": "2026-12-08T02:38:08.8886322Z",
+      "native": {
+        "command": "/plan"
+      },
+      "collapse": {
+        "target": "user_message",
+        "label": "/plan",
+        "default_collapsed": true
+      }
+    },
+    {
+      "id": "prompt-skill-claude-code-update-config-2026-12-08T04:22:16.4362445Z",
+      "event_type": "prompt_invocation",
+      "skill": {
+        "name": "update-config"
+      },
+      "source": {
+        "agent": "claude-code",
+        "signal": "prompt_slash_command",
+        "confidence": "explicit"
+      },
+      "turn_id": "b30bca3f46c4",
+      "timestamp": "2026-12-08T04:22:16.4362445Z",
+      "native": {
+        "command": "/update-config"
+      },
+      "collapse": {
+        "target": "user_message",
+        "label": "/update-config",
+        "default_collapsed": true
+      }
+    }
+  ],
+  "session_metrics": {
+    "turn_count": 5
+  }
+}
