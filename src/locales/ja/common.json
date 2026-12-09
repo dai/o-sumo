@@ -42,7 +42,7 @@
       "sendButtonLabel": "送信",
       "sendButtonAriaLabel": "質問を送信",
       "chatEmptyTitle": "力士や番付について質問できます",
-      "chatEmptyDescription": "サイト内の力士プロフィール・番付・過去の取組記録から回答します。当日の取組結果など最新情報は「本日の取組」ページをご確認ください。",
+      "chatEmptyDescription": "サイト内の力士プロフィール・番付・過去の取組記録から回答します。当日の取組結果など最新情報は「本日の取組」ページをご確認ください。出典はサイト内検索で確認できます。",
       "openChatAriaLabel": "AI検索チャットを開く",
       "clearHistoryAriaLabel": "会話履歴を消去",
       "minimizeAriaLabel": "最小化",
@@ -65,6 +65,7 @@
     "siteSearch": {
       "open": "サイト内検索を開く",
       "buttonLabel": "サイト内検索",
+      "loadFailed": "検索を利用できません",
       "placeholder": "サイト内を検索（例: 大の里）",
       "resultsAriaLabel": "検索結果",
       "emptyDescription": "キーワードを入力してください。当日の取組結果は取組ページでご確認ください。",

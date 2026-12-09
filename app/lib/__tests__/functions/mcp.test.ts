@@ -1,6 +1,7 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   getAllowedHostnames,
+  getAllowedOriginHostnames,
   onRequestGet,
   onRequestOptions,
   onRequestPost,
@@ -41,8 +42,62 @@ const sampleBanzuke = {
   bashoName: '九月場所',
   year: '令和八年',
   updatedAt: '2026-09-27',
-  makuuchi: [],
-  juryo: [],
+  makuuchi: [
+    {
+      title: '横綱',
+      east: [
+        {
+          id: 4227,
+          name: '大の里',
+          yomi: 'おおのさと',
+          rank: '横綱',
+          side: 'east',
+          wins: 13,
+          losses: 2,
+          draws: 0,
+          results: ['loss', 'win', 'win'],
+          profileUrl: 'https://www.sumo.or.jp/ResultRikishiData/profile/4227/',
+          memo: '',
+        },
+      ],
+      west: [
+        {
+          id: 3842,
+          name: '豊昇龍',
+          yomi: 'ほうしょうりゅう',
+          rank: '横綱',
+          side: 'west',
+          wins: 9,
+          losses: 6,
+          draws: 0,
+          results: ['win', 'loss', 'win'],
+          profileUrl: 'https://www.sumo.or.jp/ResultRikishiData/profile/3842/',
+          memo: '',
+        },
+      ],
+    },
+  ],
+  juryo: [
+    {
+      title: '十両',
+      east: [
+        {
+          id: 5001,
+          name: 'テスト東',
+          yomi: 'てすとひがし',
+          rank: '十両',
+          side: 'east',
+          wins: 8,
+          losses: 7,
+          draws: 0,
+          results: ['win', 'win', 'loss'],
+          profileUrl: 'https://www.sumo.or.jp/ResultRikishiData/profile/5001/',
+          memo: '',
+        },
+      ],
+      west: [],
+    },
+  ],
 };
 
 const sampleTorikumi = {
@@ -52,11 +107,44 @@ const sampleTorikumi = {
       pathDate: '20260927',
       status: 'completed',
       dayHead: '千秋楽',
-      data: { makuuchi: { matches: [] } },
+      data: {
+        makuuchi: {
+          day: 15,
+          dayName: '取組日 千秋楽',
+          dayHead: '千秋楽',
+          division: '幕内',
+          matches: [
+            {
+              division: '幕内',
+              boutNo: 1,
+              eastName: '大の里',
+              eastRank: '横綱',
+              westName: '豊昇龍',
+              westRank: '横綱',
+              kimarite: '寄り切り',
+              winner: 'east',
+            },
+          ],
+        },
+        juryo: {
+          day: 15,
+          dayName: '取組日 千秋楽',
+          dayHead: '千秋楽',
+          division: '十両',
+          matches: [],
+        },
+      },
     },
   ],
   scheduleDays: [],
 };
+
+/** Copy of a banzuke entry without the day-by-day `results` array. */
+function withoutResults(entry: object): Record<string, unknown> {
+  const copy: Record<string, unknown> = { ...entry };
+  delete copy.results;
+  return copy;
+}
 
 function createMockAssetFetch() {
   return vi.fn().mockImplementation(async (url: URL | RequestInfo) => {
@@ -75,6 +163,62 @@ function createMockAssetFetch() {
     }
     return new Response('Not Found', { status: 404 });
   });
+}
+
+interface McpResponse {
+  result?: {
+    tools?: Array<{
+      name: string;
+      title?: string;
+      description: string;
+      inputSchema?: { properties?: Record<string, unknown> };
+      annotations?: { readOnlyHint?: boolean; openWorldHint?: boolean; destructiveHint?: boolean };
+    }>;
+    content?: Array<{ type: string; text: string }>;
+    isError?: boolean;
+    instructions?: string;
+  };
+  error?: unknown;
+}
+
+/** Environment passed to the /mcp handler in tests. */
+interface McpTestEnv {
+  ASSETS?: { fetch: typeof fetch };
+  MCP_RATE_LIMIT_PER_MINUTE?: string;
+}
+
+/** Sends one JSON-RPC request to the stateless /mcp handler and returns the raw response. */
+async function postMcpRequest(
+  method: string,
+  params: Record<string, unknown> = {},
+  env: McpTestEnv = { ASSETS: { fetch: createMockAssetFetch() } },
+): Promise<Response> {
+  const request = new Request('https://osada.us/mcp', {
+    method: 'POST',
+    headers: {
+      Host: 'osada.us',
+      'Content-Type': 'application/json',
+      Accept: 'application/json, text/event-stream',
+    },
+    body: JSON.stringify({
+      jsonrpc: '2.0',
+      id: 'test-call',
+      method,
+      params,
+    }),
+  });
+
+  return onRequestPost({ request, env });
+}
+
+/** Sends one JSON-RPC request to the stateless /mcp handler and returns the parsed response. */
+async function callMcpTool(method: string, params: Record<string, unknown> = {}): Promise<McpResponse> {
+  const response = await postMcpRequest(method, params);
+  expect(response.status).toBe(200);
+  const text = await response.text();
+  const dataLine = text.split('\n').find((line) => line.startsWith('data: '));
+  expect(dataLine).toBeDefined();
+  return JSON.parse(dataLine!.slice(6)) as McpResponse;
 }
 
 describe('MCP Server Card (SEP-2127)', () => {
@@ -100,10 +244,6 @@ describe('MCP Server Card (SEP-2127)', () => {
       {
         type: 'streamable-http',
         url: 'https://osada.us/mcp',
-      },
-      {
-        type: 'streamable-http',
-        url: 'https://ask.osada.us/mcp',
       },
     ]);
   });
@@ -204,6 +344,34 @@ describe('Host & Origin validation', () => {
     expect(getAllowedHostnames(req2)).toContain('preview-123.o-sumo.pages.dev');
   });
 
+  it('keeps the Host allowlist unchanged (MCP clients are not hosts)', () => {
+    expect(getAllowedHostnames(new Request('https://osada.us/mcp'))).not.toContain('claude.ai');
+    expect(getAllowedHostnames(new Request('https://osada.us/mcp'))).not.toContain('chatgpt.com');
+  });
+
+  it('allows MCP client origins in the Origin allowlist', () => {
+    const origins = getAllowedOriginHostnames(new Request('https://osada.us/mcp'));
+    for (const hostname of [
+      'osada.us',
+      'www.osada.us',
+      'localhost',
+      '127.0.0.1',
+      '[::1]',
+      'claude.ai',
+      'www.claude.ai',
+      'claude.com',
+      'www.claude.com',
+      'chatgpt.com',
+      'www.chatgpt.com',
+      'chat.openai.com',
+    ]) {
+      expect(origins).toContain(hostname);
+    }
+
+    const preview = new Request('https://preview-123.o-sumo.pages.dev/mcp');
+    expect(getAllowedOriginHostnames(preview)).toContain('preview-123.o-sumo.pages.dev');
+  });
+
   it('rejects POST with forbidden Host header with 403', async () => {
     const request = new Request('https://evil.com/mcp', {
       method: 'POST',
@@ -216,6 +384,7 @@ describe('Host & Origin validation', () => {
 
     const response = await onRequestPost({ request });
     expect(response.status).toBe(403);
+    expect(response.headers.get('Access-Control-Allow-Origin')).toBe('*');
   });
 
   it('rejects POST with forbidden Origin header with 403', async () => {
@@ -231,6 +400,85 @@ describe('Host & Origin validation', () => {
 
     const response = await onRequestPost({ request });
     expect(response.status).toBe(403);
+    expect(response.headers.get('Access-Control-Allow-Origin')).toBe('*');
+  });
+
+  it('rejects POST from an unlisted Origin with 403 and CORS headers', async () => {
+    const request = new Request('https://osada.us/mcp', {
+      method: 'POST',
+      headers: {
+        Host: 'osada.us',
+        Origin: 'https://evil.example',
+        'Content-Type': 'application/json',
+        Accept: 'application/json, text/event-stream',
+      },
+      body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list' }),
+    });
+
+    const response = await onRequestPost({
+      request,
+      env: { ASSETS: { fetch: createMockAssetFetch() } },
+    });
+    expect(response.status).toBe(403);
+    expect(response.headers.get('Access-Control-Allow-Origin')).toBe('*');
+  });
+
+  it('rejects POST with a null Origin with 403', async () => {
+    const request = new Request('https://osada.us/mcp', {
+      method: 'POST',
+      headers: {
+        Host: 'osada.us',
+        Origin: 'null',
+        'Content-Type': 'application/json',
+        Accept: 'application/json, text/event-stream',
+      },
+      body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list' }),
+    });
+
+    const response = await onRequestPost({
+      request,
+      env: { ASSETS: { fetch: createMockAssetFetch() } },
+    });
+    expect(response.status).toBe(403);
+    expect(response.headers.get('Access-Control-Allow-Origin')).toBe('*');
+  });
+
+  it('allows POST from the claude.ai Origin', async () => {
+    const request = new Request('https://osada.us/mcp', {
+      method: 'POST',
+      headers: {
+        Host: 'osada.us',
+        Origin: 'https://claude.ai',
+        'Content-Type': 'application/json',
+        Accept: 'application/json, text/event-stream',
+      },
+      body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list' }),
+    });
+
+    const response = await onRequestPost({
+      request,
+      env: { ASSETS: { fetch: createMockAssetFetch() } },
+    });
+    expect(response.status).toBe(200);
+  });
+
+  it('allows POST from the chatgpt.com Origin', async () => {
+    const request = new Request('https://osada.us/mcp', {
+      method: 'POST',
+      headers: {
+        Host: 'osada.us',
+        Origin: 'https://chatgpt.com',
+        'Content-Type': 'application/json',
+        Accept: 'application/json, text/event-stream',
+      },
+      body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list' }),
+    });
+
+    const response = await onRequestPost({
+      request,
+      env: { ASSETS: { fetch: createMockAssetFetch() } },
+    });
+    expect(response.status).toBe(200);
   });
 
   it('allows POST without Origin header (CLI, agent runners, curl)', async () => {
@@ -251,6 +499,24 @@ describe('Host & Origin validation', () => {
     });
     expect(response.status).toBe(200);
   });
+
+  it('advertises MCP session, resumability and rate limit headers in preflight', async () => {
+    const response = await onRequestOptions();
+    const allowHeaders = response.headers.get('Access-Control-Allow-Headers') ?? '';
+    expect(allowHeaders).toContain('Mcp-Session-Id');
+    expect(allowHeaders).toContain('Last-Event-ID');
+    expect(allowHeaders).toContain('Authorization');
+
+    const exposeHeaders = response.headers.get('Access-Control-Expose-Headers') ?? '';
+    expect(exposeHeaders).toContain('Mcp-Session-Id');
+    expect(exposeHeaders).toContain('Last-Event-ID');
+    expect(exposeHeaders).toContain('Retry-After');
+    expect(exposeHeaders).toContain('X-RateLimit-Limit');
+    expect(exposeHeaders).toContain('X-RateLimit-Remaining');
+    expect(exposeHeaders).toContain('X-RateLimit-Reset');
+
+    expect(response.headers.get('Access-Control-Max-Age')).toBe('86400');
+  });
 });
 
 describe('MCP Tools execution', () => {
@@ -263,44 +529,6 @@ describe('MCP Tools execution', () => {
     const server = createSumoMcpServer(toolsContext);
     expect(server).toBeDefined();
   });
-
-  async function callMcpTool(method: string, params: Record<string, unknown> = {}) {
-    const request = new Request('https://osada.us/mcp', {
-      method: 'POST',
-      headers: {
-        Host: 'osada.us',
-        'Content-Type': 'application/json',
-        Accept: 'application/json, text/event-stream',
-      },
-      body: JSON.stringify({
-        jsonrpc: '2.0',
-        id: 'test-call',
-        method,
-        params,
-      }),
-    });
-
-    const response = await onRequestPost({
-      request,
-      env: toolsContext.env,
-    });
-    expect(response.status).toBe(200);
-    const text = await response.text();
-    const dataLine = text.split('\n').find((line) => line.startsWith('data: '));
-    expect(dataLine).toBeDefined();
-    return JSON.parse(dataLine!.slice(6)) as {
-      result?: {
-        tools?: Array<{
-          name: string;
-          title?: string;
-          description: string;
-          annotations?: { readOnlyHint?: boolean; openWorldHint?: boolean; destructiveHint?: boolean };
-        }>;
-        content?: Array<{ type: string; text: string }>;
-      };
-      error?: unknown;
-    };
-  }
 
   it('returns the 5 sumo tools from tools/list', async () => {
     const res = await callMcpTool('tools/list');
@@ -393,5 +621,203 @@ describe('MCP Tools execution', () => {
     const basho = JSON.parse(res.result!.content![0].text) as { current: { id: string }; archive: Array<{ id: string }> };
     expect(basho.current.id).toBe('202611');
     expect(basho.archive.length).toBeGreaterThan(0);
+  });
+
+  it('marks a rikishi ID that does not exist as a tool error', async () => {
+    const res = await callMcpTool('tools/call', {
+      name: 'get_rikishi_profile',
+      arguments: { id: 999999 },
+    });
+    expect(res.result?.isError).toBe(true);
+    const data = JSON.parse(res.result!.content![0].text) as { error?: string };
+    expect(data.error).toContain('999999');
+  });
+
+  it('marks an unsupported monthKey as a tool error', async () => {
+    const res = await callMcpTool('tools/call', {
+      name: 'get_banzuke',
+      arguments: { monthKey: '199901' },
+    });
+    expect(res.result?.isError).toBe(true);
+    const data = JSON.parse(res.result!.content![0].text) as { error?: string };
+    expect(data.error).toContain('Unsupported monthKey');
+  });
+
+  it('marks a date without data as a tool error', async () => {
+    const res = await callMcpTool('tools/call', {
+      name: 'get_torikumi',
+      arguments: { pathDate: '20261231', mode: 'result' },
+    });
+    expect(res.result?.isError).toBe(true);
+    const data = JSON.parse(res.result!.content![0].text) as { error?: string };
+    expect(data.error).toContain('20261231');
+  });
+
+  it('does not mark successful tool calls as errors', async () => {
+    const calls: Array<[string, Record<string, unknown>]> = [
+      ['search_rikishi', { query: '大の里' }],
+      ['get_rikishi_profile', { id: 4227 }],
+      ['get_banzuke', {}],
+      ['get_torikumi', { pathDate: '20260927' }],
+      ['list_basho', {}],
+    ];
+
+    for (const [name, args] of calls) {
+      const res = await callMcpTool('tools/call', { name, arguments: args });
+      expect(res.result?.isError, `${name} should not be an error`).toBeUndefined();
+    }
+  });
+});
+
+describe('MCP initialize', () => {
+  it('returns instructions that explain the tool order and the key formats', async () => {
+    const res = await callMcpTool('initialize', {
+      protocolVersion: '2025-06-18',
+      capabilities: {},
+      clientInfo: { name: 'vitest', version: '0.0.0' },
+    });
+
+    const instructions = res.result?.instructions;
+    expect(typeof instructions).toBe('string');
+    expect((instructions ?? '').length).toBeGreaterThan(0);
+    expect((instructions ?? '').length).toBeLessThanOrEqual(1500);
+    expect(instructions).toContain('search_rikishi');
+    expect(instructions).toContain('YYYYMMDD');
+  });
+});
+
+describe('Response size controls', () => {
+  async function callToolText(name: string, args: Record<string, unknown>): Promise<string> {
+    const res = await callMcpTool('tools/call', { name, arguments: args });
+    expect(res.result?.content?.[0]?.text).toBeDefined();
+    return res.result!.content![0].text;
+  }
+
+  it('serializes tool results as compact JSON', async () => {
+    for (const [name, args] of [
+      ['get_banzuke', {}],
+      ['get_torikumi', { pathDate: '20260927' }],
+    ] as Array<[string, Record<string, unknown>]>) {
+      const text = await callToolText(name, args);
+      expect(text, `${name} should not be pretty-printed`).not.toContain('\n');
+      expect(() => JSON.parse(text)).not.toThrow();
+    }
+  });
+
+  it('returns the full banzuke document by default', async () => {
+    const banzuke = JSON.parse(await callToolText('get_banzuke', {}));
+    expect(banzuke).toEqual(sampleBanzuke);
+  });
+
+  it('returns the full banzuke document for division: all and includeResults: true', async () => {
+    const banzuke = JSON.parse(await callToolText('get_banzuke', { division: 'all', includeResults: true }));
+    expect(banzuke).toEqual(sampleBanzuke);
+  });
+
+  it('narrows get_banzuke to makuuchi', async () => {
+    const banzuke = JSON.parse(await callToolText('get_banzuke', { division: 'makuuchi' }));
+    expect(banzuke.bashoName).toBe('九月場所');
+    expect(banzuke.makuuchi).toEqual(sampleBanzuke.makuuchi);
+    expect(banzuke).not.toHaveProperty('juryo');
+  });
+
+  it('narrows get_banzuke to juryo', async () => {
+    const banzuke = JSON.parse(await callToolText('get_banzuke', { division: 'juryo' }));
+    expect(banzuke.bashoName).toBe('九月場所');
+    expect(banzuke.juryo).toEqual(sampleBanzuke.juryo);
+    expect(banzuke).not.toHaveProperty('makuuchi');
+  });
+
+  it('omits the day-by-day results when includeResults is false', async () => {
+    const banzuke = JSON.parse(await callToolText('get_banzuke', { includeResults: false }));
+    expect(banzuke.makuuchi[0].east[0]).toEqual(withoutResults(sampleBanzuke.makuuchi[0].east[0]));
+    expect(banzuke.makuuchi[0].west[0]).toEqual(withoutResults(sampleBanzuke.makuuchi[0].west[0]));
+    expect(banzuke.juryo[0].east[0]).toEqual(withoutResults(sampleBanzuke.juryo[0].east[0]));
+    expect(JSON.stringify(banzuke)).not.toContain('"results"');
+  });
+
+  it('combines division and includeResults', async () => {
+    const banzuke = JSON.parse(await callToolText('get_banzuke', { division: 'juryo', includeResults: false }));
+    expect(banzuke).not.toHaveProperty('makuuchi');
+    expect(banzuke.juryo[0].east[0]).toEqual(withoutResults(sampleBanzuke.juryo[0].east[0]));
+    expect(JSON.stringify(banzuke)).not.toContain('"results"');
+  });
+
+  it('returns both divisions for get_torikumi by default', async () => {
+    const day = JSON.parse(await callToolText('get_torikumi', { pathDate: '20260927' }));
+    expect(day.data.makuuchi).toEqual(sampleTorikumi.resultDays[0].data.makuuchi);
+    expect(day.data.juryo).toEqual(sampleTorikumi.resultDays[0].data.juryo);
+  });
+
+  it('narrows get_torikumi to makuuchi', async () => {
+    const day = JSON.parse(await callToolText('get_torikumi', { pathDate: '20260927', division: 'makuuchi' }));
+    expect(day.pathDate).toBe('20260927');
+    expect(day.dayHead).toBe('千秋楽');
+    expect(day.data.makuuchi).toEqual(sampleTorikumi.resultDays[0].data.makuuchi);
+    expect(day.data).not.toHaveProperty('juryo');
+  });
+
+  it('narrows get_torikumi to juryo', async () => {
+    const day = JSON.parse(await callToolText('get_torikumi', { pathDate: '20260927', division: 'juryo' }));
+    expect(day.pathDate).toBe('20260927');
+    expect(day.data.juryo).toEqual(sampleTorikumi.resultDays[0].data.juryo);
+    expect(day.data).not.toHaveProperty('makuuchi');
+  });
+
+  it('exposes division and includeResults in the tool schemas and description', async () => {
+    const res = await callMcpTool('tools/list');
+    const banzuke = res.result?.tools?.find((t) => t.name === 'get_banzuke');
+    const torikumi = res.result?.tools?.find((t) => t.name === 'get_torikumi');
+
+    expect(banzuke?.inputSchema?.properties).toHaveProperty('division');
+    expect(banzuke?.inputSchema?.properties).toHaveProperty('includeResults');
+    expect(torikumi?.inputSchema?.properties).toHaveProperty('division');
+    expect(banzuke?.description).toContain('includeResults');
+  });
+});
+
+describe('Rate limiting', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('returns 429 with a JSON-RPC error and CORS headers once the per-IP limit is exceeded', async () => {
+    // Minimal Cache API stand-in: the limiter keeps its per-IP window there.
+    const store = new Map<string, Response>();
+    vi.stubGlobal('caches', {
+      default: {
+        async match(key: string): Promise<Response | undefined> {
+          const cached = store.get(key);
+          return cached ? cached.clone() : undefined;
+        },
+        async put(key: string, res: Response): Promise<void> {
+          store.set(key, res.clone());
+        },
+      },
+    });
+
+    const env: McpTestEnv = {
+      ASSETS: { fetch: createMockAssetFetch() },
+      MCP_RATE_LIMIT_PER_MINUTE: '1',
+    };
+
+    const first = await postMcpRequest('tools/list', {}, env);
+    expect(first.status).toBe(200);
+
+    const second = await postMcpRequest('tools/list', {}, env);
+    expect(second.status).toBe(429);
+    expect(second.headers.get('Access-Control-Allow-Origin')).toBe('*');
+    expect(second.headers.get('Retry-After')).not.toBeNull();
+    expect(second.headers.get('X-RateLimit-Limit')).toBe('1');
+
+    const body = await second.json() as {
+      jsonrpc?: string;
+      id?: null;
+      error?: { code?: number; data?: { scope?: string } };
+    };
+    expect(body.jsonrpc).toBe('2.0');
+    expect(body.id).toBeNull();
+    expect(body.error?.code).toBe(-32029);
+    expect(body.error?.data?.scope).toBe('ip');
   });
 });

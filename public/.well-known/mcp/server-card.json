@@ -1,9 +1,9 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json",
   "name": "us.osada/o-sumo",
-  "version": "1.0.0",
-  "title": "o-sumo (大相撲アーカイブ)",
-  "description": "Grand Sumo (大相撲) banzuke, torikumi results, rikishi profiles, and AI semantic search.",
+  "version": "1.0.2",
+  "title": "縦綱 Tatezuna — o-sumo",
+  "description": "Grand Sumo (大相撲) banzuke, torikumi results, and rikishi profiles from osada.us. Read-only, no auth.",
   "websiteUrl": "https://osada.us/",
   "repository": {
     "source": "github",
@@ -13,10 +13,6 @@
     {
       "type": "streamable-http",
       "url": "https://osada.us/mcp"
-    },
-    {
-      "type": "streamable-http",
-      "url": "https://ask.osada.us/mcp"
     }
   ]
 }

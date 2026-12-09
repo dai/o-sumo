@@ -1,9 +1,25 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { act, fireEvent, render, waitFor } from '@testing-library/react';
 import type { ChatBubbleSnippet } from '@cloudflare/ai-search-snippet/chat';
 import AiSearchChatBubble from './AiSearchChatBubble';
 import { AI_CHAT_API_URL } from '../lib/ai-search';
 import { i18n } from '../lib/i18n';
+
+function readConnectSrcTokens(): string[] {
+  const headers = readFileSync(resolve(process.cwd(), 'public/_headers'), 'utf8');
+  const cspLine = headers
+    .split(/\r?\n/)
+    .find((line) => line.includes('Content-Security-Policy-Report-Only:'));
+  expect(cspLine).toBeDefined();
+  const connectSrc = cspLine!
+    .split(';')
+    .find((directive) => directive.trim().startsWith('connect-src '));
+  return (connectSrc ?? '')
+    .trim()
+    .split(/\s+/);
+}
 
 describe('AiSearchChatBubble', () => {
   beforeEach(async () => {
@@ -30,6 +46,7 @@ describe('AiSearchChatBubble', () => {
     expect(snippet?.getAttribute('api-url')).toBe('https://ask.osada.us/');
     expect(snippet?.getAttribute('theme')).toBe('light');
     expect(snippet?.getAttribute('placeholder')).toBe('力士や番付・過去の取組について聞いてみる');
+    expect(snippet?.getAttribute('chat-query-rewrite')).toBe('{"enabled":false}');
 
     const shadow = snippet?.shadowRoot;
     expect(shadow).not.toBeNull();
@@ -47,9 +64,16 @@ describe('AiSearchChatBubble', () => {
     expect(shadow?.querySelector('.chat-empty-description')?.textContent).toContain(
       '当日の取組結果など最新情報は「本日の取組」ページをご確認ください。',
     );
+    expect(shadow?.querySelector('.chat-empty-description')?.textContent).toContain(
+      '出典はサイト内検索で確認できます。',
+    );
     const textarea = shadow?.querySelector('.chat-input') as HTMLTextAreaElement | null;
     expect(textarea?.getAttribute('placeholder')).toBe('力士や番付・過去の取組について聞いてみる');
     expect(shadow?.querySelector('.chat-send-button span')?.textContent).toBe('送信');
+  });
+
+  it('allows the chat endpoint origin in CSP connect-src', () => {
+    expect(readConnectSrcTokens()).toContain(new URL(AI_CHAT_API_URL).origin);
   });
 
   it('syncs theme attribute when document data-theme changes', async () => {
@@ -85,6 +109,9 @@ describe('AiSearchChatBubble', () => {
       expect(shadow?.querySelector('.chat-empty-title')?.textContent).toBe('Ask about rikishi and banzuke');
       expect(shadow?.querySelector('.chat-empty-description')?.textContent).toContain(
         "Today's Bouts page",
+      );
+      expect(shadow?.querySelector('.chat-empty-description')?.textContent).toContain(
+        'Check the sources with site search.',
       );
       expect(shadow?.querySelector('.chat-send-button span')?.textContent).toBe('Send');
     });

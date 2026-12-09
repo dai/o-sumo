@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 import re
 import sys
+from urllib.parse import urlparse
 import zipfile
 
 root = Path(__file__).resolve().parent / "o-sumo"
@@ -14,6 +15,8 @@ interface = manifest["extensions"]["com.openai"]["interface"]
 assert manifest["$schema"] == "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json"
 assert manifest["name"] == root.name
 assert re.fullmatch(r"\d+\.\d+\.\d+", manifest["version"])
+terms_of_service = urlparse(interface["termsOfServiceURL"])
+assert terms_of_service.scheme == "https" and terms_of_service.hostname == "osada.us"
 assert len(interface["displayName"]) <= 30
 assert len(interface["shortDescription"]) <= 30
 assert len(interface["longDescription"]) <= 4000

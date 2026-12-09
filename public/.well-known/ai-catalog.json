@@ -15,9 +15,9 @@
     {
       "identifier": "urn:air:osada.us:mcp:ai-search",
       "displayName": "o-sumo AI Search MCP",
-      "type": "application/mcp-server-card+json",
-      "url": "https://osada.us/mcp/server-card",
-      "description": "Semantic AI search across o-sumo website content and profiles via Cloudflare AI Search (endpoint: https://ask.osada.us/mcp)."
+      "type": "application/json",
+      "url": "https://ask.osada.us/mcp",
+      "description": "Semantic AI search across o-sumo website content and profiles via Cloudflare AI Search (endpoint: https://ask.osada.us/mcp, POST-only Streamable HTTP; GET returns 405)."
     },
     {
       "identifier": "urn:air:osada.us:agent:a2a",

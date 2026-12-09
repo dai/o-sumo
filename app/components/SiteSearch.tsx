@@ -7,17 +7,24 @@ import './site-search.css'
 
 
 
+/** Load state of the lazily imported `<search-modal-snippet>` module. */
+type SnippetStatus = 'loading' | 'ready' | 'failed'
+
 export default function SiteSearch() {
   const { t } = useTranslation('common')
   const modalRef = useRef<SearchModalSnippet>(null)
   const [theme, setTheme] = useState<Theme>(() => readThemeFromDataset() ?? 'light')
-  const [ready, setReady] = useState(false)
+  const [status, setStatus] = useState<SnippetStatus>('loading')
+  const ready = status === 'ready'
 
   useEffect(() => {
     let cancelled = false
     import('@cloudflare/ai-search-snippet/search').then(() => {
-      if (!cancelled) setReady(true)
-    }).catch(() => {})
+      if (!cancelled) setStatus('ready')
+    }).catch(() => {
+      // Say so instead of leaving the button silently disabled forever.
+      if (!cancelled) setStatus('failed')
+    })
     return () => { cancelled = true }
   }, [])
 
@@ -48,12 +55,18 @@ export default function SiteSearch() {
     if (ready && modalRef.current) modalRef.current.translations = translations
   }, [ready, translations])
 
+  // A failed import keeps the button disabled, so its accessible name has to
+  // match the visible label instead of promising a dialog that cannot open.
+  const buttonLabel = status === 'failed'
+    ? t('global.siteSearch.loadFailed')
+    : t('global.siteSearch.buttonLabel')
+
   return (
     <>
       <button
         type="button"
         className="site-search-button"
-        aria-label={t('global.siteSearch.open')}
+        aria-label={status === 'failed' ? buttonLabel : t('global.siteSearch.open')}
         aria-haspopup="dialog"
         disabled={!ready}
         onClick={() => modalRef.current?.open()}
@@ -62,7 +75,7 @@ export default function SiteSearch() {
           <circle cx="10" cy="10" r="6.5" />
           <path d="M15 15l6 6" />
         </svg>
-        <span className="site-search-button__label">{t('global.siteSearch.buttonLabel')}</span>
+        <span className="site-search-button__label">{buttonLabel}</span>
       </button>
       {ready ? (
         <search-modal-snippet
@@ -71,6 +84,11 @@ export default function SiteSearch() {
           theme={theme}
           max-results={8}
           hide-thumbnails="true"
+          // Stops the snippet from posting search terms and clicks to /stats.
+          disable-analytics="true"
+          // The snippet deep-merges `request-options.body` into its default
+          // body, so `metadata_only` stays true while retrieval becomes hybrid.
+          request-options='{"body":{"ai_search_options":{"retrieval":{"retrieval_type":"hybrid"}}}}'
         />
       ) : null}
     </>

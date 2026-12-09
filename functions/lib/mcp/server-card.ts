@@ -25,10 +25,24 @@ export interface McpServerCard {
   _meta?: Record<string, unknown>;
 }
 
-export const MCP_SERVER_VERSION = '1.0.1';
-export const MCP_SERVER_TITLE = 'o-sumo (大相撲アーカイブ)';
+export const MCP_SERVER_VERSION = '1.0.2';
+export const MCP_SERVER_TITLE = '縦綱 Tatezuna — o-sumo';
 export const MCP_SERVER_DESCRIPTION =
-  'Grand Sumo (大相撲) banzuke, torikumi results, rikishi profiles, and AI semantic search.';
+  'Grand Sumo (大相撲) banzuke, torikumi results, and rikishi profiles from osada.us. Read-only, no auth.';
+
+/**
+ * Usage instructions returned by `initialize` (the MCP `instructions` field).
+ * Kept under 1,500 characters so clients can always fit it into the context.
+ */
+export const MCP_SERVER_INSTRUCTIONS = `Read-only public archive of Grand Sumo (大相撲) data from osada.us. No authentication, no writes.
+
+Call search_rikishi with a 四股名 (kanji) or 読み (hiragana) to resolve the numeric rikishi ID, then call get_rikishi_profile with that ID. Never guess an ID.
+
+Basho keys are YYYYMM (e.g. 202609) and day keys are YYYYMMDD (e.g. 20260927); call list_basho to see which keys exist. get_banzuke returns the makuuchi and juryo rankings. get_torikumi returns one day of bouts; use mode: schedule for bouts that have not been fought yet.
+
+This is a public snapshot, not live results, and it is not an official Japan Sumo Association service. Use only what the tools return; when a tool reports an error or an empty result, say so instead of filling the gap.
+
+Site-wide semantic search runs on a separate server at https://ask.osada.us/mcp and is not available on this endpoint.`;
 
 export const MCP_SERVER_CARD: McpServerCard = {
   $schema: 'https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json',
@@ -45,10 +59,6 @@ export const MCP_SERVER_CARD: McpServerCard = {
     {
       type: 'streamable-http',
       url: 'https://osada.us/mcp',
-    },
-    {
-      type: 'streamable-http',
-      url: 'https://ask.osada.us/mcp',
     },
   ],
 };

@@ -32,6 +32,86 @@ interface TorikumiDataSetSummary {
   scheduleDays?: TorikumiDayMatch[];
 }
 
+/** Divisions that `get_banzuke` and `get_torikumi` can be narrowed to. */
+export type DivisionFilter = 'makuuchi' | 'juryo' | 'all';
+
+const DIVISION_KEYS = ['makuuchi', 'juryo'] as const;
+
+export interface BanzukeOptions {
+  division?: DivisionFilter;
+  includeResults?: boolean;
+}
+
+export interface TorikumiOptions {
+  division?: DivisionFilter;
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+/** Returns a copy of `document` that keeps only the requested division key. */
+function pickDivision(document: Record<string, unknown>, division: DivisionFilter): Record<string, unknown> {
+  const projected: Record<string, unknown> = { ...document };
+  for (const key of DIVISION_KEYS) {
+    if (key !== division) delete projected[key];
+  }
+  return projected;
+}
+
+/** Returns a copy of `document` whose rikishi entries drop the day-by-day `results` arrays. */
+function stripDailyResults(document: Record<string, unknown>): Record<string, unknown> {
+  const stripped: Record<string, unknown> = { ...document };
+  for (const key of DIVISION_KEYS) {
+    const groups = document[key];
+    if (!Array.isArray(groups)) continue;
+    stripped[key] = groups.map((group) => {
+      if (!isRecord(group)) return group;
+      const projectedGroup: Record<string, unknown> = { ...group };
+      for (const side of ['east', 'west'] as const) {
+        const entries = group[side];
+        if (!Array.isArray(entries)) continue;
+        projectedGroup[side] = entries.map((entry) => {
+          if (!isRecord(entry)) return entry;
+          const projectedEntry: Record<string, unknown> = { ...entry };
+          delete projectedEntry.results;
+          return projectedEntry;
+        });
+      }
+      return projectedGroup;
+    });
+  }
+  return stripped;
+}
+
+/**
+ * Applies the optional response-size controls to a banzuke document.
+ *
+ * The defaults (`division: 'all'`, `includeResults: true`) return the document
+ * unchanged, so existing callers keep the previous payload.
+ */
+export function projectBanzuke(document: unknown, options: BanzukeOptions = {}): unknown {
+  if (!isRecord(document)) return document;
+  const division = options.division ?? 'all';
+  const includeResults = options.includeResults ?? true;
+  let projected = document;
+  if (!includeResults) projected = stripDailyResults(projected);
+  if (division !== 'all') projected = pickDivision(projected, division);
+  return projected;
+}
+
+/**
+ * Applies the optional division filter to a single torikumi day.
+ * `division: 'all'` returns the day unchanged.
+ */
+export function projectTorikumiDay(day: unknown, options: TorikumiOptions = {}): unknown {
+  const division = options.division ?? 'all';
+  if (division === 'all' || !isRecord(day)) return day;
+  const data = day.data;
+  if (!isRecord(data)) return day;
+  return { ...day, data: pickDivision(data, division) };
+}
+
 export async function searchRikishi(
   query: string,
   fetcher: (path: string) => Promise<unknown | null>,
@@ -71,11 +151,12 @@ export async function getRikishiProfile(
 export async function getBanzuke(
   monthKey: string | undefined,
   fetcher: (path: string) => Promise<unknown | null>,
+  options: BanzukeOptions = {},
 ): Promise<unknown> {
   if (!monthKey || monthKey === CURRENT_BASHO_ID) {
     const data = await fetcher('/api/v1/banzuke.json');
     if (!data) return { error: 'Failed to load current banzuke data.' };
-    return data;
+    return projectBanzuke(data, options);
   }
   const supportedIds = [CURRENT_BASHO_ID, ...PAST_BASHO.map((b) => b.id)];
   if (!supportedIds.includes(monthKey)) {
@@ -87,13 +168,14 @@ export async function getBanzuke(
   if (!isArchiveDocument(payload, monthKey)) {
     return { error: `Failed to load banzuke data for ${monthKey}.` };
   }
-  return payload.banzuke;
+  return projectBanzuke(payload.banzuke, options);
 }
 
 export async function getTorikumi(
   pathDate: string,
   mode: 'result' | 'schedule',
   fetcher: (path: string) => Promise<unknown | null>,
+  options: TorikumiOptions = {},
 ): Promise<unknown> {
   const torikumi = (await fetcher('/api/v1/torikumi.json')) as TorikumiDataSetSummary | null;
   if (!torikumi) {
@@ -102,7 +184,7 @@ export async function getTorikumi(
   const days = mode === 'schedule' ? torikumi.scheduleDays : torikumi.resultDays;
   const day = days?.find((d) => d.pathDate === pathDate);
   if (day) {
-    return day;
+    return projectTorikumiDay(day, options);
   }
   const monthKey = pathDate.slice(0, 6);
   if (PAST_BASHO.some((b) => b.id === monthKey)) {
@@ -111,7 +193,7 @@ export async function getTorikumi(
       const archiveData = payload.torikumi as TorikumiDataSet;
       const aDays = mode === 'schedule' ? archiveData.scheduleDays : archiveData.resultDays;
       const aDay = aDays?.find((d) => d.pathDate === pathDate);
-      if (aDay) return aDay;
+      if (aDay) return projectTorikumiDay(aDay, options);
     }
   }
   return { error: `No ${mode} data found for date ${pathDate}.` };

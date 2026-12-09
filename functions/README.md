@@ -4,6 +4,10 @@ This directory contains Cloudflare Pages Functions for o-sumo:
 
 - [`_middleware.ts`](./_middleware.ts) — catch-all middleware that powers
   **Markdown for Agents** content negotiation and server-rendered social metadata.
+- [`mcp/[[path]].ts`](./mcp/[[path]].ts) — stateless Streamable HTTP MCP server
+  (`POST /mcp`), the SEP-2127 Server Card (`GET /mcp/server-card`) and the HTML
+  landing page. Host/Origin validation and the rate limiter live here; see
+  [MCP endpoint and rate limiting](#mcp-endpoint-and-rate-limiting--mcppathts).
 - [`a2a/[[path]].ts`](./a2a/[[path]].ts) — JSON-RPC 2.0 endpoint
   advertised in the A2A Agent Card's `supportedInterfaces[0].url`
   (`/.well-known/agent-card.json` → `https://osada.us/a2a`).
@@ -116,6 +120,84 @@ live signature uses:
 ```bash
 TARGET_URL=http://127.0.0.1:3002 node scripts/verify_web_bot_auth_signature.mjs
 ```
+
+## MCP endpoint and rate limiting — `mcp/[[path]].ts`
+
+`POST /mcp` is the stateless Streamable HTTP MCP server (5 read-only Grand Sumo
+tools). `GET /mcp/server-card` serves the SEP-2127 Server Card and `GET /mcp`
+with `Accept: text/html` serves the landing page. `Host` and `Origin` are
+validated before the handler runs, and the `403` responses carry the same CORS
+headers as successful ones. See [docs/agent-ready.md](../docs/agent-ready.md)
+for the allowlists and the protocol behaviour.
+
+### Rate limiting design
+
+`POST /mcp` is rate limited in two layers
+([`lib/mcp-rate-limit.ts`](./lib/mcp-rate-limit.ts)), applied after the Host and
+Origin checks. Rejected `403` requests are never counted, and `GET` /
+`OPTIONS` are not counted either.
+
+- **Per IP, per minute — Cache API.** Key
+  `https://rate-limit.invalid/mcp/ip/<CF-Connecting-IP>/<minute window>`, value
+  = count, `Cache-Control: max-age=120`. Default 120 requests/minute. The
+  window number is part of the key, so the counter resets when the minute rolls
+  over. This layer consumes no KV quota.
+- **Global, per UTC day — KV.** Key `mcp:day:<YYYYMMDD>` in the
+  `MCP_RATE_LIMIT` binding, with an `expirationTtl` of two days. Counts are
+  buffered in the Cache API and merged into KV every 50 requests and at most
+  once per minute per data center, so the 20,000 requests/day cap costs only a
+  few hundred KV writes per day and cannot drain the free-tier write allowance.
+
+Why two layers: the KV free tier allows 100,000 reads but only 1,000 writes per
+day, so a limiter that wrote to KV on every request could be drained by an
+attacker with 1,000 requests.
+
+### Environment variables
+
+All optional; junk or non-positive values fall back to the default.
+
+| Variable | Default | Effect |
+| --- | --- | --- |
+| `MCP_RATE_LIMIT_ENABLED` | enabled | `false` bypasses the limiter entirely |
+| `MCP_RATE_LIMIT_PER_MINUTE` | `120` | Requests per minute per IP |
+| `MCP_RATE_LIMIT_DAILY` | `20000` | Requests per UTC day, all IPs |
+| `MCP_RATE_LIMIT_FLUSH_EVERY` | `50` | Buffered requests before a KV write |
+
+### The 429 response
+
+Over the limit, the response is HTTP `429` with the shared CORS headers,
+`Retry-After`, `X-RateLimit-Limit`, `X-RateLimit-Remaining`,
+`X-RateLimit-Reset`, and a JSON-RPC error body:
+
+```json
+{
+  "jsonrpc": "2.0",
+  "id": null,
+  "error": {
+    "code": -32029,
+    "message": "Rate limit exceeded. Retry after 42 seconds.",
+    "data": { "retryAfterSeconds": 42, "scope": "ip" }
+  }
+}
+```
+
+`scope` is `ip` (per-IP window) or `daily` (global cap). Every KV or Cache API
+failure fails open — the limiter must never turn a working endpoint into a 5xx
+— and the daily cap is skipped when no KV binding is configured. The counters
+are not atomic and are split per data center, so the limits are a coarse
+stop-gap that keeps the order of magnitude in check, not an exact enforcement.
+
+### Adding the `MCP_RATE_LIMIT` KV binding
+
+The per-IP window works without any binding; the daily cap needs a KV namespace
+bound as `MCP_RATE_LIMIT`.
+
+1. Create a KV namespace in the Cloudflare dashboard if you do not have one yet.
+2. Open **Workers & Pages → o-sumo → Settings → Bindings → Add**.
+3. Choose **KV namespace**.
+4. Set the variable name to `MCP_RATE_LIMIT` and pick the namespace.
+5. Add the binding for **both Production and Preview**.
+6. Redeploy the project — bindings only take effect on a new deployment.
 
 ## Local development
 

@@ -69,3 +69,30 @@ Positive cases cover search/profile chaining, hiragana input, current rankings, 
 ## Development update 0.1.1
 
 The existing private development plugin was updated with the confirmed privacyPolicyURL, preserving its identity and visibility. Public upload source remains separate from private account-generated metadata. In the currently selected Personal organization, Platform organization settings shows Individual verification as Start rather than Verified. No identity documents or attestations were submitted. This observation does not prove that no other organization has a verified identity.
+
+## Development update 0.1.2 (2026-12-08)
+
+Manifest changes in `o-sumo/plugin.json`:
+
+- `extensions.com.openai.interface.termsOfServiceURL` is now `https://osada.us/terms/`. `package.py` fails the build unless the value is an `https` URL whose host is `osada.us`. Confirm the public page is deployed and readable before submitting.
+- `extensions.com.openai.interface.websiteURL` changed from the GitHub tree URL to `https://osada.us/`, so the listing points at the same publisher as the submission. Confirm in the portal that the About page operator name matches the verified developer name.
+- `version` is `0.1.2`. `review.demo_recording_url` is still unset because no demo has been recorded.
+
+Domain verification endpoint added at `functions/.well-known/openai-apps-challenge.ts`:
+
+- `GET` (and `HEAD`) return the `OPENAI_APPS_CHALLENGE` Pages secret verbatim as `text/plain; charset=utf-8` with `Cache-Control: no-store`.
+- With the secret unset the endpoint returns `404`, so an unconfigured deployment cannot be mistaken for a verified domain. Other methods return `405` with `Allow: GET, HEAD`.
+- Create the portal draft first, then upload the issued token and redeploy:
+
+```bash
+printf %s '<token>' | npx wrangler pages secret put OPENAI_APPS_CHALLENGE --project-name o-sumo
+```
+
+Store the token without surrounding whitespace; the body is returned as-is.
+
+Still outstanding before submission:
+
+1. Record and host the demo video, then set `extensions.com.openai.review.demo_recording_url`.
+2. Run the five positive and three negative cases in ChatGPT against the connected plugin (all are still **Not run**).
+3. Complete individual developer verification so the publisher name matches the About page.
+4. Upload the ZIP and confirm the portal accepts the `o-sumo/` top-folder structure (otherwise rebuild with the files at the ZIP root).

@@ -10,7 +10,10 @@ import {
 } from '../../functions/lib/mcp/server-card';
 import { buildMcpServerCard, readPackageVersion } from './mcp-server-card';
 
-const MCP_REGISTRY_VERSION = '1.0.1';
+const MCP_REGISTRY_VERSION = '1.0.2';
+const MCP_REGISTRY_TITLE = '縦綱 Tatezuna — o-sumo';
+const MCP_REGISTRY_DESCRIPTION =
+  'Grand Sumo (大相撲) banzuke, torikumi results, and rikishi profiles from osada.us. Read-only, no auth.';
 
 interface McpServerIdentity {
   name: string;
@@ -74,18 +77,34 @@ describe('mcp-server-card', () => {
     expect(card.websiteUrl).toBe('https://osada.us/');
   });
 
-  it('declares streamable-http remote endpoints for data and AI search', () => {
+  it('declares a single streamable-http remote endpoint for the data server', () => {
     const { card } = buildMcpServerCard(publicDir, outRoot);
     expect(card.remotes).toBeDefined();
-    expect(card.remotes?.length).toBe(2);
+    expect(card.remotes?.length).toBe(1);
     expect(card.remotes?.[0]).toEqual({
       type: 'streamable-http',
       url: 'https://osada.us/mcp',
     });
-    expect(card.remotes?.[1]).toEqual({
-      type: 'streamable-http',
-      url: 'https://ask.osada.us/mcp',
-    });
+  });
+
+  it('keeps the static template in sync with MCP_SERVER_CARD', () => {
+    const template = JSON.parse(
+      readFileSync(resolve(publicDir, '.well-known/mcp/server-card.json'), 'utf8'),
+    ) as unknown;
+    expect(template).toEqual(MCP_SERVER_CARD);
+  });
+
+  it('uses the registry title and description', () => {
+    expect(MCP_SERVER_TITLE).toBe(MCP_REGISTRY_TITLE);
+    expect(MCP_SERVER_DESCRIPTION).toBe(MCP_REGISTRY_DESCRIPTION);
+    expect(MCP_SERVER_CARD.title).toBe(MCP_REGISTRY_TITLE);
+    expect(MCP_SERVER_CARD.description).toBe(MCP_REGISTRY_DESCRIPTION);
+    expect(MCP_SERVER_CARD.remotes).toEqual([
+      {
+        type: 'streamable-http',
+        url: 'https://osada.us/mcp',
+      },
+    ]);
   });
 
   it('writes the card to dist/.well-known/mcp/server-card.json and dist/mcp/server-card', () => {
@@ -100,7 +119,7 @@ describe('mcp-server-card', () => {
     expect(legacyContent).toBe(canonicalContent);
   });
 
-  it('keeps server.json, package.json, server-card, and the MCP server on version 1.0.1', async () => {
+  it('keeps server.json, package.json, server-card, and the MCP server on version 1.0.2', async () => {
     const manifest = JSON.parse(readFileSync(resolve(process.cwd(), 'mcp/server.json'), 'utf8')) as {
       version: string;
     };

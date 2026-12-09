@@ -17,9 +17,9 @@ For setup and example requests, use the public agent guide in [Japanese](https:/
 | Path | Purpose |
 | --- | --- |
 | `/.well-known/api-catalog` | RFC 9727 linkset pointing at the public JSON APIs (banzuke, torikumi, rikishi, gyoji, yobidashi). |
-| `/.well-known/oauth-protected-resource` | RFC 9728 resource metadata identifying the public JSON API and its documentation. Returns `{ resource, resource_documentation }` — it points agents at `/auth.md` for the metadata-only `agent_auth` declaration. The public APIs require no token. |
-| `/mcp/server-card`, `/.well-known/mcp/server-card.json` | MCP Server Card (SEP-2127). Advertises the structured and AI Search MCP endpoints. The Pages Function serves the canonical card. `mcpServerCardPlugin` sets the built mirror’s top-level `version` from `package.json`. |
-| `/mcp` | Streamable HTTP Model Context Protocol (MCP) server endpoint. Exposes 5 read-only Grand Sumo tools (`search_rikishi`, `get_rikishi_profile`, `get_banzuke`, `get_torikumi`, `list_basho`). Supports both MCP 2026-07-28 and legacy stateless clients. |
+| `/.well-known/oauth-protected-resource` | RFC 9728 resource metadata identifying the public JSON API and its documentation. Returns five keys — `{ resource, authorization_servers, bearer_methods_supported, scopes_supported, resource_documentation }` — and points agents at `/auth.md` for the metadata-only `agent_auth` declaration. The public APIs require no token. |
+| `/mcp/server-card`, `/.well-known/mcp/server-card.json` | MCP Server Card (SEP-2127). Advertises the structured MCP endpoint only: `remotes` holds a single entry, `https://osada.us/mcp`. The AI Search server is advertised separately in `/.well-known/ai-catalog.json`. The Pages Function serves the canonical card. `mcpServerCardPlugin` sets the built mirror’s top-level `version` from `package.json`. |
+| `/mcp` | Streamable HTTP Model Context Protocol (MCP) server endpoint. Exposes 5 read-only Grand Sumo tools (`search_rikishi`, `get_rikishi_profile`, `get_banzuke`, `get_torikumi`, `list_basho`). Stateless: no `Mcp-Session-Id`. `GET /mcp` serves the landing page with `200` when `Accept` includes `text/html`, and answers `405` otherwise. Plain POSTs are served on the 2025-era protocol revisions — `initialize` negotiates at most `2025-11-25` (a client that asks for `2026-07-28` is answered with `2025-11-25`), and a `server/discover` probe returns `-32601 Method not found`. |
 | `/.well-known/agent-card.json` | A2A Agent Card (A2A Protocol v1.0.0 §4.4.1). Published for discovery only — `supportedInterfaces` is non-empty (HTTP+JSON pointing at `/a2a`), but the A2A endpoint returns `-32601 Method not found` for every method because o-sumo has no task state. `skills[]` is derived from `SKILL_MANIFEST` (`app/lib/agent-skills.ts`) via `mapSkillEntryToA2aSkill()` at build time, and `version` is synchronized with `package.json` via `vite.config.ts` (`a2aAgentCardPlugin`). The `capabilities.extensions` array declares the AP2 (Agent Payments Protocol) extension with `params.roles = ["merchant"]` and `required: true` — merchant agents should mark it as required per the AP2 spec. See [docs/agent-card.md](agent-card.md) for the discovery posture. |
 | `/.well-known/agent-skills/index.json` | Agent Skills index (RFC v0.2.0). Lists the skills published under `.well-known/agent-skills/`. Generated at build time by `vite.config.ts` (`agentSkillsPlugin`); each entry carries `type: "skill-md"` and `digest: "sha256:{hex}"`. |
 | `/.well-known/agent-skills/osumo-content/SKILL.md` | Skill description for fetching public API content (banzuke, torikumi, rikishi, gyoji, yobidashi). |
@@ -99,7 +99,7 @@ Browser WebMCP, described below, is separate.
 
 ## MCP Servers
 
-The [MCP Registry manifest](../mcp/server.json) is versioned separately and describes only the structured server. The MCP Server Card advertises both services. Public JSON files under `/api/v1/` are available anonymously. The directory endpoints `/api` and `/api/v1` always answer with an x402 402 response and never serve content; use `/.well-known/api-catalog` for the endpoint list.
+The [MCP Registry manifest](../mcp/server.json) is versioned separately and describes only the structured server. The MCP Server Card's `remotes` array lists only the structured server too (`https://osada.us/mcp`); the AI Search server is advertised as a separate server in `/.well-known/ai-catalog.json` (`urn:air:osada.us:mcp:ai-search`, `url: https://ask.osada.us/mcp`, `type: application/json`) and in this document. Public JSON files under `/api/v1/` are available anonymously. The directory endpoints `/api` and `/api/v1` always answer with an x402 402 response and never serve content; use `/.well-known/api-catalog` for the endpoint list.
 
 o-sumo exposes two complementary Model Context Protocol (MCP) Streamable HTTP endpoints:
 
@@ -110,12 +110,23 @@ Stateless, read-only MCP server running on Cloudflare Pages Functions (`@modelco
 - **Endpoint**: `POST https://osada.us/mcp`
 - **Server Card**: `GET /mcp/server-card` per SEP-2127 (`application/mcp-server-card+json`), mirrored at `/.well-known/mcp/server-card.json`.
 - **Security**: Validates `Host` and `Origin` headers (DNS rebinding / browser cross-origin protection). Non-browser agent runners (CLI, desktop apps) send no `Origin` and pass without credentials.
+  - `Host` allowlist: `osada.us`, `localhost`, `127.0.0.1`, plus the request's own host when it ends in `.pages.dev` or `.workers.dev`.
+  - `Origin` allowlist (exact hostname match, `null` rejected): `osada.us`, `www.osada.us`, `localhost`, `127.0.0.1`, `[::1]`, `claude.ai`, `www.claude.ai`, `claude.com`, `www.claude.com`, `chatgpt.com`, `www.chatgpt.com`, `chat.openai.com`, plus the request's own host when it ends in `.pages.dev` or `.workers.dev`.
+  - The `403` responses from both checks carry the same CORS headers as successful responses, so a browser client can read the rejection instead of failing with an opaque CORS error.
 - **Tools exposed**:
   1. `search_rikishi` — search by shikona or yomi (returns up to 20 matching rikishi).
   2. `get_rikishi_profile` — get detailed profile and career record by numeric rikishi ID.
-  3. `get_banzuke` — get official banzuke rankings (makuuchi and juryo) for current or historical basho.
-  4. `get_torikumi` — get daily match results or schedule by YYYYMMDD date.
+  3. `get_banzuke` — get official banzuke rankings (makuuchi and juryo) for current or historical basho. Optional `division` (`makuuchi` / `juryo` / `all`, default `all`) and `includeResults` (default `true`).
+  4. `get_torikumi` — get daily match results or schedule by YYYYMMDD date. Optional `division` (default `all`).
   5. `list_basho` — list current and archived basho available in o-sumo.
+- **Tool results**: text content is compact JSON (no indentation). A payload that reports a failure through a string `error` property is returned with `isError: true`, so clients can tell "no data for this input" apart from a successful call. `initialize` returns `instructions` describing the tool order and the key formats.
+- **Rate limiting**: two layers, applied to `POST /mcp` after the Host and Origin checks. Rejected `403` requests are never counted, and `GET` / `OPTIONS` are not counted either.
+  - Per IP, per minute: 120 requests (`MCP_RATE_LIMIT_PER_MINUTE`), counted in the Cache API under `https://rate-limit.invalid/mcp/ip/<ip>/<minute window>`. The window number is part of the key, so the counter resets when the minute rolls over.
+  - Global, per UTC day: 20,000 requests (`MCP_RATE_LIMIT_DAILY`), counted in the KV binding `MCP_RATE_LIMIT` under `mcp:day:<YYYYMMDD>`. Pending counts are held in the Cache API and merged into KV every `MCP_RATE_LIMIT_FLUSH_EVERY` (default 50) requests and at most once per minute per data center, so the KV free-tier write allowance is not exhausted.
+  - Over the limit: HTTP `429` with `Retry-After`, `X-RateLimit-Limit`, `X-RateLimit-Remaining`, `X-RateLimit-Reset` and the shared CORS headers. The body is a JSON-RPC error with `code: -32029` and `data: { retryAfterSeconds, scope }`, where `scope` is `ip` or `daily`.
+  - `MCP_RATE_LIMIT_ENABLED=false` bypasses the limiter entirely.
+  - Every KV or Cache API failure fails open: the limiter never turns a working endpoint into a 5xx, and the daily cap is skipped when no KV binding is configured.
+  - The counters are not atomic and are split per data center, so the limits are a coarse stop-gap that keeps the order of magnitude in check, not an exact enforcement.
 - **Claude Code**: install the plugin with `claude plugin marketplace add dai/o-sumo` and `claude plugin install o-sumo@osada`. See [the plugin README](../mcp/claude-code/README.md).
 
 ### 2. Semantic AI Search Server (`https://ask.osada.us/mcp`)
@@ -126,7 +137,21 @@ Cloudflare AI Search managed MCP endpoint. Ideal for natural language, fuzzy, or
 - **Tool exposed**:
   1. `search` — natural language semantic / hybrid search returning ranked text chunks and source URLs.
 
-Both endpoints are advertised in the Server Card's `remotes` array and in `/.well-known/ai-catalog.json`.
+Only the structured endpoint appears in the Server Card's `remotes` array. Both endpoints are listed in `/.well-known/ai-catalog.json`, and the AI Search entry there points at the endpoint itself (`url: https://ask.osada.us/mcp`, `type: application/json`) rather than at a Server Card.
+
+## Browser-side AI Search (site search and AI chat)
+
+The site search modal (`app/components/SiteSearch.tsx`) and the AI chat bubble (`app/components/AiSearchChatBubble.tsx`) call the same Cloudflare AI Search instance at `https://ask.osada.us/` directly from the browser (`AI_SEARCH_API_URL` / `AI_CHAT_API_URL` in `app/lib/ai-search.ts`). The per-instance UUID host is no longer used.
+
+- The search modal sets `disable-analytics="true"`, so the snippet does not post search terms and clicks to `/stats`, and `request-options='{"body":{"ai_search_options":{"retrieval":{"retrieval_type":"hybrid"}}}}'`, which the snippet deep-merges into its default request body.
+- The chat bubble sets `chat-query-rewrite='{"enabled":false}'`, so the snippet does not switch query rewrite on from the second turn (that rewrite bills Workers AI outside the AI Search allowance).
+- The CSP in `public/_headers` is Report-Only; its `connect-src` no longer lists a per-instance UUID host, and `https://ask.osada.us` is the only AI Search origin in it.
+- Library constraints (`@cloudflare/ai-search-snippet` 0.0.43): the snippets have no request timeout, so an unresponsive endpoint keeps the loading state, and error text is the library's internal message. Chat answers do not expose their source chunks, so the chat empty state points readers at site search instead.
+
+## Search for Agents (zone setting)
+
+`https://osada.us/.well-known/search?q=` answers `404`: "Search for Agents" is enabled for the `osada.us` zone, but no AI Search instance is configured to serve that hostname. The zone setting still injects `agent:endpoint` (`https://osada.us/.well-known/search?q={query}`) and `agent:instructions` meta tags into every HTML page, including the `/mcp` landing page, so agents are pointed at a dead endpoint. Disabling Search for Agents for the zone is recommended and has not been done yet; agent-facing search is covered by `https://ask.osada.us/mcp` and the site search modal.
+
 ## WebMCP
 
 WebMCP is registered from `app/components/WebMcpProvider.tsx` on app mount.
@@ -275,7 +300,8 @@ following checks:
 - `curl -i https://osada.us/auth.md` — returns 200 with
   `Content-Type: text/markdown; charset=utf-8`.
 - `curl -i https://osada.us/.well-known/oauth-protected-resource` —
-  returns the minimized `{ resource, resource_documentation }` metadata.
+  returns the `{ resource, authorization_servers, bearer_methods_supported,
+  scopes_supported, resource_documentation }` metadata.
 - `curl -i https://osada.us/.well-known/openid-configuration` — returns 404
   (removed in 2026-08-10; this is the expected state).
 - `curl -i -H 'Accept: text/markdown' https://osada.us/` — returns
@@ -305,4 +331,4 @@ following checks:
 - The DNS-AID record and DNSSEC configuration are zone-scoped and live in
   Cloudflare DNS, not in this repository.
 
-Last reviewed: 2026-09-26 (AI input policy, date resolution, daily Markdown coverage).
+Last reviewed: 2026-12-08 (MCP Server Card remotes, protocol negotiation, Origin allowlist, rate limiting, browser-side AI Search, Search for Agents status).

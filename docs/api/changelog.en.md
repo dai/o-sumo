@@ -2,6 +2,35 @@
 
 [日本語版](./changelog.md)
 
+## 2026-12-08
+
+### MCP Server Directory Readiness And Rate Limiting
+
+- Added `claude.ai` / `www.claude.ai` / `claude.com` / `www.claude.com` / `chatgpt.com` / `www.chatgpt.com` / `chat.openai.com` to the Origin allowlist (`osada.us` / `www.osada.us` / `localhost` / `127.0.0.1` / `[::1]` and `*.pages.dev` / `*.workers.dev` are unchanged). Host and Origin `403` responses now carry the CORS headers as well
+- Tool execution errors (unknown ID, unsupported `monthKey`, date without data) are returned with `isError: true`, and `initialize` now returns `instructions`
+- Tool output is serialized as compact JSON; `get_banzuke` accepts `division` / `includeResults` and `get_torikumi` accepts `division` (defaults unchanged)
+- Narrowed the Server Card `remotes` to the single `https://osada.us/mcp` entry, unified `title` as `縦綱 Tatezuna — o-sumo` and `description` as "Grand Sumo (大相撲) banzuke, torikumi results, and rikishi profiles from osada.us. Read-only, no auth.", and raised the version to 1.0.2 (`package.json` / `mcp/server.json` / runtime / static card)
+- Changed `urn:air:osada.us:mcp:ai-search` in `/.well-known/ai-catalog.json` to `url: https://ask.osada.us/mcp` / `type: application/json`
+- Unified the site search and AI chat endpoints on `https://ask.osada.us/`, removed the UUID host from the CSP (Report-Only) `connect-src`, and set `retrieval_type: hybrid` plus `disable-analytics` for search and `chat-query-rewrite='{"enabled":false}'` for chat
+- Site search now shows "検索を利用できません" when the snippet import fails, and the chat empty state points readers at site search for sources. The privacy policy and `/privacy/index.md` disclose the AI Search data flow (last updated December 8, 2026)
+- Added a two-layer rate limiter to `POST /mcp` (120 requests/minute per IP in the Cache API, 20,000 requests/day in the `MCP_RATE_LIMIT` KV binding). Over the limit returns HTTP 429 with JSON-RPC `-32029`, `Retry-After` and `X-RateLimit-*`; KV and Cache failures fail open. The daily cap becomes active once the `MCP_RATE_LIMIT` KV binding is configured; without it only the per-IP limit applies
+
+### AI Chat Bubble (#794)
+
+- Added the AI chat bubble built on Cloudflare AI Search's `<chat-bubble-snippet>` (`app/components/AiSearchChatBubble.tsx`, with Japanese/English copy and a refreshed webfont subset)
+
+## 2026-11-29
+
+### AI Search Site Search Endpoint Switch (#774)
+
+- Switched the site search modal to the endpoint of the rebuilt AI Search instance (`app/lib/ai-search.ts` and the `connect-src` entry in `public/_headers`)
+
+## 2026-11-28
+
+### AI Search Site Search Modal (#773)
+
+- Added the site search modal built on `@cloudflare/ai-search-snippet`'s `<search-modal-snippet>` (`app/components/SiteSearch.tsx`, with Japanese/English copy)
+
 ## 2026-11-07
 
 - Resumed cron for `daily-data-update.yml` (JST 13/15/17/19) and `realtime-torikumi-direct-update.yml` (every 3 minutes, JST 15:00-18:59) for the November basho (no API schema changes)

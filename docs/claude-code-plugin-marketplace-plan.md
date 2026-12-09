@@ -10,7 +10,7 @@
 | 項目 | 結果 |
 | --- | --- |
 | MCP エンドポイント | `https://osada.us/mcp`。Streamable HTTP。GET は 405、POST `initialize` は 200 / `text/event-stream` |
-| serverInfo | `us.osada/o-sumo` v1.0.0、`title: o-sumo (大相撲アーカイブ)` |
+| serverInfo | `us.osada/o-sumo` v1.0.2、`title: 縦綱 Tatezuna — o-sumo` |
 | 認証 | 不要（読み取り専用） |
 | ツール（5個） | `search_rikishi` / `get_rikishi_profile` / `get_banzuke` / `get_torikumi` / `list_basho` |
 | Claude Code CLI | v2.1.319 がローカルにインストール済み（検証可能） |
@@ -276,21 +276,22 @@ claude mcp add --transport http o-sumo https://osada.us/mcp
 
 ## 7. バージョン運用
 
-現状のバージョンが食い違っている。
+MCP サーバー側の版は `package.json` を正として 1.0.2 に統一済み。プラグインは独立採番のため 1.0.0 のまま。
 
 | 場所 | 値 |
 | --- | --- |
-| `mcp/server.json` | 1.0.1 |
-| MCP `serverInfo.version` | 1.0.0 |
-| `mcp/server-card` の `version` | 1.0.0 |
+| `package.json` | 1.0.2 |
+| `mcp/server.json` | 1.0.2 |
+| MCP `serverInfo.version` | 1.0.2 |
+| `mcp/server-card` / `/.well-known/mcp/server-card.json` の `version` | 1.0.2 |
 | **新プラグイン `mcp/claude-code`** | **1.0.0** |
 
 方針:
 
 1. プラグインは**独立した成果物**として採番する。MCP サーバーと同時に上げる必要はない
 2. `plugin.json` の `version` は、プラグイン配下（`.mcp.json`、README、マニフェスト）を変更したときに上げる
-3. 初回はサーバーの実行時バージョン（`serverInfo` / server-card）に合わせて `1.0.0`
-4. `mcp/server.json` の `1.0.1` はレジストリ側の値。実行時バージョンと揃えるかは別途判断する（本プラグインのブロッカーではない）
+3. 初回は `1.0.0`。MCP サーバーの実行時バージョン（`serverInfo` / server-card）が 1.0.2 になってもプラグインの版は上げない
+4. MCP サーバー側は `package.json` / `mcp/server.json` / ランタイム / 静的カードを同じ版に揃える（現状 1.0.2）
 5. `version` を省略してコミット SHA に任せる運用もあるが、公式ディレクトリは「リリースごとに version を上げる」前提なので採用しない
 
 ---

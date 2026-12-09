@@ -161,6 +161,7 @@ curl -i -H 'Accept: text/markdown' https://osada.us/20261108-yotei/
 - 月キーは `app/lib/torikumi-data.ts` の生成データから動的に決まります
 - ホームの **最新ニュース** セクションで日本相撲協会のお知らせと相撲界ニュース（dmenu スポーツから最新 5 件）を 2 つのサブセクションに分けて表示
 - ホームの **決まり手** カードから全 82 手の索引ページ `/kimarite` へ遷移し、カテゴリ別の目次と並んで技の和英解説を閲覧可能
+- **サイト内検索と AI チャット**: ヘッダーの「サイト内検索」モーダルと画面右下の AI チャットバブルは、どちらも Cloudflare AI Search（`https://ask.osada.us/`）をブラウザーから直接呼び出します。検索は hybrid 検索で、検索語やクリックの `/stats` 送信は無効、チャットは 2 ターン目以降の query rewrite を無効にしています。検索語・質問・会話履歴の扱いは[プライバシーポリシー](https://osada.us/privacy/)に記載しています
 - ニュース JSON は GitHub Actions の `news-feed-update` ワークフローから Python スクレイパで自動生成（`/api/v1/news.json`）
 - 「読みもの」は `blog/posts/*.md` で管理する日本語の静的ブログです。`blog.osada.us` 用の配信物は `npm run blog:build` で `dist-blog/` に生成し、トップページ連携用の `/api/v1/blog.json` も同時に更新します
 - AI エージェント対応ブラウザー向けに WebMCP 4 ツール (`search_rikishi` / `list_basho` / `get_banzuke_for_month` / `get_torikumi_for_day`) を公開 (`document.modelContext.registerTool` を優先、`navigator.modelContext.registerTool` にフォールバック)
@@ -433,6 +434,9 @@ GitHub Actions では PR と `main` / `codex/**` / `automation/data-updates` へ
 - `app/components/MonomosuSection.tsx`: ホームの「物申す」独立セクション (visible h2 + 座布団リアクション + textarea drawer + 内包 `GreetingSection`)
 - `app/components/KimariteCard.tsx`: ホームの「決まり手」カード
 - `app/components/WebMcpProvider.tsx`: WebMCP ツール登録（`document.modelContext.registerTool` 優先）
+- `app/components/SiteSearch.tsx`: サイト内検索モーダル（Cloudflare AI Search の `<search-modal-snippet>`）
+- `app/components/AiSearchChatBubble.tsx`: AI チャットバブル（Cloudflare AI Search の `<chat-bubble-snippet>`）
+- `app/lib/ai-search.ts`: 検索・チャットの AI Search エンドポイント（`https://ask.osada.us/`）とチャット文言の組み立て
 - `app/components/PrimaryNavigation.tsx`: プライマリーナビゲーション
 - `app/lib/archives-data.ts`: 過去場所データ
 - `app/lib/torikumi-routes.ts`: 月キー付き URL とナビゲーション解決
