@@ -4,16 +4,21 @@ import {
   originValidationResponse,
 } from '@modelcontextprotocol/server';
 import { createSumoMcpServer, type SumoServerContext } from '../lib/mcp/server';
+import { checkRateLimit, rateLimitExceededResponse, type RateLimitEnv } from '../lib/mcp-rate-limit';
 import { MCP_SERVER_CARD } from '../lib/mcp/server-card';
 import { renderMcpLandingHtml } from '../lib/mcp/landing';
 
 export const corsHeaders: Record<string, string> = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-  'Access-Control-Allow-Headers': 'Content-Type, Accept, MCP-Protocol-Version, Mcp-Method, Mcp-Name, If-None-Match',
-  'Access-Control-Expose-Headers': 'ETag',
+  'Access-Control-Allow-Headers':
+    'Content-Type, Accept, MCP-Protocol-Version, Mcp-Method, Mcp-Name, If-None-Match, Mcp-Session-Id, Last-Event-ID, Authorization',
+  'Access-Control-Expose-Headers':
+    'ETag, Mcp-Session-Id, Last-Event-ID, Retry-After, X-RateLimit-Limit, X-RateLimit-Remaining, X-RateLimit-Reset',
+  'Access-Control-Max-Age': '86400',
 };
 
+/** Hostnames accepted in the `Host` header (DNS rebinding protection). */
 export function getAllowedHostnames(request: Request): string[] {
   const host = new URL(request.url).hostname;
   const defaults = ['osada.us', 'localhost', '127.0.0.1'];
@@ -22,9 +27,54 @@ export function getAllowedHostnames(request: Request): string[] {
   }
   return defaults;
 }
+
+/**
+ * Hostnames accepted in the `Origin` header.
+ *
+ * Wider than {@link getAllowedHostnames} because browser-based MCP clients
+ * (claude.ai, ChatGPT) send their own origin. The data is public, unauthenticated
+ * and read-only, so allowing those origins exposes nothing that the JSON API
+ * does not already serve with `Access-Control-Allow-Origin: *`.
+ */
+export function getAllowedOriginHostnames(request: Request): string[] {
+  const host = new URL(request.url).hostname;
+  const defaults = [
+    'osada.us',
+    'www.osada.us',
+    'localhost',
+    '127.0.0.1',
+    '[::1]',
+    'claude.ai',
+    'www.claude.ai',
+    'claude.com',
+    'www.claude.com',
+    'chatgpt.com',
+    'www.chatgpt.com',
+    'chat.openai.com',
+  ];
+  if (host.endsWith('.pages.dev') || host.endsWith('.workers.dev')) {
+    return [...defaults, host];
+  }
+  return defaults;
+}
+
+/**
+ * Copies the shared CORS headers onto a response.
+ *
+ * Used for the Host/Origin rejection responses so a browser client can read the
+ * 403 body instead of failing with an opaque CORS error.
+ */
+function withCorsHeaders(response: Response): Response {
+  const headers = new Headers(response.headers);
+  for (const [key, value] of Object.entries(corsHeaders)) {
+    headers.set(key, value);
+  }
+  return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
+}
+
 interface McpPagesContext {
   request: Request;
-  env?: { ASSETS?: { fetch: typeof fetch } };
+  env?: { ASSETS?: { fetch: typeof fetch } } & RateLimitEnv;
   params?: { path?: string | string[] };
 }
 
@@ -88,10 +138,14 @@ export const onRequestPost = async (context: McpPagesContext): Promise<Response>
   const allowedHosts = getAllowedHostnames(request);
 
   const hostValidation = hostHeaderValidationResponse(request, allowedHosts);
-  if (hostValidation) return hostValidation;
+  if (hostValidation) return withCorsHeaders(hostValidation);
 
-  const originValidation = originValidationResponse(request, allowedHosts);
-  if (originValidation) return originValidation;
+  const originValidation = originValidationResponse(request, getAllowedOriginHostnames(request));
+  if (originValidation) return withCorsHeaders(originValidation);
+
+  // Rejected Host/Origin requests never reach the limiter; only valid POSTs are counted.
+  const rateLimit = await checkRateLimit(request, context.env);
+  if (!rateLimit.allowed) return withCorsHeaders(rateLimitExceededResponse(rateLimit));
 
   const ctx: SumoServerContext = { env: context.env, request };
   const handler = createMcpHandler(() => createSumoMcpServer(ctx));

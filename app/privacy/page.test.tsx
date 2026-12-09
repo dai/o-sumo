@@ -30,6 +30,40 @@ describe('PrivacyPage', () => {
     expect(english).toHaveTextContent(/Google Analytics and Google AdSense scripts are not currently included/i);
   });
 
+  it('discloses the AI Search data flow for site search and AI chat in both languages', () => {
+    render(
+      <MemoryRouter>
+        <PrivacyPage />
+      </MemoryRouter>,
+    );
+
+    expect(screen.getByText(/検索語・質問・会話履歴を Cloudflare AI Search（https:\/\/ask\.osada\.us）へ送信します/)).toBeInTheDocument();
+    expect(screen.getByText(/運営者は検索語や会話履歴を保存しません/)).toBeInTheDocument();
+    expect(screen.getByText(/利用統計（\/stats）へ送信する機能は無効化しています/)).toBeInTheDocument();
+    expect(screen.getByText(/検索とチャットの履歴は、ブラウザー内の保存領域（localStorage）に保存されることがあります/)).toBeInTheDocument();
+    expect(screen.getByText(/この処理には Cloudflare のポリシーが適用されます/)).toBeInTheDocument();
+
+    const english = screen.getByRole('region', { name: 'English' });
+    expect(english).toHaveTextContent(/Cloudflare AI Search \(https:\/\/ask\.osada\.us\)/);
+    expect(english).toHaveTextContent(/does not store search terms or conversation history/i);
+    expect(english).toHaveTextContent(/usage statistics \(\/stats\) is disabled/i);
+    expect(english).toHaveTextContent(/search and AI chat history may be stored in your browser storage/i);
+    expect(english).toHaveTextContent(/Cloudflare's privacy policy applies to that processing/i);
+  });
+
+  it('states the last updated date of the current revision in both languages', () => {
+    render(
+      <MemoryRouter>
+        <PrivacyPage />
+      </MemoryRouter>,
+    );
+
+    expect(screen.getByText(/最終更新日：2026年12月8日/)).toBeInTheDocument();
+
+    const english = screen.getByRole('region', { name: 'English' });
+    expect(english).toHaveTextContent(/Last updated: December 8, 2026/);
+  });
+
   it('links the terms and private contact route', () => {
     render(
       <MemoryRouter>

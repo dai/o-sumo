@@ -57,6 +57,9 @@ export default function AiSearchChatBubble() {
       placeholder={translations.chatPlaceholder}
       theme={theme}
       translations={translationsJson}
+      // The snippet enables query rewrite from the second turn on, which bills
+      // Workers AI outside the AI Search allowance. Keep it off.
+      chat-query-rewrite='{"enabled":false}'
     />
   );
 }

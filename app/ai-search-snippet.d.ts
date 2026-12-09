@@ -28,6 +28,7 @@ type SearchModalSnippetAttributes = DetailedHTMLProps<
   'show-url'?: boolean | string;
   'hide-thumbnails'?: boolean | string;
   'disable-analytics'?: boolean | string;
+  'request-options'?: string;
 };
 
 declare module 'react' {

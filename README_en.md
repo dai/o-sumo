@@ -176,6 +176,7 @@ the remote MCP endpoints above. The A2A card is for discovery; task operations a
 - Homepage **Latest News** section split into two sub-sections: Japan Sumo Association announcements and Sumo World News (latest 5 from dmenu Sports)
 - Header **site search** (`app/components/SiteSearch.tsx`) queries the public Cloudflare AI Search endpoint so articles and profiles can be found in natural language
 - Homepage **Kimarite** card links to the `/kimarite` index page that lists all 82 winning techniques, grouped by category with bilingual Japanese/English commentary
+- **Site search and AI chat**: the "Site search" modal in the header and the AI chat bubble in the bottom corner both call Cloudflare AI Search (`https://ask.osada.us/`) directly from the browser. Search uses hybrid retrieval with `/stats` reporting of search terms and clicks disabled, and chat keeps query rewrite off from the second turn on. See the [privacy policy](https://osada.us/privacy/) for how search terms, questions, and conversation history are handled
 - News JSON is regenerated automatically by the `news-feed-update` GitHub Actions workflow via the Python scraper (`/api/v1/news.json`)
 - Stories are managed as Japanese Markdown posts in `blog/posts/*.md`. Run `npm run blog:build` to generate the standalone `blog.osada.us` output in `dist-blog/` and refresh `/api/v1/blog.json` for homepage integration
 - Four WebMCP tools (`search_rikishi`, `list_basho`, `get_banzuke_for_month`, `get_torikumi_for_day`) are exposed for AI agents running in supported browsers (prefers `document.modelContext.registerTool` from the W3C Draft, falls back to `navigator.modelContext.registerTool`)
@@ -484,6 +485,9 @@ GitHub Actions (`.github/workflows/ci.yml`) runs the following on pull requests 
 - `app/components/MonomosuSection.tsx`: standalone "Have Your Say" section on homepage (visible h2 + zabuton reaction + textarea drawer + nested `GreetingSection`)
 - `app/components/KimariteCard.tsx`: homepage kimarite entry card
 - `app/components/WebMcpProvider.tsx`: WebMCP tool registration (prefers `document.modelContext.registerTool`)
+- `app/components/SiteSearch.tsx`: site search modal (Cloudflare AI Search `<search-modal-snippet>`)
+- `app/components/AiSearchChatBubble.tsx`: AI chat bubble (Cloudflare AI Search `<chat-bubble-snippet>`)
+- `app/lib/ai-search.ts`: AI Search endpoint for search and chat (`https://ask.osada.us/`) and chat translation builder
 - `app/components/PrimaryNavigation.tsx`: primary navigation
 - `app/lib/archives-data.ts`: past basho dataset
 - `app/lib/torikumi-routes.ts`: month-key URL resolution and navigation

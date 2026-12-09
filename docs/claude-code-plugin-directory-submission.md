@@ -81,9 +81,9 @@ README の「Notes」にこの挙動と、手動登録との重複時の扱い�
 
 | 項目 | 状態 | 対応 |
 | --- | --- | --- |
-| `termsOfServiceUrl` | 未設定。`https://osada.us/terms/` は 404 | ポータルが必須とする場合のみ `/terms/` を新設。任意なら現状のまま |
+| `termsOfServiceUrl` | 未設定。`https://osada.us/terms/` は公開済み（200） | ポータルが必須とする場合のみ Claude Code プラグイン側に設定する。任意なら現状のまま |
 | スクリーンショット | 未用意 | ポータルが要求した場合のみ追加 |
-| バージョン | プラグイン 1.0.0 / `mcp/server.json` 1.0.1 / server-card 1.0.0 | プラグインは独自に採番する方針（§6）。レジストリ側の値は別途整理 |
+| バージョン | プラグイン 1.0.0 / `mcp/server.json` 1.0.2 / server-card 1.0.2（ランタイム `serverInfo` も 1.0.2） | プラグインは独自に採番する方針（§6）。MCP サーバー側は `package.json` を正として 1.0.2 に統一済み |
 
 ---
 

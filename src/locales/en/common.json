@@ -42,7 +42,7 @@
       "sendButtonLabel": "Send",
       "sendButtonAriaLabel": "Send message",
       "chatEmptyTitle": "Ask about rikishi and banzuke",
-      "chatEmptyDescription": "Answers are based on o-sumo profiles, banzuke standings, and past tournament records. For today's live bout results, please check the Today's Bouts page.",
+      "chatEmptyDescription": "Answers are based on o-sumo profiles, banzuke standings, and past tournament records. For today's live bout results, please check the Today's Bouts page. Check the sources with site search.",
       "openChatAriaLabel": "Open AI search chat",
       "clearHistoryAriaLabel": "Clear history",
       "minimizeAriaLabel": "Minimize",
@@ -65,6 +65,7 @@
     "siteSearch": {
       "open": "Open site search",
       "buttonLabel": "Site search",
+      "loadFailed": "Search is unavailable",
       "placeholder": "Search the site (e.g. Onosato)",
       "resultsAriaLabel": "Search results",
       "emptyDescription": "Type a keyword. For today's bout results, see the torikumi pages.",

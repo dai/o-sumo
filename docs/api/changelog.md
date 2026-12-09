@@ -1,5 +1,34 @@
 # API Changelog
 
+## 2026-12-08
+
+### MCP サーバーの掲載対応とレート制限
+
+- Origin 検証の許可リストに `claude.ai` / `www.claude.ai` / `claude.com` / `www.claude.com` / `chatgpt.com` / `www.chatgpt.com` / `chat.openai.com` を追加（`osada.us` / `www.osada.us` / `localhost` / `127.0.0.1` / `[::1]` と `*.pages.dev` / `*.workers.dev` は従来どおり）。Host / Origin の 403 応答にも CORS ヘッダーを付与
+- ツール実行エラー（存在しない ID、未対応 `monthKey`、該当日なし）を `isError: true` で返し、`initialize` に `instructions` を追加
+- ツール出力を compact JSON 化し、`get_banzuke` に `division` / `includeResults`、`get_torikumi` に `division` を追加（既定値は従来どおり）
+- サーバーカードの `remotes` を `https://osada.us/mcp` の1件に絞り、`title` を `縦綱 Tatezuna — o-sumo`、`description` を「Grand Sumo (大相撲) banzuke, torikumi results, and rikishi profiles from osada.us. Read-only, no auth.」へ統一。版を 1.0.2 に上げ（`package.json` / `mcp/server.json` / ランタイム / 静的カード）
+- `/.well-known/ai-catalog.json` の `urn:air:osada.us:mcp:ai-search` を `url: https://ask.osada.us/mcp` / `type: application/json` に変更
+- サイト内検索と AI チャットの呼び出し先を `https://ask.osada.us/` に統一し、CSP（Report-Only）の `connect-src` から UUID ホストを削除。検索は `retrieval_type: hybrid` と `disable-analytics`、チャットは `chat-query-rewrite='{"enabled":false}'` を設定
+- サイト内検索はスニペット import 失敗時に「検索を利用できません」と表示し、チャットの空状態に出典の案内を追加。プライバシー方針と `/privacy/index.md` に AI Search への送信を明記（最終更新日 2026年12月8日）
+- `POST /mcp` に二層のレート制限を追加（IP 単位 120 req/分を Cache API、日次 20,000 req/日を KV バインディング `MCP_RATE_LIMIT`）。超過時は HTTP 429 + JSON-RPC `-32029` + `Retry-After` + `X-RateLimit-*`。KV / Cache の障害時はフェイルオープン。日次上限は `MCP_RATE_LIMIT` KV バインディングの設定後に有効になり、未設定時は IP 単位の上限のみが動く
+
+### AI チャットバブルの追加（#794）
+
+- Cloudflare AI Search の `<chat-bubble-snippet>` を使った AI チャットバブルを追加（`app/components/AiSearchChatBubble.tsx`、日英の文言と webfont 部分集合を更新）
+
+## 2026-11-29
+
+### AI Search サイト内検索エンドポイントの切替（#774）
+
+- サイト内検索モーダルの呼び出し先を、再作成した AI Search インスタンスのエンドポイントへ切り替え（`app/lib/ai-search.ts` と `public/_headers` の `connect-src`）
+
+## 2026-11-28
+
+### AI Search サイト内検索モーダルの追加（#773）
+
+- `@cloudflare/ai-search-snippet` の `<search-modal-snippet>` を使ったサイト内検索モーダルを追加（`app/components/SiteSearch.tsx`、日英の文言を追加）
+
 ## 2026-11-07
 
 - 十一月場所開催中のデータ更新のため、`daily-data-update.yml`（JST 13/15/17/19時）と `realtime-torikumi-direct-update.yml`（JST 15:00-18:59 の3分間隔）の cron を再開（API スキーマの変更なし）

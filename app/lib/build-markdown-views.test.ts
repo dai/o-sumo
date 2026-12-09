@@ -58,6 +58,26 @@ describe('buildMarkdownPages', () => {
     expect(kimarite!.content).toMatch(/\*\*寄り切り\*\*/);
   });
 
+  it('mirrors the AI Search disclosure of the privacy page', () => {
+    const pages = buildMarkdownPages(publicDir, resolve(process.cwd(), 'dist'));
+    const privacy = pages.find((page) => page.outDir === 'privacy/');
+    expect(privacy).toBeDefined();
+
+    expect(privacy!.content).toContain('検索語・質問・会話履歴を Cloudflare AI Search（https://ask.osada.us）へ送信します');
+    expect(privacy!.content).toContain('運営者は検索語や会話履歴を保存しません');
+    expect(privacy!.content).toContain('利用統計（/stats）へ送信する機能は無効化しています');
+    expect(privacy!.content).toContain('ブラウザー内の保存領域（localStorage）に保存されることがあります');
+    expect(privacy!.content).toContain('この処理には Cloudflare のポリシーが適用されます');
+    expect(privacy!.content).toContain('最終更新日：2026年12月8日');
+
+    expect(privacy!.content).toContain('search terms, questions, and conversation history you enter to Cloudflare AI Search (https://ask.osada.us)');
+    expect(privacy!.content).toContain('The operator does not store search terms or conversation history.');
+    expect(privacy!.content).toContain('usage statistics (/stats) is disabled');
+    expect(privacy!.content).toContain('Site search and AI chat history may be stored in your browser storage (localStorage).');
+    expect(privacy!.content).toContain("Cloudflare's privacy policy applies to that processing.");
+    expect(privacy!.content).toContain('Last updated: December 8, 2026');
+  });
+
   it('includes per-day torikumi links for the current basho', () => {
     const pages = buildMarkdownPages(publicDir, resolve(process.cwd(), 'dist'));
     const resultHub = pages.find((page) => page.outDir === '202607-torikumi/');

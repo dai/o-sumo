@@ -1,6 +1,6 @@
-import { McpServer } from '@modelcontextprotocol/server';
+import { McpServer, type CallToolResult } from '@modelcontextprotocol/server';
 import { z } from 'zod';
-import { MCP_SERVER_DESCRIPTION, MCP_SERVER_TITLE, MCP_SERVER_VERSION } from './server-card';
+import { MCP_SERVER_DESCRIPTION, MCP_SERVER_INSTRUCTIONS, MCP_SERVER_TITLE, MCP_SERVER_VERSION } from './server-card';
 import { searchRikishi, getRikishiProfile, getBanzuke, getTorikumi, listBasho } from './tools';
 
 export interface SumoServerContext {
@@ -29,13 +29,35 @@ const READ_ONLY_TOOL_ANNOTATIONS = {
   openWorldHint: false,
 } as const;
 
+/** Whether a tool payload reports a failure through a string `error` property. */
+function hasErrorProperty(result: unknown): boolean {
+  if (typeof result !== 'object' || result === null) return false;
+  return typeof (result as Record<string, unknown>).error === 'string';
+}
+
+/**
+ * Wraps a tool payload as an MCP text content result.
+ *
+ * The payload is serialized as compact JSON (no indentation) to keep responses
+ * small. Payloads carrying a string `error` property are flagged with
+ * `isError: true` so clients can tell "no data for this input" apart from a
+ * successful call.
+ */
+export function toToolResult(result: unknown): CallToolResult {
+  const content = [{ type: 'text' as const, text: JSON.stringify(result) }];
+  return hasErrorProperty(result) ? { content, isError: true } : { content };
+}
+
 export function createSumoMcpServer(ctx: SumoServerContext): McpServer {
-  const server = new McpServer({
-    name: 'us.osada/o-sumo',
-    version: MCP_SERVER_VERSION,
-    title: MCP_SERVER_TITLE,
-    description: MCP_SERVER_DESCRIPTION,
-  });
+  const server = new McpServer(
+    {
+      name: 'us.osada/o-sumo',
+      version: MCP_SERVER_VERSION,
+      title: MCP_SERVER_TITLE,
+      description: MCP_SERVER_DESCRIPTION,
+    },
+    { instructions: MCP_SERVER_INSTRUCTIONS },
+  );
 
   const fetcher = createDataFetcher(ctx);
 
@@ -51,9 +73,7 @@ export function createSumoMcpServer(ctx: SumoServerContext): McpServer {
     },
     async ({ query }) => {
       const result = await searchRikishi(query, fetcher);
-      return {
-        content: [{ type: 'text', text: JSON.stringify(result, null, 2) }],
-      };
+      return toToolResult(result);
     },
   );
 
@@ -69,9 +89,7 @@ export function createSumoMcpServer(ctx: SumoServerContext): McpServer {
     },
     async ({ id }) => {
       const result = await getRikishiProfile(id, fetcher);
-      return {
-        content: [{ type: 'text', text: JSON.stringify(result, null, 2) }],
-      };
+      return toToolResult(result);
     },
   );
 
@@ -80,16 +98,16 @@ export function createSumoMcpServer(ctx: SumoServerContext): McpServer {
     {
       title: 'Get banzuke（番付）',
       annotations: READ_ONLY_TOOL_ANNOTATIONS,
-      description: 'Get official Grand Sumo banzuke (rankings for makuuchi and juryo divisions). Optionally specify monthKey (YYYYMM, e.g. "202609") for historical basho, or omit for the latest basho.',
+      description: 'Get official Grand Sumo banzuke (rankings for makuuchi and juryo divisions). Optionally specify monthKey (YYYYMM, e.g. "202609") for historical basho, or omit for the latest basho. Use division to return a single division, and includeResults: false when you only need the rankings list (the day-by-day results of every rikishi are then omitted).',
       inputSchema: z.object({
         monthKey: z.string().regex(/^\d{6}$/).optional().describe('Basho month key in YYYYMM format (e.g. "202609"). Defaults to current basho.'),
+        division: z.enum(['makuuchi', 'juryo', 'all']).optional().default('all').describe('Which division to return: "makuuchi", "juryo" or "all". Defaults to "all".'),
+        includeResults: z.boolean().optional().default(true).describe('Whether to include the day-by-day results array of every rikishi. Set false when you only need the rankings list. Defaults to true.'),
       }),
     },
-    async ({ monthKey }) => {
-      const result = await getBanzuke(monthKey, fetcher);
-      return {
-        content: [{ type: 'text', text: JSON.stringify(result, null, 2) }],
-      };
+    async ({ monthKey, division, includeResults }) => {
+      const result = await getBanzuke(monthKey, fetcher, { division, includeResults });
+      return toToolResult(result);
     },
   );
 
@@ -98,17 +116,16 @@ export function createSumoMcpServer(ctx: SumoServerContext): McpServer {
     {
       title: 'Get torikumi（取組）',
       annotations: READ_ONLY_TOOL_ANNOTATIONS,
-      description: 'Get torikumi match results or schedule for a specific day (pathDate in YYYYMMDD format).',
+      description: 'Get torikumi match results or schedule for a specific day (pathDate in YYYYMMDD format). Use division to return a single division.',
       inputSchema: z.object({
         pathDate: z.string().regex(/^\d{8}$/).describe('Date key in YYYYMMDD format (e.g. "20260927")'),
         mode: z.enum(['result', 'schedule']).optional().default('result').describe('Whether to fetch "result" (completed bouts) or "schedule" (scheduled bouts). Defaults to "result".'),
+        division: z.enum(['makuuchi', 'juryo', 'all']).optional().default('all').describe('Which division to return: "makuuchi", "juryo" or "all". Defaults to "all".'),
       }),
     },
-    async ({ pathDate, mode }) => {
-      const result = await getTorikumi(pathDate, mode, fetcher);
-      return {
-        content: [{ type: 'text', text: JSON.stringify(result, null, 2) }],
-      };
+    async ({ pathDate, mode, division }) => {
+      const result = await getTorikumi(pathDate, mode, fetcher, { division });
+      return toToolResult(result);
     },
   );
 
@@ -122,9 +139,7 @@ export function createSumoMcpServer(ctx: SumoServerContext): McpServer {
     },
     async () => {
       const result = listBasho();
-      return {
-        content: [{ type: 'text', text: JSON.stringify(result, null, 2) }],
-      };
+      return toToolResult(result);
     },
   );
 
