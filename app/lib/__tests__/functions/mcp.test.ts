@@ -543,27 +543,27 @@ describe('MCP Tools execution', () => {
       expect.objectContaining({
         name: 'search_rikishi',
         title: 'Search rikishi（力士検索）',
-        annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
+        annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: true },
       }),
       expect.objectContaining({
         name: 'get_rikishi_profile',
         title: 'Get rikishi profile（力士プロフィール）',
-        annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
+        annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: true },
       }),
       expect.objectContaining({
         name: 'get_banzuke',
         title: 'Get banzuke（番付）',
-        annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
+        annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: true },
       }),
       expect.objectContaining({
         name: 'get_torikumi',
         title: 'Get torikumi（取組）',
-        annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
+        annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: true },
       }),
       expect.objectContaining({
         name: 'list_basho',
         title: 'List basho（場所一覧）',
-        annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
+        annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: true },
       }),
     ]));
   });

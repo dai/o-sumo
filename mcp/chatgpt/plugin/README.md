@@ -27,7 +27,7 @@ The ZIP contains only the portable `o-sumo/` package, with one MCP connection an
 
 - Inspected source at 75d7540a367c63552bc7111a0f04b02f744975be.
 - Endpoint, transport and no-auth behavior are documented in the source.
-- Five tool schemas inspected. Proposed shared annotations: readOnlyHint=true, destructiveHint=false, openWorldHint=false. Server reads the site's bounded public dataset.
+- Five tool schemas inspected. Proposed shared annotations: readOnlyHint=true, destructiveHint=false, openWorldHint=true. Server reads the site's bounded public dataset.
 - Five positive and three negative model-level review cases are in plugin.json. All are **Not run** in ChatGPT.
 - Production initialize check: **Blocked**; this execution environment received HTTP 403. This does not establish a server defect or successful production connection.
 - GitHub checks for commit 5e1506d067cb237203ee365ab4f6e33ce0710192 all passed: test, Cloudflare Pages o-sumo and o-sumo-blog. Live production MCP and model-level review cases remain separate, unverified checks.

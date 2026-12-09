@@ -26,7 +26,7 @@ export function createDataFetcher(ctx: SumoServerContext): (path: string) => Pro
 const READ_ONLY_TOOL_ANNOTATIONS = {
   readOnlyHint: true,
   destructiveHint: false,
-  openWorldHint: false,
+  openWorldHint: true,
 } as const;
 
 /** Whether a tool payload reports a failure through a string `error` property. */
