@@ -371,6 +371,7 @@ export function renderMcpLandingHtml(): string {
     }
 
     .client-card {
+      min-width: 0;
       background: var(--surface-container);
       padding: 1.25rem;
       display: flex;
