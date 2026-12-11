@@ -37,13 +37,13 @@ describe('AiSearchChatBubble', () => {
   });
 
   it('mounts chat-bubble-snippet with centralized API URL and Japanese UI copy', async () => {
-    expect(AI_CHAT_API_URL).toBe('https://ask.osada.us/');
+    expect(AI_CHAT_API_URL).toBe('/api/ai-chat');
 
     const { container } = render(<AiSearchChatBubble />);
     const snippet = container.querySelector('chat-bubble-snippet') as ChatBubbleSnippet | null;
 
     expect(snippet).not.toBeNull();
-    expect(snippet?.getAttribute('api-url')).toBe('https://ask.osada.us/');
+    expect(snippet?.getAttribute('api-url')).toBe('/api/ai-chat');
     expect(snippet?.getAttribute('theme')).toBe('light');
     expect(snippet?.getAttribute('placeholder')).toBe('力士や番付・過去の取組について聞いてみる');
     expect(snippet?.getAttribute('chat-query-rewrite')).toBe('{"enabled":false}');
@@ -73,7 +73,11 @@ describe('AiSearchChatBubble', () => {
   });
 
   it('allows the chat endpoint origin in CSP connect-src', () => {
-    expect(readConnectSrcTokens()).toContain(new URL(AI_CHAT_API_URL).origin);
+    const tokens = readConnectSrcTokens();
+    const expectedToken = AI_CHAT_API_URL.startsWith('/')
+      ? "'self'"
+      : new URL(AI_CHAT_API_URL).origin;
+    expect(tokens).toContain(expectedToken);
   });
 
   it('syncs theme attribute when document data-theme changes', async () => {

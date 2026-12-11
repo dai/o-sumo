@@ -6,8 +6,8 @@ import type { Translations } from '@cloudflare/ai-search-snippet';
 // on every instance rebuild is gone.
 export const AI_SEARCH_API_URL = 'https://ask.osada.us/';
 
-/** Public Cloudflare AI Search endpoint for the o-sumo chat bubble. */
-export const AI_CHAT_API_URL = 'https://ask.osada.us/' as const;
+/** Same-origin Pages Function endpoint for the o-sumo chat bubble (RAG via ask.osada.us/search + MiniMax-M4). */
+export const AI_CHAT_API_URL = '/api/ai-chat' as const;
 
 /**
  * Builds the localized Translations object consumed by `<chat-bubble-snippet>`.
