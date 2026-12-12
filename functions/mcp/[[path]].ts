@@ -112,12 +112,16 @@ export const onRequestGet = async (context: McpPagesContext): Promise<Response> 
     return new Response(body, { status: 200, headers });
   }
 
-  // HTML landing page for browser GET requests expecting text/html at /mcp
+  // Only human-readable GETs have language routes. MCP clients keep using /mcp.
   const acceptHeader = request.headers.get('Accept') || '';
-  if (acceptHeader.includes('text/html') && (pathParam === '' || pathParam === '/')) {
-    const html = renderMcpLandingHtml();
+  const landingPath = requestUrl.pathname.replace(/\/$/, '');
+  const landingLanguage = landingPath === '/mcp' ? 'ja' : landingPath === '/mcp/en' ? 'en' : null;
+  if (acceptHeader.includes('text/html') && landingLanguage) {
+    const html = renderMcpLandingHtml(landingLanguage);
     const headers = new Headers(corsHeaders);
     headers.set('Content-Type', 'text/html; charset=utf-8');
+    headers.set('Content-Language', landingLanguage);
+    headers.set('Vary', 'Accept');
     headers.set('Cache-Control', 'public, max-age=3600');
     return new Response(html, { status: 200, headers });
   }

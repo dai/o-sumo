@@ -1,26 +1,151 @@
 import { MCP_SERVER_DESCRIPTION, MCP_SERVER_TITLE } from './server-card';
 
-export function renderMcpLandingHtml(): string {
-  const endpointUrl = 'https://osada.us/mcp';
-  const serverCardUrl = 'https://osada.us/mcp/server-card';
+const endpointUrl = 'https://osada.us/mcp';
+const serverCardUrl = 'https://osada.us/mcp/server-card';
+const landingPaths = { ja: '/mcp', en: '/mcp/en' } as const;
+export type McpLandingLanguage = keyof typeof landingPaths;
+
+// Both pages share a layout and the same client connection URL.
+const landingCopy = {
+  ja: {
+    title: 'o-sumo MCP サーバー | 大相撲アーカイブ',
+    metaDescription: 'o-sumo の公開 MCP サーバー。大相撲の番付、日別取組結果、力士名鑑を AI アシスタント（Claude、ChatGPT、Cursor、Muse等）から取得できます。認証不要・読み取り専用。',
+    socialDescription: '大相撲の公式番付・取組結果・力士プロフィールをAIエージェントに提供する公開 MCP サーバー。',
+    navLabel: '案内ページ',
+    languageLabel: '表示言語',
+    homeBack: '← o-sumo トップに戻る',
+    subtitle: '大相撲の番付・取組結果・力士プロフィール。読み取り専用、認証不要。',
+    overviewTitle: 'サーバー概要',
+    overview: '<strong>o-sumo MCP サーバー</strong>は、大相撲の最新番付・過去アーカイブ、取組日程と勝敗結果、力士名鑑プロフィールを AI アシスタント（Claude、ChatGPT、Cursor、Muse等）から直接検索・参照できるようにする公開リモート MCP サーバーです。',
+    noAuth: '認証不要（APIキーなし）',
+    readOnly: '完全読み取り専用 (Read-Only)',
+    divisions: '幕内・十両・力士名鑑対応',
+    connectionTitle: '接続 URL',
+    connectionHelp: 'お使いの MCP 対応クライアントに以下のエンドポイント URL を登録してください。',
+    endpointLabel: 'リモート MCP 接続 URL (Streamable HTTP)',
+    endpointInputLabel: 'MCP 接続 URL',
+    copy: 'URLをコピー',
+    copied: 'コピー完了 ✓',
+    serverCard: `※ SEP-2127 準拠のサーバーカードは <a href="${serverCardUrl}">${serverCardUrl}</a> で提供されています。`,
+    toolsTitle: '公開ツール一覧 (5 Tools)',
+    toolsDescription: 'AI アシスタントはこのエンドポイントに接続することで、以下の5つのツールを自動的に呼び出すことができます。',
+    examples: '引数の例:',
+    or: 'または',
+    defaultTournament: '（省略時は最新場所）',
+    boutModes: '（modeは "result" または "schedule"）',
+    noArgs: '（引数不要）',
+    searchTitle: '力士検索',
+    search: '四股名（漢字）または読み仮名（ひらがな・カタカナ）で現役・過去の力士を検索し、力士ID、現在位、プロフィールURLを返します。',
+    profileTitle: '力士プロフィール',
+    profile: '公式力士ID（数値）を指定して、身長、体重、出身地、所属部屋、初土俵、通算勝敗、幕内勝敗などの詳細データを取得します。',
+    banzukeTitle: '番付取得',
+    banzuke: '幕内および十両の公式番付（東・西の格付け・力士名・出身地等）を取得します。場所の指定を省略した場合は最新場所の番付を返します。',
+    torikumiTitle: '取組結果・日程',
+    torikumi: '指定日付の幕内・十両の取組結果または対戦日程を取得します。勝敗、決まり手、対戦カードが確認できます。',
+    tournamentsTitle: '開催場所一覧',
+    tournaments: '現在進行中の最新場所情報および過去アーカイブに収録されている全場所の一覧とリンク先を取得します。',
+    setupTitle: 'クライアント別追加手順',
+    setup: '各 AI クライアントでの設定例です。接続後は「o-sumo で大の里の最新プロフィールと成績を調べて」のように指示してください。',
+    claude: `「Customize」→「Connectors」から「Add Connector」を選択。名前を <code>o-sumo</code>、URL に <code>${endpointUrl}</code> を指定し、認証は「No sign in」を選択します。`,
+    claudeConfig: '設定ファイル（<code>claude_desktop_config.json</code>）で設定する場合:',
+    claudeCode: 'CLI から以下のコマンドを1行実行するだけで MCP サーバーを追加できます:',
+    chatgpt: `カスタム MCP サーバーを追加できる環境では、リモートサーバーの URL に <code>${endpointUrl}</code> を指定します。認証は不要です。`,
+    cursorSettings: '<code>Settings</code> → <code>Features</code> → <code>MCP Servers</code> → <code>Add New MCP Server</code>',
+    muse: '設定ファイルまたは拡張構成の <code>mcpServers</code> に追加します:',
+    linksTitle: '関連リンク',
+    home: 'o-sumo トップページ →',
+    terms: '利用規約 (Terms of Service) →',
+    privacy: 'プライバシーポリシー →',
+    agents: 'AIエージェント向けガイド →',
+    agentsPath: '/agents/',
+    github: 'GitHub リポジトリ ↗',
+    disclaimer: '本サービスは大相撲の公開情報をもとに提供されています。日本相撲協会の公式サービスではありません。',
+  },
+  en: {
+    title: 'o-sumo MCP Server | Grand Sumo Archive',
+    metaDescription: 'A public, read-only MCP server for Grand Sumo rankings, daily bout results, and wrestler profiles. No sign-in or API key required.',
+    socialDescription: 'Look up official Grand Sumo rankings, bout results, and wrestler profiles from AI clients using the public o-sumo MCP server.',
+    navLabel: 'Guide navigation',
+    languageLabel: 'Page language',
+    homeBack: '← Back to o-sumo',
+    subtitle: MCP_SERVER_DESCRIPTION,
+    overviewTitle: 'About the server',
+    overview: 'The <strong>o-sumo MCP server</strong> lets AI assistants such as Claude, ChatGPT, Cursor, and Muse look up current and archived Grand Sumo rankings, bout schedules and results, and wrestler profiles.',
+    noAuth: 'No sign-in or API key',
+    readOnly: 'Read-only',
+    divisions: 'Makuuchi, juryo, and wrestler profiles',
+    connectionTitle: 'Connection URL',
+    connectionHelp: 'Add the following URL to an MCP-compatible client.',
+    endpointLabel: 'Remote MCP Endpoint (Streamable HTTP)',
+    endpointInputLabel: 'MCP Endpoint URL',
+    copy: 'Copy URL',
+    copied: 'Copied ✓',
+    serverCard: `The SEP-2127 Server Card is available at <a href="${serverCardUrl}">${serverCardUrl}</a>.`,
+    toolsTitle: 'Available tools (5)',
+    toolsDescription: 'Once connected, your AI assistant can call these five tools.',
+    examples: 'Example arguments:',
+    or: 'or',
+    defaultTournament: '(defaults to the latest tournament)',
+    boutModes: '(mode is "result" or "schedule")',
+    noArgs: '(no arguments needed)',
+    searchTitle: 'Search for wrestlers',
+    search: 'Search active and former wrestlers by shikona (kanji) or reading (hiragana or katakana). Returns wrestler IDs, ranks, and profile URLs.',
+    profileTitle: 'Wrestler profile',
+    profile: 'Look up a wrestler by official numeric ID. Returns height, weight, hometown, stable, debut, and career and top-division records.',
+    banzukeTitle: 'Banzuke rankings',
+    banzuke: 'Get the official makuuchi and juryo rankings, including East and West ranks, names, and hometowns. Omit the tournament to get the latest banzuke.',
+    torikumiTitle: 'Bout results and schedules',
+    torikumi: 'Get makuuchi and juryo bouts for a specific date. Results include winners and winning techniques; schedules include the matchups.',
+    tournamentsTitle: 'List tournaments',
+    tournaments: 'List the current tournament and past tournaments in the archive, with links.',
+    setupTitle: 'Set up your client',
+    setup: 'Follow the instructions for your AI client. After connecting, try asking: “Use o-sumo to find Onosato’s latest profile and record.”',
+    claude: `In Customize → Connectors, choose Add Connector. Set the name to <code>o-sumo</code> and the URL to <code>${endpointUrl}</code>, then choose No sign in.`,
+    claudeConfig: 'To configure it in <code>claude_desktop_config.json</code>:',
+    claudeCode: 'Run this command to add the MCP server:',
+    chatgpt: `If your ChatGPT environment supports custom MCP servers, add a remote server with the URL <code>${endpointUrl}</code>. No authentication is required.`,
+    cursorSettings: '<code>Settings</code> → <code>Features</code> → <code>MCP Servers</code> → <code>Add New MCP Server</code>',
+    muse: 'Add the server to <code>mcpServers</code> in the client or extension configuration:',
+    linksTitle: 'Related links',
+    home: 'o-sumo home →',
+    terms: 'Terms of Service →',
+    privacy: 'Privacy Policy →',
+    agents: 'Guide for AI agents →',
+    agentsPath: '/agents/en',
+    github: 'GitHub repository ↗',
+    disclaimer: 'This site draws on publicly available Grand Sumo information. It is not an official Japan Sumo Association service.',
+  },
+} as const;
+
+function languageLink(target: McpLandingLanguage, current: McpLandingLanguage): string {
+  const label = target === 'ja' ? '日本語' : 'English';
+  return `<a href="${landingPaths[target]}" lang="${target}" hreflang="${target}"${target === current ? ' aria-current="page"' : ''}>${label}</a>`;
+}
+
+export function renderMcpLandingHtml(language: McpLandingLanguage): string {
+  const t = landingCopy[language];
+  const pageUrl = `https://osada.us${landingPaths[language]}`;
 
   return `<!DOCTYPE html>
-<html lang="ja">
+<html lang="${language}">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#1a3a52">
-  <meta name="description" content="o-sumo の公開 MCP サーバー。大相撲の番付、日別取組結果、力士名鑑を AI アシスタント（Claude、ChatGPT、Cursor、Muse等）から取得できます。認証不要・読み取り専用。">
-  <meta property="og:title" content="o-sumo MCP サーバー | 大相撲アーカイブ">
-  <meta property="og:description" content="大相撲の公式番付・取組結果・力士プロフィールをAIエージェントに提供する公開 MCP サーバー。">
-  <meta property="og:url" content="${endpointUrl}">
+  <meta name="description" content="${t.metaDescription}">
+  <meta property="og:title" content="${t.title}">
+  <meta property="og:description" content="${t.socialDescription}">
+  <meta property="og:url" content="${pageUrl}">
   <meta property="og:image" content="https://osada.us/images/og-default.jpg">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="o-sumo">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="o-sumo MCP サーバー | 大相撲アーカイブ">
-  <meta name="twitter:description" content="大相撲の公式番付・取組結果・力士プロフィールをAIエージェントに提供する公開 MCP サーバー。">
-  <title>o-sumo MCP サーバー | 大相撲アーカイブ</title>
+  <meta name="twitter:title" content="${t.title}">
+  <meta name="twitter:description" content="${t.socialDescription}">
+  <title>${t.title}</title>
+  <link rel="canonical" href="${pageUrl}">
+  <link rel="alternate" hreflang="ja" href="${endpointUrl}">
+  <link rel="alternate" hreflang="en" href="${endpointUrl}/en">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;500;600;700;800&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600;8..60,700;8..60,800&display=swap">
   <script>
@@ -133,6 +258,21 @@ export function renderMcpLandingHtml(): string {
       display: flex;
       align-items: center;
       gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .mcp-language-switch {
+      display: inline-flex;
+      gap: 0.75rem;
+      align-items: center;
+      padding-inline-start: 0.85rem;
+      border-inline-start: 1px solid rgba(245, 239, 222, 0.35);
+    }
+
+    .mcp-language-switch a[aria-current="page"] {
+      color: var(--secondary-gold);
+      font-weight: 700;
+      opacity: 1;
     }
 
     .mcp-nav a {
@@ -463,38 +603,42 @@ export function renderMcpLandingHtml(): string {
 <body>
 
   <header class="mcp-header">
-    <div class="mcp-nav">
-      <a href="https://osada.us/">← o-sumo トップに戻る</a>
-    </div>
+    <nav class="mcp-nav" aria-label="${t.navLabel}">
+      <a href="https://osada.us/">${t.homeBack}</a>
+      <span class="mcp-language-switch" role="group" aria-label="${t.languageLabel}">
+        ${languageLink('ja', language)}
+        ${languageLink('en', language)}
+      </span>
+    </nav>
     <span class="mcp-badge">Model Context Protocol</span>
     <h1 class="mcp-title">${MCP_SERVER_TITLE}</h1>
-    <p class="mcp-subtitle">${MCP_SERVER_DESCRIPTION}</p>
+    <p class="mcp-subtitle">${t.subtitle}</p>
   </header>
 
   <main class="mcp-container">
 
     <!-- 1. サーバー概要 -->
     <section class="mcp-section">
-      <h2 class="mcp-section-title">サーバー概要</h2>
+      <h2 class="mcp-section-title">${t.overviewTitle}</h2>
       <p class="mcp-section-desc">
-        <strong>o-sumo MCP サーバー</strong>は、大相撲の最新番付・過去アーカイブ、取組日程と勝敗結果、力士名鑑プロフィールを AI アシスタント（Claude、ChatGPT、Cursor、Muse等）から直接検索・参照できるようにする公開リモート MCP サーバーです。
+        ${t.overview}
       </p>
       <div class="spec-badges">
-        <span class="spec-pill">✓ 認証不要（APIキーなし）</span>
-        <span class="spec-pill">✓ 完全読み取り専用 (Read-Only)</span>
+        <span class="spec-pill">✓ ${t.noAuth}</span>
+        <span class="spec-pill">✓ ${t.readOnly}</span>
         <span class="spec-pill">✓ Streamable HTTP</span>
-        <span class="spec-pill">✓ 幕内・十両・力士名鑑対応</span>
+        <span class="spec-pill">✓ ${t.divisions}</span>
       </div>
     </section>
 
     <!-- 2. 接続 URL -->
     <section class="mcp-section">
-      <h2 class="mcp-section-title">接続 URL</h2>
+      <h2 class="mcp-section-title">${t.connectionTitle}</h2>
       <p class="mcp-section-desc">
-        お使いの MCP 対応クライアントに以下のエンドポイント URL を登録してください。
+        ${t.connectionHelp}
       </p>
       <div class="endpoint-card">
-        <span class="endpoint-label">Remote MCP Endpoint (Streamable HTTP)</span>
+        <span class="endpoint-label">${t.endpointLabel}</span>
         <div class="endpoint-input-group">
           <input
             id="endpoint-input"
@@ -502,24 +646,24 @@ export function renderMcpLandingHtml(): string {
             type="text"
             readonly
             value="${endpointUrl}"
-            aria-label="MCP Endpoint URL"
+            aria-label="${t.endpointInputLabel}"
             onclick="this.select()"
           />
-          <button id="copy-btn" class="copy-btn" type="button" onclick="copyEndpoint()">
-            URLをコピー
+          <button id="copy-btn" class="copy-btn" type="button" onclick="copyEndpoint()" data-copied-label="${t.copied}">
+            ${t.copy}
           </button>
         </div>
       </div>
       <p class="mcp-section-desc" style="font-size: 0.88rem; color: var(--muted); margin: 0;">
-        ※ SEP-2127 準拠のサーバーカードは <a href="${serverCardUrl}">${serverCardUrl}</a> で提供されています。
+        ${t.serverCard}
       </p>
     </section>
 
     <!-- 3. 公開ツール一覧（5点） -->
     <section class="mcp-section">
-      <h2 class="mcp-section-title">公開ツール一覧 (5 Tools)</h2>
+      <h2 class="mcp-section-title">${t.toolsTitle}</h2>
       <p class="mcp-section-desc">
-        AI アシスタントはこのエンドポイントに接続することで、以下の5つのツールを自動的に呼び出すことができます。
+        ${t.toolsDescription}
       </p>
 
       <div class="tool-list">
@@ -527,69 +671,69 @@ export function renderMcpLandingHtml(): string {
         <div class="tool-item">
           <div class="tool-header">
             <span class="tool-name">search_rikishi</span>
-            <span class="spec-pill">力士検索</span>
+            <span class="spec-pill">${t.searchTitle}</span>
           </div>
           <p class="tool-desc">
-            四股名（漢字）または読み仮名（ひらがな・カタカナ）で現役・過去の力士を検索し、力士ID、現在位、プロフィールURLを返します。
+            ${t.search}
           </p>
-          <div class="tool-args">引数の例: { "query": "大の里" } または { "query": "おおのさと" }</div>
+          <div class="tool-args">${t.examples} { "query": "大の里" } ${t.or} { "query": "おおのさと" }</div>
         </div>
 
         <!-- 2. get_rikishi_profile -->
         <div class="tool-item">
           <div class="tool-header">
             <span class="tool-name">get_rikishi_profile</span>
-            <span class="spec-pill">力士プロフィール</span>
+            <span class="spec-pill">${t.profileTitle}</span>
           </div>
           <p class="tool-desc">
-            公式力士ID（数値）を指定して、身長、体重、出身地、所属部屋、初土俵、通算勝敗、幕内勝敗などの詳細データを取得します。
+            ${t.profile}
           </p>
-          <div class="tool-args">引数の例: { "id": 4227 }</div>
+          <div class="tool-args">${t.examples} { "id": 4227 }</div>
         </div>
 
         <!-- 3. get_banzuke -->
         <div class="tool-item">
           <div class="tool-header">
             <span class="tool-name">get_banzuke</span>
-            <span class="spec-pill">番付取得</span>
+            <span class="spec-pill">${t.banzukeTitle}</span>
           </div>
           <p class="tool-desc">
-            幕内および十両の公式番付（東・西の格付け・力士名・出身地等）を取得します。場所の指定を省略した場合は最新場所の番付を返します。
+            ${t.banzuke}
           </p>
-          <div class="tool-args">引数の例: { "monthKey": "202609" } （省略時は最新場所）</div>
+          <div class="tool-args">${t.examples} { "monthKey": "202609" } ${t.defaultTournament}</div>
         </div>
 
         <!-- 4. get_torikumi -->
         <div class="tool-item">
           <div class="tool-header">
             <span class="tool-name">get_torikumi</span>
-            <span class="spec-pill">取組結果・日程</span>
+            <span class="spec-pill">${t.torikumiTitle}</span>
           </div>
           <p class="tool-desc">
-            指定日付の幕内・十両の取組結果または対戦日程を取得します。勝敗、決まり手、対戦カードが確認できます。
+            ${t.torikumi}
           </p>
-          <div class="tool-args">引数の例: { "pathDate": "20260927", "mode": "result" } （modeは "result" または "schedule"）</div>
+          <div class="tool-args">${t.examples} { "pathDate": "20260927", "mode": "result" } ${t.boutModes}</div>
         </div>
 
         <!-- 5. list_basho -->
         <div class="tool-item">
           <div class="tool-header">
             <span class="tool-name">list_basho</span>
-            <span class="spec-pill">開催場所一覧</span>
+            <span class="spec-pill">${t.tournamentsTitle}</span>
           </div>
           <p class="tool-desc">
-            現在進行中の最新場所情報および過去アーカイブに収録されている全場所の一覧とリンク先を取得します。
+            ${t.tournaments}
           </p>
-          <div class="tool-args">引数の例: {} （引数不要）</div>
+          <div class="tool-args">${t.examples} {} ${t.noArgs}</div>
         </div>
       </div>
     </section>
 
     <!-- 4. クライアント別追加手順 -->
     <section class="mcp-section">
-      <h2 class="mcp-section-title">クライアント別追加手順</h2>
+      <h2 class="mcp-section-title">${t.setupTitle}</h2>
       <p class="mcp-section-desc">
-        各 AI クライアントでの設定例です。接続後は「o-sumo で大の里の最新プロフィールと成績を調べて」のように指示してください。
+        ${t.setup}
       </p>
 
       <div class="client-grid">
@@ -597,9 +741,9 @@ export function renderMcpLandingHtml(): string {
         <div class="client-card">
           <h3 class="client-title">Claude (Desktop / Web)</h3>
           <p class="client-desc">
-            「Customize」→「Connectors」から「Add Connector」を選択。名前を <code>o-sumo</code>、URL に <code>${endpointUrl}</code> を指定し、認証は「No sign in」を選択します。
+            ${t.claude}
           </p>
-          <p class="client-desc">設定ファイル（<code>claude_desktop_config.json</code>）で設定する場合:</p>
+          <p class="client-desc">${t.claudeConfig}</p>
           <pre class="code-snippet"><code>{
   "mcpServers": {
     "o-sumo": {
@@ -613,7 +757,7 @@ export function renderMcpLandingHtml(): string {
         <div class="client-card">
           <h3 class="client-title">Claude Code</h3>
           <p class="client-desc">
-            CLI から以下のコマンドを1行実行するだけで MCP サーバーを追加できます:
+            ${t.claudeCode}
           </p>
           <pre class="code-snippet"><code>claude mcp add --transport http osumo ${endpointUrl}</code></pre>
         </div>
@@ -622,7 +766,7 @@ export function renderMcpLandingHtml(): string {
         <div class="client-card">
           <h3 class="client-title">ChatGPT</h3>
           <p class="client-desc">
-            Developer / Plus / Team 向けの設定画面より、カスタム MCP サーバー（Remote Server）を追加し、URL に <code>${endpointUrl}</code> を登録します（認証不要）。
+            ${t.chatgpt}
           </p>
         </div>
 
@@ -630,10 +774,10 @@ export function renderMcpLandingHtml(): string {
         <div class="client-card">
           <h3 class="client-title">Cursor</h3>
           <p class="client-desc">
-            <code>Settings</code> → <code>Features</code> → <code>MCP Servers</code> → <code>Add New MCP Server</code>
+            ${t.cursorSettings}
           </p>
           <p class="client-desc">
-            Type: <code>SSE</code> または <code>HTTP</code><br>
+            Type: <code>HTTP</code><br>
             Name: <code>o-sumo</code><br>
             URL: <code>${endpointUrl}</code>
           </p>
@@ -643,7 +787,7 @@ export function renderMcpLandingHtml(): string {
         <div class="client-card">
           <h3 class="client-title">Muse / Antigravity</h3>
           <p class="client-desc">
-            設定ファイルまたは拡張構成の <code>mcpServers</code> に追加します:
+            ${t.muse}
           </p>
           <pre class="code-snippet"><code>{
   "mcpServers": {
@@ -658,13 +802,13 @@ export function renderMcpLandingHtml(): string {
 
     <!-- 5. 関連リンク -->
     <section class="mcp-section">
-      <h2 class="mcp-section-title">関連リンク</h2>
+      <h2 class="mcp-section-title">${t.linksTitle}</h2>
       <div class="mcp-links-grid">
-        <a class="mcp-link-btn" href="https://osada.us/">o-sumo トップページ →</a>
-        <a class="mcp-link-btn" href="https://osada.us/terms/">利用規約 (Terms of Service) →</a>
-        <a class="mcp-link-btn" href="https://osada.us/privacy/">プライバシーポリシー →</a>
-        <a class="mcp-link-btn" href="https://osada.us/agents/">AIエージェント向けガイド →</a>
-        <a class="mcp-link-btn" href="https://github.com/dai/o-sumo" target="_blank" rel="noopener noreferrer">GitHub リポジトリ ↗</a>
+        <a class="mcp-link-btn" href="https://osada.us/">${t.home}</a>
+        <a class="mcp-link-btn" href="https://osada.us/terms/">${t.terms}</a>
+        <a class="mcp-link-btn" href="https://osada.us/privacy/">${t.privacy}</a>
+        <a class="mcp-link-btn" href="https://osada.us${t.agentsPath}">${t.agents}</a>
+        <a class="mcp-link-btn" href="https://github.com/dai/o-sumo" target="_blank" rel="noopener noreferrer">${t.github}</a>
       </div>
     </section>
 
@@ -673,7 +817,7 @@ export function renderMcpLandingHtml(): string {
   <footer class="mcp-footer">
     <p>© 2026 o-sumo (縦綱). All about the OO-SUMO.</p>
     <p style="font-size: 0.8rem; margin-top: 0.25rem;">
-      本サービスは大相撲の公開情報をもとに提供されています。日本相撲協会の公式サービスではありません。
+      ${t.disclaimer}
     </p>
   </footer>
 
@@ -683,7 +827,7 @@ export function renderMcpLandingHtml(): string {
       var btn = document.getElementById('copy-btn');
       var handleSuccess = function () {
         var prevText = btn.innerText;
-        btn.innerText = 'コピー完了 ✓';
+        btn.innerText = btn.dataset.copiedLabel;
         btn.classList.add('copied');
         setTimeout(function () {
           btn.innerText = prevText;
