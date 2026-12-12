@@ -139,12 +139,14 @@ Cloudflare AI Search managed MCP endpoint. Ideal for natural language, fuzzy, or
 
 Only the structured endpoint appears in the Server Card's `remotes` array. Both endpoints are listed in `/.well-known/ai-catalog.json`, and the AI Search entry there points at the endpoint itself (`url: https://ask.osada.us/mcp`, `type: application/json`) rather than at a Server Card.
 
-## Browser-side AI Search (site search and AI chat)
+## Site search and AI chat
 
-The site search modal (`app/components/SiteSearch.tsx`) and the AI chat bubble (`app/components/AiSearchChatBubble.tsx`) call the same Cloudflare AI Search instance at `https://ask.osada.us/` directly from the browser (`AI_SEARCH_API_URL` / `AI_CHAT_API_URL` in `app/lib/ai-search.ts`). The per-instance UUID host is no longer used.
+The site search modal (`app/components/SiteSearch.tsx`) queries `https://ask.osada.us/` from the browser. The chat bubble (`app/components/AiSearchChatBubble.tsx`) instead posts to the same-origin Pages Function at `/api/ai-chat/chat/completions`, which retrieves excerpts from Cloudflare AI Search and calls MiniMax to generate the reply. The per-instance UUID host is no longer used.
 
 - The search modal sets `disable-analytics="true"`, so the snippet does not post search terms and clicks to `/stats`, and `request-options='{"body":{"ai_search_options":{"retrieval":{"retrieval_type":"hybrid"}}}}'`, which the snippet deep-merges into its default request body.
-- The chat bubble sets `chat-query-rewrite='{"enabled":false}'`, so the snippet does not switch query rewrite on from the second turn (that rewrite bills Workers AI outside the AI Search allowance).
+- The chat bubble disables query rewrite. Only the first 500 characters of the latest question go to AI Search, with hybrid retrieval and `ai_search_options.retrieval.max_num_results: 5`. The server keeps at most five excerpts, each at most 2,400 characters. The model receives those excerpts with up to ten recent messages including the question, within a 12,000-character conversation budget.
+- The function rejects bodies over 256 KiB and questions over 2,000 characters before calling either service. It sends at most 2,048 `max_completion_tokens` to MiniMax, with low reasoning effort for MiniMax-M4. This is a per-reply generation limit, not a spending cap.
+- Configure `MINIMAX_API_KEY` as a server-side Pages secret. The defaults are `MiniMax-M4`, `https://api.minimax.io/v1/chat/completions`, and `https://ask.osada.us/search`; override them with `AI_CHAT_MODEL`, `AI_CHAT_UPSTREAM_URL`, and `AI_CHAT_SEARCH_URL`. For an authenticated Cloudflare AI Gateway URL, set the optional `CF_AIG_TOKEN` secret. See the [privacy policy](https://osada.us/privacy/) for the processing and disclosure details.
 - The CSP in `public/_headers` is Report-Only; its `connect-src` no longer lists a per-instance UUID host, and `https://ask.osada.us` is the only AI Search origin in it.
 - Library constraints (`@cloudflare/ai-search-snippet` 0.0.43): the snippets have no request timeout, so an unresponsive endpoint keeps the loading state, and error text is the library's internal message. Chat answers do not expose their source chunks, so the chat empty state points readers at site search instead.
 

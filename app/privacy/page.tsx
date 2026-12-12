@@ -15,7 +15,8 @@ const privacySections = [
     paragraphs: [
       'MCP サーバーへのリクエストには、検索語や指定した日付など、回答に必要な入力が含まれます。MCP サーバーは公開されている相撲データを返すためにこれらを処理します。サービス運営者が MCP 用のアカウントやユーザー履歴を作成する仕組みはありません。',
       'ChatGPT などの AI クライアント経由で MCP サーバーを使う場合、会話とクライアント側のアカウント情報はそのクライアントの提供者が取り扱います。o-sumo 側には、MCP ツールの呼び出しに必要な入力が送られます。',
-      'サイト内検索と AI チャットは、入力された検索語・質問・会話履歴を Cloudflare AI Search（https://ask.osada.us）へ送信します。運営者は検索語や会話履歴を保存しません。サイト内検索が検索語を Cloudflare の利用統計（/stats）へ送信する機能は無効化しています。',
+      'サイト内検索は、入力された検索語をブラウザーから Cloudflare AI Search（https://ask.osada.us）へ直接送信します。検索語やクリックを Cloudflare の利用統計（/stats）へ送信する機能は無効にしています。',
+      'AI チャットでは、質問と会話履歴を o-sumo のサーバーで受け取り、検索には最新の質問だけを Cloudflare AI Search に送ります。回答を生成するため、最新の質問を含む直近の会話（最大10件、長い履歴は一部のみ）と、検索で得た公開ページの抜粋を MiniMax に送ります。個人情報や機密情報はチャットに入力しないでください。',
       'ウェブサイトは、ログインせずに使う場合、気になる力士の番号や表示設定などをブラウザー内の保存領域に保存することがあります。保存内容はブラウザーの設定から削除できます。',
       '任意の Google ログインを利用すると、Google から受け取る一意のアカウント識別子と表示名を、ログインとアカウント同期のために保存します。メールアドレスや Google パスワードは要求・保存しません。同期を有効にした場合、選択した力士の番号もアカウントに保存します。OAuth アクセストークンは Google へのユーザー情報照会にのみ使い、保存しません。',
     ],
@@ -24,7 +25,7 @@ const privacySections = [
     id: 'cookies', title: 'Cookie、端末内保存、アクセスログ',
     paragraphs: [
       'Google ログインでは、ログイン処理中の確認用 Cookie と、ログイン状態を保つ HttpOnly / Secure / SameSite=Lax のセッション Cookie を使います。セッションの既定期間は 30 日ですが、運用設定によって異なる場合があります。ログアウトすると現在のセッションを無効化します。ログアウトだけではアカウントや同期済みデータは削除されません。',
-      'サイト内検索とチャットの履歴は、ブラウザー内の保存領域（localStorage）に保存されることがあります。保存内容はブラウザーの設定から削除できます。',
+      'サイト内検索とチャットの履歴は、ブラウザー内の保存領域（localStorage）に保存されることがあります。保存内容はブラウザーの設定から削除できます。o-sumo は検索語や会話履歴をサイトのデータベースに保存する機能を設けていません。チャットでは、リクエストの頻度を制限するために IP アドレスを使います。',
       'ホスティング、CDN、データベースの提供事業者は、配信、セキュリティ、不正利用防止のためにリクエストや運用情報を処理する場合があります。Cloudflare が保持するログの項目と期間は、運営者がこのサイトから個別に確認・制御できないため、本ポリシーでは具体的な保持期間を約束しません。',
       'ソースコードと現在の配信設定を確認した範囲では、Google Analytics や Google AdSense のスクリプトはサイトに組み込まれていません。ページのフォント表示では Google Fonts へ接続する場合があります。その接続では、通常のウェブリクエスト情報が Google に送信されることがあります。',
     ],
@@ -33,7 +34,7 @@ const privacySections = [
     id: 'sharing', title: '第三者への提供と委託',
     paragraphs: [
       'Google は任意のログイン認証と、ログイン後の表示名・アカウント識別子の取得に関与します。Cloudflare はサイト、MCP サーバー、アカウント同期データのホスティングや配信に関与します。各社による情報の取扱いには各社のポリシーが適用されます。運営者が広告配信やアクセス解析のためにユーザー情報を販売・提供する仕組みは現在設けていません。',
-      'サイト内検索と AI チャットが送信する検索語・質問・会話履歴は、Cloudflare が AI Search のサービスとして処理します。この処理には Cloudflare のポリシーが適用されます。',
+      'Cloudflare は、AI Search でサイト内検索の検索語とチャットの最新の質問を処理します。チャットの回答生成は MiniMax（標準モデルは MiniMax-M4）が行います。設定によっては、MiniMax への送信が Cloudflare AI Gateway を経由します。各社のデータ処理には、それぞれのプライバシーポリシーが適用されます。',
     ],
   },
   {
@@ -47,7 +48,7 @@ const privacySections = [
     id: 'contact', title: 'お問い合わせと更新',
     paragraphs: [
       '個人情報の確認、訂正、削除に関する依頼や、このポリシーへの質問は、X のダイレクトメッセージから運営者へご連絡ください。公開の GitHub Issue に個人情報やログイン情報を投稿しないでください。',
-      'このポリシーはサービスの変更に合わせて更新します。更新後の内容はこのページに掲載します。最終更新日：2026年12月8日。',
+      'このポリシーはサービスの変更に合わせて更新します。更新後の内容はこのページに掲載します。最終更新日：2026年12月12日。',
     ],
   },
 ];
@@ -64,7 +65,8 @@ const englishSections = [
     paragraphs: [
       'Requests to the MCP server contain inputs needed to answer a query, such as a search term or date. The server processes those inputs to return public sumo data. The operator does not create MCP accounts or user query histories.',
       'If you use the MCP server through an AI client such as ChatGPT, that client provider handles the conversation and its account information. o-sumo receives the inputs needed for MCP tool calls.',
-      'Site search and the AI chat send the search terms, questions, and conversation history you enter to Cloudflare AI Search (https://ask.osada.us). The operator does not store search terms or conversation history. Sending search terms from site search to Cloudflare usage statistics (/stats) is disabled.',
+      'Site search sends the terms you enter directly from your browser to Cloudflare AI Search (https://ask.osada.us). Reporting search terms and clicks to Cloudflare usage statistics (/stats) is disabled.',
+      'In AI chat, the o-sumo server receives your question and conversation history. It sends only the latest question to Cloudflare AI Search for retrieval. To generate a reply, it sends up to 10 recent messages, including the latest question, and excerpts from public search results to MiniMax. Long histories may be shortened. Do not enter personal or confidential information in the chat.',
       'When you use the website without signing in, your browser may store wrestler IDs you save and display preferences. You can remove this information through your browser settings.',
       'If you choose Google sign-in, we store the unique account identifier and display name returned by Google to provide sign-in and account synchronization. We do not request or store your email address or Google password. If synchronization is enabled, we also store the wrestler IDs you select. OAuth access tokens are used only to request user information from Google and are not stored.',
     ],
@@ -73,7 +75,7 @@ const englishSections = [
     id: 'cookies-en', title: 'Cookies, browser storage, and access logs',
     paragraphs: [
       'Google sign-in uses a temporary verification cookie and an HttpOnly, Secure, SameSite=Lax session cookie. The default session duration is 30 days, but configuration may change it. Signing out invalidates the current session, but does not delete your account or synchronized data.',
-      'Site search and AI chat history may be stored in your browser storage (localStorage). You can remove it through your browser settings.',
+      'Site search and AI chat history may be stored in your browser storage (localStorage). You can remove it through your browser settings. o-sumo does not have a feature to save search terms or conversation history in the site database. The chat uses IP addresses to limit request frequency.',
       'Hosting, CDN, and database providers may process requests and operational information to deliver and secure the services and prevent abuse. The operator cannot individually inspect or control Cloudflare log fields and retention periods, so this policy does not promise a specific retention period for those logs.',
       'Based on the source code and delivery configuration reviewed, Google Analytics and Google AdSense scripts are not currently included in the site. Pages may connect to Google Fonts to display fonts. Such a connection may transmit ordinary web request information to Google.',
     ],
@@ -82,7 +84,7 @@ const englishSections = [
     id: 'sharing-en', title: 'Service providers and sharing',
     paragraphs: [
       'Google is involved in optional sign-in and provides the account identifier and display name after sign-in. Cloudflare provides hosting and delivery for the site, MCP server, and synchronized account data. Their own privacy policies apply to their handling of information. The operator does not currently sell or provide user information for advertising or analytics.',
-      'Cloudflare processes the search terms, questions, and conversation history that site search and the AI chat send, as the AI Search service. Cloudflare\'s privacy policy applies to that processing.',
+      'Cloudflare AI Search processes site search terms and the latest chat question. MiniMax generates chat replies (the default model is MiniMax-M4). Depending on the configuration, requests to MiniMax may pass through Cloudflare AI Gateway. Each provider handles that data under its own privacy policy.',
     ],
   },
   {
@@ -96,7 +98,7 @@ const englishSections = [
     id: 'contact-en', title: 'Contact and updates',
     paragraphs: [
       'For requests to access, correct, or delete account information, or for questions about this policy, contact the operator by direct message on X. Do not post personal information or sign-in details in a public GitHub issue.',
-      'This policy may be updated when the services change. The current version will be posted on this page. Last updated: December 8, 2026.',
+      'This policy may be updated when the services change. The current version will be posted on this page. Last updated: December 12, 2026.',
     ],
   },
 ];
@@ -128,6 +130,7 @@ export default function PrivacyPage() {
           <h2 id="privacy-provider-policies-heading" className="privacy-section-heading">提供事業者のポリシー</h2>
           <p className="privacy-text"><a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google プライバシーポリシー</a></p>
           <p className="privacy-text"><a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener noreferrer">Cloudflare プライバシーポリシー</a></p>
+          <p className="privacy-text"><a href="https://platform.minimax.io/protocol/privacy-policy" target="_blank" rel="noopener noreferrer">MiniMax API プライバシーポリシー</a></p>
         </section>
         <div lang="en" role="region" aria-label="English" className="privacy-language-section">
           <h2 className="privacy-language-heading">English</h2>
@@ -136,6 +139,7 @@ export default function PrivacyPage() {
             <h2 id="privacy-provider-policies-en-heading" className="privacy-section-heading">Provider policies</h2>
             <p className="privacy-text"><a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google Privacy Policy</a></p>
             <p className="privacy-text"><a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener noreferrer">Cloudflare Privacy Policy</a></p>
+            <p className="privacy-text"><a href="https://platform.minimax.io/protocol/privacy-policy" target="_blank" rel="noopener noreferrer">MiniMax API Privacy Policy</a></p>
           </section>
         </div>
       </main>
