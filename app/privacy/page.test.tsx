@@ -30,25 +30,27 @@ describe('PrivacyPage', () => {
     expect(english).toHaveTextContent(/Google Analytics and Google AdSense scripts are not currently included/i);
   });
 
-  it('discloses the AI Search data flow for site search and AI chat in both languages', () => {
+  it('separates AI Search retrieval from MiniMax generation in both languages', () => {
     render(
       <MemoryRouter>
         <PrivacyPage />
       </MemoryRouter>,
     );
 
-    expect(screen.getByText(/検索語・質問・会話履歴を Cloudflare AI Search（https:\/\/ask\.osada\.us）へ送信します/)).toBeInTheDocument();
-    expect(screen.getByText(/運営者は検索語や会話履歴を保存しません/)).toBeInTheDocument();
-    expect(screen.getByText(/利用統計（\/stats）へ送信する機能は無効化しています/)).toBeInTheDocument();
-    expect(screen.getByText(/検索とチャットの履歴は、ブラウザー内の保存領域（localStorage）に保存されることがあります/)).toBeInTheDocument();
-    expect(screen.getByText(/この処理には Cloudflare のポリシーが適用されます/)).toBeInTheDocument();
+    expect(screen.getByText(/検索には最新の質問だけを Cloudflare AI Search に送ります/)).toHaveTextContent(/公開ページの抜粋を MiniMax に送ります/);
+    expect(screen.getByText(/利用統計（\/stats）へ送信する機能は無効/)).toHaveTextContent(/入力された検索語をブラウザーから Cloudflare AI Search/);
+    expect(screen.getByText(/ブラウザー内の保存領域（localStorage）/)).toHaveTextContent(/サイトのデータベースに保存する機能を設けていません/);
+    expect(screen.getByRole('link', { name: 'MiniMax API プライバシーポリシー' }))
+      .toHaveAttribute('href', 'https://platform.minimax.io/protocol/privacy-policy');
 
     const english = screen.getByRole('region', { name: 'English' });
-    expect(english).toHaveTextContent(/Cloudflare AI Search \(https:\/\/ask\.osada\.us\)/);
-    expect(english).toHaveTextContent(/does not store search terms or conversation history/i);
-    expect(english).toHaveTextContent(/usage statistics \(\/stats\) is disabled/i);
+    expect(english).toHaveTextContent(/search sends the terms you enter directly from your browser to Cloudflare AI Search/i);
+    expect(english).toHaveTextContent(/sends only the latest question to Cloudflare AI Search for retrieval/i);
+    expect(english).toHaveTextContent(/up to 10 recent messages, including the latest question, and excerpts from public search results to MiniMax/i);
     expect(english).toHaveTextContent(/search and AI chat history may be stored in your browser storage/i);
-    expect(english).toHaveTextContent(/Cloudflare's privacy policy applies to that processing/i);
+    expect(english).toHaveTextContent(/may pass through Cloudflare AI Gateway/i);
+    expect(screen.getByRole('link', { name: 'MiniMax API Privacy Policy' }))
+      .toHaveAttribute('href', 'https://platform.minimax.io/protocol/privacy-policy');
   });
 
   it('states the last updated date of the current revision in both languages', () => {
@@ -58,10 +60,10 @@ describe('PrivacyPage', () => {
       </MemoryRouter>,
     );
 
-    expect(screen.getByText(/最終更新日：2026年12月8日/)).toBeInTheDocument();
+    expect(screen.getByText(/最終更新日：2026年12月12日/)).toBeInTheDocument();
 
     const english = screen.getByRole('region', { name: 'English' });
-    expect(english).toHaveTextContent(/Last updated: December 8, 2026/);
+    expect(english).toHaveTextContent(/Last updated: December 12, 2026/);
   });
 
   it('links the terms and private contact route', () => {

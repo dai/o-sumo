@@ -21,7 +21,25 @@ function makePostRequest(body: unknown): Request {
   });
 }
 
+function makeStreamedRequest(chunks: Uint8Array[]): Request {
+  const body = new ReadableStream<Uint8Array>({
+    start(controller) {
+      for (const chunk of chunks) controller.enqueue(chunk);
+      controller.close();
+    },
+  });
+  const init = { method: 'POST', body, duplex: 'half' };
+  return new Request(ENDPOINT_URL, init);
+}
+
+function searchResult(chunks: unknown[] = []): Response {
+  return Response.json({ success: true, result: { chunks } });
+}
+
+const defaultEnv: AiChatEnv = { MINIMAX_API_KEY: 'test-key' };
+
 afterEach(() => {
+  vi.unstubAllGlobals();
   vi.restoreAllMocks();
 });
 
@@ -38,13 +56,41 @@ describe('ai-chat completions function', () => {
   it('returns 400 for invalid JSON or missing user message', async () => {
     const env: AiChatEnv = { MINIMAX_API_KEY: 'test-key' };
 
-    const invalidJson = await onRequestPost(contextFor(makePostRequest('{bad-json'), env));
-    expect(invalidJson.status).toBe(400);
+    for (const invalid of ['{bad-json', null, 23, []]) {
+      expect((await onRequestPost(contextFor(makePostRequest(invalid), env))).status).toBe(400);
+    }
 
     const noUser = await onRequestPost(
       contextFor(makePostRequest({ messages: [{ role: 'assistant', content: 'hi' }] }), env),
     );
     expect(noUser.status).toBe(400);
+  });
+
+  it('rejects oversized bodies by declared length or actual bytes before any upstream call', async () => {
+    const fetchMock = vi.fn<typeof fetch>();
+    vi.stubGlobal('fetch', fetchMock);
+    const request = new Request(ENDPOINT_URL, {
+      method: 'POST',
+      headers: { 'Content-Length': '262145' },
+      body: '{}',
+    });
+    expect((await onRequestPost(contextFor(request, defaultEnv))).status).toBe(413);
+    const encoder = new TextEncoder();
+    const text = 'あ'.repeat(44_000);
+    const streamed = makeStreamedRequest([encoder.encode(text), encoder.encode(text)]);
+    expect(streamed.headers.has('Content-Length')).toBe(false);
+    expect((await onRequestPost(contextFor(streamed, defaultEnv))).status).toBe(413);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('rejects a question over 2,000 characters without retrieving or generating', async () => {
+    const fetchMock = vi.fn<typeof fetch>();
+    vi.stubGlobal('fetch', fetchMock);
+    const request = makePostRequest({ messages: [{ role: 'user', content: '𠮷'.repeat(2001) }] });
+    const response = await onRequestPost(contextFor(request, defaultEnv));
+    expect(response.status).toBe(400);
+    expect(await response.text()).toContain('2,000');
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 
   it('handles OPTIONS with 204 and rejects GET with 405', async () => {
@@ -89,10 +135,14 @@ describe('ai-chat completions function', () => {
       expect(headers.Authorization).toBe('Bearer minimax-secret');
       const sentBody = JSON.parse(String(init?.body)) as {
         model: string;
+        max_completion_tokens: number;
+        reasoning_effort: string;
         stream: boolean;
         messages: Array<{ role: string; content: string }>;
       };
       expect(sentBody.model).toBe('MiniMax-M4');
+      expect(sentBody.max_completion_tokens).toBe(2048);
+      expect(sentBody.reasoning_effort).toBe('low');
       expect(sentBody.stream).toBe(false);
       expect(sentBody.messages.some((m) => m.content.includes('石川県河北郡津幡町'))).toBe(true);
 
@@ -124,6 +174,103 @@ describe('ai-chat completions function', () => {
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
+  it('only searches the latest question and only forwards the first five capped documents', async () => {
+    const question = '𠮷'.repeat(2000);
+    const chunks = Array.from({ length: 10 }, (_, index) => ({
+      text: index === 0 ? '𠮷'.repeat(2400) + 'trimmed excerpt' : 'Public source ' + (index + 1),
+      item: { metadata: { title: index === 0 ? '本'.repeat(160) + 'trimmed title' : 'Title ' + (index + 1) } },
+    }));
+    const fetchMock = vi.fn<typeof fetch>()
+      .mockImplementationOnce(async () => searchResult(chunks))
+      .mockImplementationOnce(async () => Response.json({ choices: [] }));
+    vi.stubGlobal('fetch', fetchMock);
+
+    const raw = new TextEncoder().encode(JSON.stringify({
+      messages: [
+        { role: 'user', content: 'Older question, not a search term' },
+        { role: 'assistant', content: 'Earlier reply' },
+        { role: 'user', content: question },
+      ],
+      stream: false,
+    }));
+    const firstWideByte = raw.indexOf(0xf0);
+    expect(firstWideByte).toBeGreaterThan(0);
+    // Split within a UTF-8 character to exercise incremental decoding.
+    const request = makeStreamedRequest([raw.slice(0, firstWideByte + 1), raw.slice(firstWideByte + 1)]);
+    const response = await onRequestPost(contextFor(request, defaultEnv));
+    expect(response.status).toBe(200);
+
+    const [search, upstream] = fetchMock.mock.calls;
+    expect(JSON.parse(String(search[1]?.body))).toEqual({
+      query: '𠮷'.repeat(500),
+      ai_search_options: { retrieval: { retrieval_type: 'hybrid', max_num_results: 5 } },
+    });
+    const sent = JSON.parse(String(upstream[1]?.body));
+    expect(sent.messages[1].content).toContain('5 relevant documents');
+    expect(sent.messages[1].content.match(/<document name=/g)).toHaveLength(5);
+    expect(sent.messages[1].content).toContain('Public source 5');
+    expect(sent.messages[1].content).not.toContain('Public source 6');
+    expect(sent.messages[1].content).not.toContain('trimmed');
+    expect(sent.messages[2].content).toBe('Older question, not a search term');
+    expect(sent.messages.at(-1).content).toBe(question);
+  });
+
+  it('keeps at most ten relevant messages in chronological order', async () => {
+    const fetchMock = vi.fn<typeof fetch>()
+      .mockImplementationOnce(async () => searchResult())
+      .mockImplementationOnce(async () => Response.json({ choices: [] }));
+    vi.stubGlobal('fetch', fetchMock);
+    const messages = Array.from({ length: 11 }, (_, i) => ({
+      role: i % 2 ? 'assistant' : 'user',
+      content: 'Message ' + i,
+    }));
+    messages.push({ role: 'system', content: 'Not a conversation message' });
+    expect((await onRequestPost(contextFor(makePostRequest({ messages, stream: false }), defaultEnv))).status).toBe(200);
+    const body = JSON.parse(String(fetchMock.mock.calls[1]?.[1]?.body));
+    expect(body.messages.slice(2)).toEqual(messages.slice(1, 11));
+  });
+
+  it('trims past messages to the conversation budget without dropping the latest question', async () => {
+    const fetchMock = vi.fn<typeof fetch>()
+      .mockImplementationOnce(async () => searchResult())
+      .mockImplementationOnce(async () => Response.json({ choices: [] }));
+    vi.stubGlobal('fetch', fetchMock);
+    const messages = [
+      { role: 'user', content: 'Outside the remaining budget' },
+      { role: 'assistant', content: 'A'.repeat(4500) },
+      { role: 'user', content: 'B'.repeat(4500) },
+      { role: 'assistant', content: 'C'.repeat(4500) },
+      { role: 'user', content: 'D'.repeat(2000) },
+    ];
+    const response = await onRequestPost(contextFor(makePostRequest({ messages, stream: false }), defaultEnv));
+    expect(response.status).toBe(200);
+
+    const body = JSON.parse(String(fetchMock.mock.calls[1]?.[1]?.body));
+    expect(body.messages.slice(2)).toEqual([
+      { role: 'assistant', content: 'A'.repeat(2000) },
+      { role: 'user', content: 'B'.repeat(4000) },
+      { role: 'assistant', content: 'C'.repeat(4000) },
+      messages.at(-1),
+    ]);
+  });
+
+  it.each([
+    [{ max_tokens: 20_000 }, 2048],
+    [{ max_completion_tokens: 20_000, max_tokens: 500 }, 500],
+    [{ max_completion_tokens: 600 }, 600],
+    [{ max_completion_tokens: 0, max_tokens: 1.5 }, 2048],
+  ])('enforces the generation limit for %j', async (limits, expected) => {
+    const fetchMock = vi.fn<typeof fetch>()
+      .mockImplementationOnce(async () => searchResult())
+      .mockImplementationOnce(async () => Response.json({ choices: [] }));
+    vi.stubGlobal('fetch', fetchMock);
+    const request = makePostRequest({ messages: [{ role: 'user', content: '質問' }], stream: false, ...limits });
+    expect((await onRequestPost(contextFor(request, defaultEnv))).status).toBe(200);
+    const body = JSON.parse(String(fetchMock.mock.calls[1]?.[1]?.body));
+    expect(body.max_completion_tokens).toBe(expected);
+    expect(body).not.toHaveProperty('max_tokens');
+  });
+
   it('streams SSE and sends cf-aig-authorization when custom AI Gateway URL is configured', async () => {
     const gatewayUrl =
       'https://gateway.ai.cloudflare.com/v1/acc/default/custom-MiniMax-M4/v1/chat/completions';
@@ -139,6 +286,9 @@ describe('ai-chat completions function', () => {
       expect(url).toBe(gatewayUrl);
       const headers = init?.headers as Record<string, string>;
       expect(headers['cf-aig-authorization']).toBe('Bearer aig-token');
+      const sentBody = JSON.parse(String(init?.body));
+      expect(sentBody.max_completion_tokens).toBe(2048);
+      expect(sentBody.messages[1].content).toContain('archive search is unavailable');
 
       const stream = new ReadableStream({
         start(controller) {

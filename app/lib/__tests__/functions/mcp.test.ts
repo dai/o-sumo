@@ -302,9 +302,13 @@ describe('MCP Server Card (SEP-2127)', () => {
     const response = await onRequestGet({ request, params: { path: [] } });
     expect(response.status).toBe(200);
     expect(response.headers.get('Content-Type')).toBe('text/html; charset=utf-8');
+    expect(response.headers.get('Content-Language')).toBe('ja');
+    expect(response.headers.get('Vary')).toBe('Accept');
     expect(response.headers.get('Access-Control-Allow-Origin')).toBe('*');
 
     const html = await response.text();
+    expect(html).toContain('<html lang="ja">');
+    expect(html).toContain('<link rel="canonical" href="https://osada.us/mcp">');
     // 1. サーバー概要
     expect(html).toContain('o-sumo MCP サーバー');
     expect(html).toContain('大相撲');
@@ -332,6 +336,57 @@ describe('MCP Server Card (SEP-2127)', () => {
     // 5. 関連リンク
     expect(html).toContain('https://osada.us/');
     expect(html).toContain('https://osada.us/terms/');
+  });
+
+  it('can follow both language links without JS and keeps the MCP connection URL unchanged', async () => {
+    const browserHeaders = { Accept: 'text/html' };
+    const ja = await onRequestGet({ request: new Request('https://osada.us/mcp', { headers: browserHeaders }) });
+    const jaHtml = await ja.text();
+    expect(jaHtml).toContain('<a href="/mcp" lang="ja" hreflang="ja" aria-current="page">日本語</a>');
+    const englishHref = jaHtml.match(/<a href="([^"]+)" lang="en" hreflang="en">English<\/a>/)?.[1];
+    expect(englishHref).toBe('/mcp/en');
+
+    const englishUrl = new URL(englishHref!, 'https://osada.us');
+    const en = await onRequestGet({
+      request: new Request(englishUrl, { headers: browserHeaders }),
+      params: { path: ['en'] },
+    });
+    expect(en.status).toBe(200);
+    expect(en.headers.get('Content-Language')).toBe('en');
+    const enHtml = await en.text();
+    expect(enHtml).toContain('<html lang="en">');
+    expect(enHtml).toContain('<link rel="canonical" href="https://osada.us/mcp/en">');
+    expect(enHtml).toContain('<link rel="alternate" hreflang="ja" href="https://osada.us/mcp">');
+    expect(enHtml).toContain('<a href="/mcp/en" lang="en" hreflang="en" aria-current="page">English</a>');
+    expect(enHtml).toContain('About the server</h2>');
+    expect(enHtml).toContain('Available tools (5)</h2>');
+    expect(enHtml).toContain('Set up your client</h2>');
+    expect(enHtml).toContain('Copy URL');
+    expect(enHtml).toContain('data-copied-label="Copied \u2713"');
+    expect(enHtml).toContain('https://osada.us/agents/en');
+    for (const html of [jaHtml, enHtml]) {
+      expect(html).toContain('value="https://osada.us/mcp"');
+      expect(html.match(/class="tool-name"/g)).toHaveLength(5);
+    }
+
+    const japaneseHref = enHtml.match(/<a href="([^"]+)" lang="ja" hreflang="ja">日本語<\/a>/)?.[1];
+    expect(japaneseHref).toBe('/mcp');
+    const back = await onRequestGet({
+      request: new Request(new URL(japaneseHref!, englishUrl), { headers: browserHeaders }),
+    });
+    expect(back.headers.get('Content-Language')).toBe('ja');
+    expect(await back.text()).toContain('サーバー概要</h2>');
+  });
+
+  it('does not serve an HTML guide to non-browser clients or unknown language paths', async () => {
+    for (const [path, accept] of [['/mcp/en', 'application/json'], ['/mcp/fr', 'text/html']]) {
+      const response = await onRequestGet({
+        request: new Request('https://osada.us' + path, { headers: { Accept: accept } }),
+      });
+      expect(response.status).toBe(405);
+      expect(response.headers.get('Content-Type')).not.toContain('text/html');
+      expect(response.headers.get('Content-Language')).toBeNull();
+    }
   });
 });
 

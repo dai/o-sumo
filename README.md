@@ -171,7 +171,7 @@ curl -i -H 'Accept: text/markdown' https://osada.us/20261108-yotei/
 - ホームの **最新ニュース** セクションで日本相撲協会のお知らせと相撲界ニュース（dmenu スポーツから最新 5 件）を 2 つのサブセクションに分けて表示
 - ヘッダーの **サイト検索**（`app/components/SiteSearch.tsx`）で Cloudflare AI Search の公開エンドポイントを検索し、記事・プロフィールを自然言語で探せます
 - ホームの **決まり手** カードから全 82 手の索引ページ `/kimarite` へ遷移し、カテゴリ別の目次と並んで技の和英解説を閲覧可能
-- **サイト内検索と AI チャット**: ヘッダーの「サイト内検索」モーダルと画面右下の AI チャットバブルは、どちらも Cloudflare AI Search（`https://ask.osada.us/`）をブラウザーから直接呼び出します。検索は hybrid 検索で、検索語やクリックの `/stats` 送信は無効、チャットは 2 ターン目以降の query rewrite を無効にしています。検索語・質問・会話履歴の扱いは[プライバシーポリシー](https://osada.us/privacy/)に記載しています
+- **サイト内検索と AI チャット**: 通常のサイト内検索はブラウザーから Cloudflare AI Search（`https://ask.osada.us/`）へ直接送信し、検索語やクリックの `/stats` 送信は無効にしています。右下の AI チャットは同一オリジンの Pages Function（`/api/ai-chat/chat/completions`）を使います。最新の質問だけで公開資料を最大5件検索し、抜粋と直近の会話を MiniMax（既定: `MiniMax-M4`）に送って回答を生成します。検索時の質問書き換えは行いません。情報の扱いは[プライバシーポリシー](https://osada.us/privacy/)を参照してください
 - ニュース JSON は GitHub Actions の `news-feed-update` ワークフローから Python スクレイパで自動生成（`/api/v1/news.json`）
 - 「読みもの」は `blog/posts/*.md` で管理する日本語の静的ブログです。`blog.osada.us` 用の配信物は `npm run blog:build` で `dist-blog/` に生成し、トップページ連携用の `/api/v1/blog.json` も同時に更新します
 - AI エージェント対応ブラウザー向けに WebMCP 4 ツール (`search_rikishi` / `list_basho` / `get_banzuke_for_month` / `get_torikumi_for_day`) を公開 (`document.modelContext.registerTool` を優先、`navigator.modelContext.registerTool` にフォールバック)
@@ -484,7 +484,8 @@ GitHub Actions（`.github/workflows/ci.yml`）では PR（`pull_request`）と `
 - `app/components/WebMcpProvider.tsx`: WebMCP ツール登録（`document.modelContext.registerTool` 優先）
 - `app/components/SiteSearch.tsx`: サイト内検索モーダル（Cloudflare AI Search の `<search-modal-snippet>`）
 - `app/components/AiSearchChatBubble.tsx`: AI チャットバブル（Cloudflare AI Search の `<chat-bubble-snippet>`）
-- `app/lib/ai-search.ts`: 検索・チャットの AI Search エンドポイント（`https://ask.osada.us/`）とチャット文言の組み立て
+- `app/lib/ai-search.ts`: サイト内検索（`https://ask.osada.us/`）とチャット（`/api/ai-chat`）の接続先、チャット文言の組み立て
+- `functions/api/ai-chat/chat/completions.ts`: チャット専用の検索・回答生成。リクエストは 256 KiB、最新の質問は 2,000 文字まで。回答生成に渡す会話は質問を含め最大10件・合計12,000文字、生成は1回あたり最大2,048トークン。[設定と検索の仕様](docs/agent-ready.md#site-search-and-ai-chat)
 - `app/components/PrimaryNavigation.tsx`: プライマリーナビゲーション
 - `app/lib/archives-data.ts`: 過去場所データ
 - `app/lib/torikumi-routes.ts`: 月キー付き URL とナビゲーション解決
