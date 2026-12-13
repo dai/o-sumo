@@ -2,23 +2,10 @@
 """
 Fetch sumo news and write a static feed consumed by the home page.
 
-The pipeline combines two sources:
-
-1. The Japan Sumo Association's "協会からのお知らせ" page, scraped from
-   ``/IrohaKyokaiInformation/wrap/``. The official site has no RSS feed,
-   so we read the HTML directly.
-2. dmenu スポーツ's 相撲ニュース一覧
-   (``https://sumo.sports.smt.docomo.ne.jp/news/``). 50+ articles from
-   multiple outlets (報知 / 日刊スポーツ / 中日スポーツ / デイリー /
-   時事通信 / スポニチ / SANSPO / テレ朝 / 読売) are aggregated.
-
-The pipeline is intentionally:
-
-- stdlib only (urllib + html + json + re + datetime + pathlib)
-- tolerant: a transient failure leaves the failing source as
-  ``sources[*].ok = false`` and the surviving source still contributes
-- extensible: a ``SOURCE_DEFINITIONS`` list lets future contributors add
-  feeds (RSS or HTML scrapers) without touching the orchestration code.
+The active feed fetches only the Japan Sumo Association's announcements page
+(``/IrohaKyokaiInformation/wrap/``). The home page links to dmenu Sports
+directly; its headlines are not fetched or published. The legacy parser remains
+unregistered so recovery of the old endpoint cannot restart acquisition.
 
 Usage:
     python scripts/update_news_feed.py [--out PATH] [--limit N] [--force-write] [--allow-stale-on-failure]
@@ -38,6 +25,11 @@ from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
+try:
+    from scripts.ci.news_state import DMENU_SOURCE_ID, without_dmenu_news
+except ModuleNotFoundError:
+    from ci.news_state import DMENU_SOURCE_ID, without_dmenu_news
+
 # Public URLs used by the Japan Sumo Association. The apex host is preferred for
 # requests because the www host sometimes fails to resolve from CI runners.
 REQUEST_BASE_URL = "https://sumo.or.jp"
@@ -45,7 +37,7 @@ SITE_BASE_URL = "https://www.sumo.or.jp"
 DOCOMO_NEWS_URL = "https://sumo.sports.smt.docomo.ne.jp/news/"
 
 DEFAULT_OUTPUT = Path("public/api/v1/news.json")
-DEFAULT_LIMIT = 8
+DEFAULT_LIMIT = 3
 REQUEST_TIMEOUT = 30
 USER_AGENT = (
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
@@ -268,7 +260,7 @@ def scrape_sumo_association(limit: int) -> list[dict]:
 
 
 def scrape_docomo_news(limit: int) -> list[dict]:
-    """Return normalized news items from the dmenu スポーツ 相撲ニュース page."""
+    """Legacy dmenu parser; not an active news source."""
     html = fetch_text(DOCOMO_NEWS_URL)
     items: list[dict] = []
     seen_ids: set[str] = set()
@@ -302,12 +294,12 @@ def scrape_docomo_news(limit: int) -> list[dict]:
         clean_url = raw_url.split("?", 1)[0]
         published_at = parse_docomo_date(raw_time)
         items.append({
-            "id": f"dmenu-docomo-{article_id}",
+            "id": f"{DMENU_SOURCE_ID}-{article_id}",
             "title": title,
             "url": clean_url,
             "publishedAt": published_at,
             "publishedAtRaw": raw_time,
-            "sourceId": "dmenu-docomo",
+            "sourceId": DMENU_SOURCE_ID,
         })
         if len(items) >= limit:
             break
@@ -321,12 +313,6 @@ SOURCE_DEFINITIONS = [
         "label": "日本相撲協会",
         "limit": 3,
         "scraper": scrape_sumo_association,
-    },
-    {
-        "id": "dmenu-docomo",
-        "label": "dmenuスポーツ",
-        "limit": 5,
-        "scraper": scrape_docomo_news,
     },
 ]
 
@@ -390,6 +376,7 @@ def has_news_content_changed(payload: dict, existing: dict) -> bool:
 
 
 def write_payload(payload: dict, output: Path, *, force_write: bool = False) -> bool:
+    payload = without_dmenu_news(payload)
     if output.exists() and not force_write:
         try:
             existing = json.loads(output.read_text(encoding="utf-8"))

@@ -8,6 +8,7 @@ from urllib.parse import urlsplit
 
 JST = timezone(timedelta(hours=9))
 FINAL_SCHEDULE = "5 10 * * *"
+DMENU_SOURCE_ID = "dmenu-docomo"
 STATE_KEYS = {"schemaVersion", "latestGood", "lastAttemptAt", "lastSuccessAt", "consecutiveFailures", "processedRuns", "lastRunId", "lastPublishedDate", "lastPublishedSha", "initializedAt"}
 
 
@@ -171,9 +172,18 @@ def select_publication(state, event_name, event_schedule, now):
     return eligible_event and timedelta(0) <= age < timedelta(hours=24) and state["consecutiveFailures"] < 3 and (state["lastPublishedDate"] is None or target > state["lastPublishedDate"])
 
 
+def without_dmenu_news(payload):
+    """Keep dmenu link-only even when an older snapshot contains headlines."""
+    return {
+        **payload,
+        "sources": [source for source in payload["sources"] if source.get("id") != DMENU_SOURCE_ID],
+        "items": [item for item in payload["items"] if item.get("sourceId") != DMENU_SOURCE_ID],
+    }
+
+
 def publication_payload(state):
     validate_state(state)
-    result = deepcopy(state["latestGood"])
+    result = without_dmenu_news(deepcopy(state["latestGood"]))
     result["lastFailureStreak"] = state["consecutiveFailures"]
     return result
 

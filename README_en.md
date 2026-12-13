@@ -173,7 +173,7 @@ the remote MCP endpoints above. The A2A card is for discovery; task operations a
 - `ascending / descending` sorting on banzuke, hub, and daily pages
 - Unpublished days remain available as `pending` pages with empty-state messaging
 - The current basho month key is derived dynamically from generated data in `app/lib/torikumi-data.ts`; past basho are resolved from `ARCHIVE_ROUTE_INDEX` in `app/lib/archive-route-index.generated.ts`, which is generated from `/api/v1/archive/{YYYYMM}.json`
-- Homepage **Latest News** section split into two sub-sections: Japan Sumo Association announcements and Sumo World News (latest 5 from dmenu Sports)
+- Homepage **Latest News** shows Japan Sumo Association announcements and links out to dmenu Sports for sumo news
 - Header **site search** (`app/components/SiteSearch.tsx`) queries the public Cloudflare AI Search endpoint so articles and profiles can be found in natural language
 - Homepage **Kimarite** card links to the `/kimarite` index page that lists all 82 winning techniques, grouped by category with bilingual Japanese/English commentary
 - **Site search and AI chat**: site search calls Cloudflare AI Search (`https://ask.osada.us/`) directly from the browser, with `/stats` reporting of search terms and clicks disabled. The chat bubble calls a same-origin Pages Function (`/api/ai-chat/chat/completions`). It searches public content using only the latest question, without query rewriting, then sends up to five excerpts and recent messages to MiniMax (`MiniMax-M4` by default) to generate the reply. See the [privacy policy](https://osada.us/privacy/) for how this data is handled
@@ -191,7 +191,7 @@ the remote MCP endpoints above. The A2A card is for discovery; task operations a
 - Server side: Cloudflare Pages Functions (Markdown negotiation, MCP, A2A, x402, Web Bot Auth), D1 (`MY_RIKISHI_DB` for My Rikishi sync), MCP SDK (`@modelcontextprotocol/server`)
 - Data sources: Japan Sumo Association Ajax endpoints and the official gyoji/yobidashi member list and profile pages
 - Rikishi imagery: local PNG illustrations processed with MiniMax I2I Generation from Japan Sumo Association profile photos
-- News sources: Japan Sumo Association announcements page and dmenu Sports (`https://sumo.sports.smt.docomo.ne.jp/news/`)
+- News source: the Japan Sumo Association announcements page. [dmenu Sports sumo news](https://service.smt.docomo.ne.jp/portal/sports/sumo/news.html) is linked, not fetched or republished
 
 ## Local Development
 
@@ -322,7 +322,7 @@ python scripts/update_sumo_data.py --torikumi-only --torikumi-scope result
 python scripts/update_sumo_data.py --torikumi-only --torikumi-scope schedule
 ```
 
-News feed only (Japan Sumo Association announcements + dmenu Sports):
+News feed only (Japan Sumo Association announcements):
 
 ```bash
 python scripts/update_news_feed.py
@@ -398,7 +398,7 @@ Workflows:
   - logs: GitHub Actions job summary aggregates step results, commit state, and the run URL
 - News update: `.github/workflows/news-feed-update.yml`
   - schedule: twice daily at JST 09:05 and 19:05 (publication on the 19:05 run)
-  - updates Japan Sumo Association and dmenu Sports news (`python scripts/update_news_feed.py`)
+  - updates Japan Sumo Association announcements (`python scripts/update_news_feed.py`)
   - skips rewriting `news.json` when the selected feed is unchanged
   - Fetch state is stored on `automation/news-state`. The validated snapshot selected for publication is committed to `main`.
 - Shared: `.github/workflows/data-update.yml` — reusable workflow called by the three workflows above; it never publishes outside `main`

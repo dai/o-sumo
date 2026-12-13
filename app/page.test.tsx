@@ -551,19 +551,16 @@ describe('Home page', () => {
     expect(pastBeforeIllustration).toBeTruthy();
   });
 
-  it('falls back to the empty-state message when no news items are available', () => {
+  it('keeps the dmenu link when there are no association notices', () => {
     render(
       <MemoryRouter>
         <Home />
       </MemoryRouter>,
     );
 
-    // Association notices keep their empty state. External news with zero
-    // items collapses to a single pause note instead of a second empty frame.
     expect(screen.getAllByText('新しいニュースはありません')).toHaveLength(1);
-    expect(
-      screen.getByText('ニュース取得を一時停止中・最終取得 2026年6月30日 00:00 JST'),
-    ).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'dmenuスポーツで大相撲ニュースを見る' }))
+      .toHaveAttribute('href', 'https://service.smt.docomo.ne.jp/portal/sports/sumo/news.html');
     expect(
       screen.queryByRole('heading', { level: 3, name: '相撲界ニュース' }),
     ).not.toBeInTheDocument();
