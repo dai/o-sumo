@@ -1,4 +1,5 @@
 import type { PagesFunction } from '@cloudflare/workers-types';
+import { archiveNoResultsMessage, prepareArchiveQuery } from '../../../lib/ai-chat-query';
 import { appendSourcesToJson, appendSourcesToStream, archiveSourceMarkdown, archiveSourceUrl } from '../../../lib/ai-chat-sources';
 
 // The Pages Workers AI binding's legacy search addresses instances in the default namespace.
@@ -12,7 +13,6 @@ const MAX_HISTORY_MESSAGES = 10;
 const MAX_HISTORY_CHARS = 12_000;
 const MAX_PAST_MESSAGE_CHARS = 4000;
 const MAX_SEARCH_RESULTS = 5;
-const MAX_QUERY_LENGTH = 500;
 const MAX_CHUNK_CHARS = 2400;
 const MAX_DOCUMENT_NAME_CHARS = 160;
 const MAX_COMPLETION_TOKENS = 2048;
@@ -54,7 +54,7 @@ interface SearchDocument {
   url?: string;
 }
 
-type SearchFailure = { stage: 'response' | 'binding' | 'empty' };
+type SearchFailure = { stage: 'response' | 'binding' };
 
 type SearchResult = { documents: SearchDocument[] } | { failure: SearchFailure };
 
@@ -163,9 +163,8 @@ async function resolveGenerationTarget(request: Request, env: AiChatEnv): Promis
   const previewAccessToken = env.AI_CHAT_PREVIEW_ACCESS_TOKEN?.trim();
   const previewGenerationKey = env.AI_CHAT_PREVIEW_MINIMAX_KEY?.trim();
   const privateSearch = env.AI_CHAT_SEARCH_MODE?.trim() === 'cloudflare-binding';
-  // A test key is never used on production or a custom domain, even if it is misconfigured there.
-  if (PAGES_PREVIEW_HOSTNAME.test(hostname) &&
-      (privateSearch || previewHost || previewAccessToken || previewGenerationKey)) {
+  // Preview is always closed to production credentials; non-Preview hosts ignore the test key.
+  if (PAGES_PREVIEW_HOSTNAME.test(hostname)) {
     if (!privateSearch || !previewHost || !PAGES_PREVIEW_HOSTNAME.test(previewHost) ||
         !previewAccessToken || !PREVIEW_BEARER_PATTERN.test(previewAccessToken) || !previewGenerationKey) {
       return { status: 503, message: 'Preview chat is not configured.' };
@@ -247,7 +246,7 @@ async function searchBoundArchive(binding: PagesAiSearch, query: string): Promis
   let payload: unknown;
   try {
     payload = await binding.autorag(CHAT_SEARCH_INSTANCE).search({
-      query: takeCharacters(query, MAX_QUERY_LENGTH),
+      query,
       max_num_results: MAX_SEARCH_RESULTS,
       rewrite_query: false,
       reranking: { enabled: false },
@@ -275,7 +274,7 @@ async function searchBoundArchive(binding: PagesAiSearch, query: string): Promis
       url: archiveSourceUrl(attributes.url) ?? archiveSourceUrl(item.filename),
     }];
   });
-  return documents.length ? { documents } : { failure: { stage: 'empty' } };
+  return { documents };
 }
 
 function buildContextPrompt(chunks: SearchDocument[]): string {
@@ -284,6 +283,27 @@ function buildContextPrompt(chunks: SearchDocument[]): string {
     .join('\n\n');
 
   return `I found ${chunks.length} relevant documents for your query. Please use these documents to answer:\n\n${formatted}`;
+}
+
+function noResultsResponse(question: string, stream: boolean): Response {
+  const content = archiveNoResultsMessage(question);
+  if (!stream) {
+    return jsonResponse({
+      object: 'chat.completion',
+      choices: [{ index: 0, message: { role: 'assistant', content }, finish_reason: 'stop' }],
+    }, 200);
+  }
+  const frames = [
+    { object: 'chat.completion.chunk', choices: [{ index: 0, delta: { role: 'assistant', content }, finish_reason: null }] },
+    { object: 'chat.completion.chunk', choices: [{ index: 0, delta: {}, finish_reason: 'stop' }] },
+  ];
+  return new Response(frames.map((frame) => 'data: ' + JSON.stringify(frame) + '\n\n').join('') + 'data: [DONE]\n\n', {
+    headers: {
+      'Content-Type': 'text/event-stream; charset=utf-8',
+      'Cache-Control': 'no-store',
+      ...CORS_HEADERS,
+    },
+  });
 }
 
 export const onRequestOptions: PagesFunction<AiChatEnv> = async () => {
@@ -335,7 +355,8 @@ export const onRequestPost: PagesFunction<AiChatEnv> = async (context) => {
   const model = env.AI_CHAT_MODEL?.trim() || DEFAULT_MODEL;
   const stream = body.stream !== false;
 
-  const retrieval = await searchBoundArchive(binding, question.content);
+  const { query, matches } = prepareArchiveQuery(question.content);
+  const retrieval = await searchBoundArchive(binding, query);
   if ('failure' in retrieval) {
     // Do not retry via the public endpoint or pay for an ungrounded answer.
     return jsonResponse({
@@ -347,9 +368,13 @@ export const onRequestPost: PagesFunction<AiChatEnv> = async (context) => {
     }, 502);
   }
   const documents = retrieval.documents;
+  if (!documents.length) return noResultsResponse(question.content, stream);
+  // These aliases come from the public roster, not model guesses or the user's history.
+  const ringNames = matches.map(({ en, ja }) => en + ' = ' + ja).join('; ');
+  const contextPrompt = buildContextPrompt(documents) + (ringNames ? '\n\nRing names: ' + ringNames : '');
   const upstreamMessages: ChatMessage[] = [
     { role: 'system', content: SYSTEM_PROMPT },
-    { role: 'user', content: buildContextPrompt(documents) },
+    { role: 'user', content: contextPrompt },
     ...history,
   ];
 

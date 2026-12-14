@@ -182,16 +182,16 @@ describe('ai-chat completions function', () => {
   });
 
   it('pins token-free retrieval to default/rebuilt and sends only the latest question', async () => {
-    const source = 'Oonosato birthplace: Tsubata, Ishikawa.';
+    const source = '大の里 birthplace: Tsubata, Ishikawa.';
     const search = vi.fn(async () => bindingResult(source));
     const autorag = vi.fn(() => ({ search }));
     const fetchMock = vi.fn<typeof fetch>().mockImplementation(async () => Response.json({ choices: [] }));
     vi.stubGlobal('fetch', fetchMock);
     const response = await onRequestPost(contextFor(makePostRequest({
       messages: [
-        { role: 'user', content: 'Previous question' },
+        { role: 'user', content: 'Previous question about Hoshoryu' },
         { role: 'assistant', content: 'Previous reply' },
-        { role: 'user', content: 'Where is Oonosato from?' },
+        { role: 'user', content: 'Where is Onosato from?' },
       ],
       stream: false,
     }), { ...privateEnv, AI_CHAT_SEARCH: { autorag } }));
@@ -199,13 +199,15 @@ describe('ai-chat completions function', () => {
     expect(response.status).toBe(200);
     expect(autorag).toHaveBeenCalledExactlyOnceWith('rebuilt');
     expect(search).toHaveBeenCalledExactlyOnceWith({
-      query: 'Where is Oonosato from?', max_num_results: 5, rewrite_query: false, reranking: { enabled: false },
+      query: '大の里 Where is Onosato from?', max_num_results: 5, rewrite_query: false, reranking: { enabled: false },
     });
     expect(fetchMock).toHaveBeenCalledTimes(1);
     const [minimaxUrl, minimaxOptions] = fetchMock.mock.calls[0]!;
     expect(minimaxUrl).toBe('https://api.minimax.io/v1/chat/completions');
     expect(new Headers(minimaxOptions?.headers).get('authorization')).toBe('Bearer test-key');
     expect(minimaxOptions?.body).toContain(source);
+    expect(minimaxOptions?.body).toContain('Onosato = 大の里');
+    expect(minimaxOptions?.body).not.toContain('Hoshoryu =');
   });
 
   it('limits the bound search query, excerpt count and excerpt length', async () => {
@@ -248,8 +250,6 @@ describe('ai-chat completions function', () => {
 
   it.each([
     ['invalid response', () => ({ data: {} })],
-    ['empty response', () => ({ data: [{ content: [{ type: 'text', text: '  ' }] }] })],
-    ['missing results', () => ({ data: [] })],
     ['binding error', () => { throw new Error('private search error detail'); }],
   ] as const)('does not fall back to public search or call MiniMax after a private search %s', async (_, failure) => {
     const search = vi.fn(async () => failure());
@@ -263,6 +263,28 @@ describe('ai-chat completions function', () => {
     expect(await response.text()).not.toContain('private search error detail');
     expect(search).toHaveBeenCalledTimes(1);
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['大の里について質問', true, '見つかりませんでした', []],
+    ['Where was 大の里 born?', false, 'find this in the archive', [{ content: [{ type: 'text', text: ' ' }] }]],
+  ] as const)('returns a localized answer without calling MiniMax when search finds nothing: %s', async (question, stream, message, data) => {
+    const search = vi.fn(async () => ({ data }));
+    const fetchMock = vi.fn<typeof fetch>();
+    vi.stubGlobal('fetch', fetchMock);
+    const response = await onRequestPost(contextFor(makePostRequest({
+      messages: [{ role: 'user', content: question }], stream,
+    }), { ...privateEnv, AI_CHAT_SEARCH: { autorag: () => ({ search }) } }));
+    expect(response.status).toBe(200);
+    expect(search).toHaveBeenCalledTimes(1);
+    expect(fetchMock).not.toHaveBeenCalled();
+    if (stream) {
+      expect(response.headers.get('Content-Type')).toContain('text/event-stream');
+      expect(await response.text()).toContain(message);
+    } else {
+      const payload = await response.json() as { choices: [{ message: { content: string } }] };
+      expect(payload.choices[0].message.content).toContain(message);
+    }
   });
 
   it.each([undefined, 'unauthorized-user-token-1234567890123456'])(
@@ -291,6 +313,17 @@ describe('ai-chat completions function', () => {
       expect(fetchMock).not.toHaveBeenCalled();
     },
   );
+
+  it('rejects every Preview host without test credentials, even if a production key is present', async () => {
+    const fetchMock = vi.fn<typeof fetch>();
+    vi.stubGlobal('fetch', fetchMock);
+    const response = await onRequestPost(contextFor(makePreviewRequest(previewHost), {
+      ...privateEnv, AI_CHAT_SEARCH_MODE: undefined,
+    }));
+    expect(response.status).toBe(503);
+    expect(await response.text()).toContain('Preview chat is not configured');
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
 
   it('does not use the Preview token or generation key on a different Preview URL', async () => {
     const fetchMock = vi.fn<typeof fetch>();
