@@ -45,6 +45,24 @@ const privateEnv: AiChatEnv = {
   AI_CHAT_CF_ACCOUNT_ID: cfAccountId,
   AI_CHAT_CF_SEARCH_TOKEN: 'test-search-run-token',
 };
+const previewHost = 'feat-chat-search-private-cutover.o-sumo.pages.dev';
+const previewToken = 'test-only-user-token-01234567890123456789';
+const lockedPreviewEnv: AiChatEnv = {
+  ...privateEnv,
+  AI_CHAT_PREVIEW_HOST: previewHost,
+  AI_CHAT_PREVIEW_ACCESS_TOKEN: previewToken,
+  AI_CHAT_PREVIEW_MINIMAX_KEY: 'preview-generation-test-key',
+};
+
+function makePreviewRequest(host: string, accessToken?: string): Request {
+  const headers = new Headers({ 'Content-Type': 'application/json' });
+  if (accessToken) headers.set('Authorization', `Bearer ${accessToken}`);
+  return new Request(`https://${host}/api/ai-chat/chat/completions`, {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({ messages: [{ role: 'user', content: '大の里の出身地は？' }] }),
+  });
+}
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -269,6 +287,79 @@ describe('ai-chat completions function', () => {
     expect(response.status).toBe(200);
     expect(fetchMock.mock.calls[0]?.[0]).toBe(publicSearchUrl);
     expect(new Headers(fetchMock.mock.calls[0]?.[1]?.headers).has('authorization')).toBe(false);
+  });
+
+  it.each([undefined, 'unauthorized-user-token-1234567890123456'])(
+    'rejects an unauthorized visitor to the shared Preview before any billable calls',
+    async (token) => {
+      const fetchMock = vi.fn<typeof fetch>();
+      vi.stubGlobal('fetch', fetchMock);
+      const response = await onRequestPost(contextFor(makePreviewRequest(previewHost, token), lockedPreviewEnv));
+      expect(response.status).toBe(401);
+      expect(response.headers.get('WWW-Authenticate')).toContain('Bearer');
+      expect(fetchMock).not.toHaveBeenCalled();
+    },
+  );
+
+  it.each([privateEnv, { ...lockedPreviewEnv, AI_CHAT_SEARCH_MODE: 'public' }])(
+    'fails closed when Preview auth is incomplete or the search backend is wrong',
+    async (env) => {
+      const fetchMock = vi.fn<typeof fetch>();
+      vi.stubGlobal('fetch', fetchMock);
+      const response = await onRequestPost(contextFor(makePreviewRequest(previewHost, previewToken), env));
+      expect(response.status).toBe(503);
+      expect(fetchMock).not.toHaveBeenCalled();
+    },
+  );
+
+  it('does not use the Preview token or generation key on a different Preview URL', async () => {
+    const fetchMock = vi.fn<typeof fetch>();
+    vi.stubGlobal('fetch', fetchMock);
+    const response = await onRequestPost(contextFor(
+      makePreviewRequest('aabbccdd.o-sumo.pages.dev', previewToken),
+      lockedPreviewEnv,
+    ));
+    expect(response.status).toBe(404);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('streams an authorized Preview answer with separate credentials on each upstream', async () => {
+    const answer = 'data: {"choices":[{"index":0,"delta":{"content":"石川県津幡町です。"}}]}\n\ndata: [DONE]\n\n';
+    const fetchMock = vi.fn<typeof fetch>()
+      .mockImplementationOnce(async () => searchResult([{ text: '出身地：石川県津幡町' }]))
+      .mockImplementationOnce(async () => new Response(answer, { headers: { 'Content-Type': 'text/event-stream' } }));
+    vi.stubGlobal('fetch', fetchMock);
+    const response = await onRequestPost(contextFor(makePreviewRequest(previewHost, previewToken), lockedPreviewEnv));
+    expect(response.status).toBe(200);
+    expect(await response.text()).toBe(answer);
+    const [search, generation] = fetchMock.mock.calls;
+    expect(search?.[0]).toBe(privateSearchUrl);
+    expect(new Headers(search?.[1]?.headers).get('Authorization')).toBe('Bearer test-search-run-token');
+    expect(new Headers(generation?.[1]?.headers).get('Authorization')).toBe('Bearer preview-generation-test-key');
+    expect(generation?.[1]?.body).toContain('出身地：石川県津幡町');
+    expect(JSON.stringify(fetchMock.mock.calls)).not.toContain(previewToken);
+  });
+
+  it('does not expose provider diagnostics through the Preview chat API', async () => {
+    vi.stubGlobal('fetch', vi.fn<typeof fetch>()
+      .mockImplementationOnce(async () => searchResult([{ text: '出身地：石川県津幡町' }]))
+      .mockImplementationOnce(async () => new Response('provider diagnostic', { status: 403 })));
+    const response = await onRequestPost(contextFor(makePreviewRequest(previewHost, previewToken), lockedPreviewEnv));
+    expect(response.status).toBe(502);
+    expect(await response.text()).not.toContain('provider diagnostic');
+  });
+
+  it('keeps production on its existing generation key without requiring Preview auth', async () => {
+    const fetchMock = vi.fn<typeof fetch>()
+      .mockImplementationOnce(async () => searchResult())
+      .mockImplementationOnce(async () => Response.json({ choices: [] }));
+    vi.stubGlobal('fetch', fetchMock);
+    const response = await onRequestPost(contextFor(makePostRequest({
+      messages: [{ role: 'user', content: '大の里は？' }], stream: false,
+    }), { ...lockedPreviewEnv, AI_CHAT_SEARCH_MODE: 'public' }));
+    expect(response.status).toBe(200);
+    expect(fetchMock.mock.calls[0]?.[0]).toBe('https://ask.osada.us/search');
+    expect(new Headers(fetchMock.mock.calls[1]?.[1]?.headers).get('Authorization')).toBe('Bearer test-key');
   });
 
   it('only searches the latest question and only forwards the first five capped documents', async () => {

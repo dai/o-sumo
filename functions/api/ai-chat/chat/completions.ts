@@ -16,6 +16,8 @@ const MAX_QUERY_LENGTH = 500;
 const MAX_CHUNK_CHARS = 2400;
 const MAX_DOCUMENT_NAME_CHARS = 160;
 const MAX_COMPLETION_TOKENS = 2048;
+const PAGES_PREVIEW_HOSTNAME = /^[a-z0-9-]+\.o-sumo\.pages\.dev$/;
+const PREVIEW_BEARER_PATTERN = /^[A-Za-z0-9_-]{32,128}$/;
 
 export interface AiChatEnv {
   MINIMAX_API_KEY?: string;
@@ -25,6 +27,9 @@ export interface AiChatEnv {
   AI_CHAT_SEARCH_MODE?: string;
   AI_CHAT_CF_ACCOUNT_ID?: string;
   AI_CHAT_CF_SEARCH_TOKEN?: string;
+  AI_CHAT_PREVIEW_HOST?: string;
+  AI_CHAT_PREVIEW_ACCESS_TOKEN?: string;
+  AI_CHAT_PREVIEW_MINIMAX_KEY?: string;
   CF_AIG_TOKEN?: string;
   AI_CHAT_RATE_LIMIT_PER_MINUTE?: string;
 }
@@ -128,6 +133,44 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 function takeCharacters(value: string, max: number): string {
   return Array.from(value).slice(0, max).join('');
+}
+
+async function matchesPreviewBearer(supplied: string, expected: string): Promise<boolean> {
+  const encode = new TextEncoder();
+  const algorithm = { name: 'HMAC', hash: 'SHA-256' };
+  const challenge = encode.encode('o-sumo-preview-chat-v1');
+  const suppliedKey = await crypto.subtle.importKey('raw', encode.encode(supplied), algorithm, false, ['sign']);
+  const expectedKey = await crypto.subtle.importKey('raw', encode.encode(expected), algorithm, false, ['verify']);
+  const proof = await crypto.subtle.sign('HMAC', suppliedKey, challenge);
+  return crypto.subtle.verify('HMAC', expectedKey, proof, challenge);
+}
+
+type GenerationTarget = { apiKey: string; preview: boolean } | { status: 401 | 404 | 503; message: string };
+
+async function resolveGenerationTarget(request: Request, env: AiChatEnv): Promise<GenerationTarget> {
+  const hostname = new URL(request.url).hostname;
+  const previewHost = env.AI_CHAT_PREVIEW_HOST?.trim().toLowerCase();
+  const previewAccessToken = env.AI_CHAT_PREVIEW_ACCESS_TOKEN?.trim();
+  const previewGenerationKey = env.AI_CHAT_PREVIEW_MINIMAX_KEY?.trim();
+  const privateSearch = env.AI_CHAT_SEARCH_MODE?.trim() === 'cloudflare-rest';
+  // A test key is never used on production or a custom domain, even if it is misconfigured there.
+  if (PAGES_PREVIEW_HOSTNAME.test(hostname) &&
+      (privateSearch || previewHost || previewAccessToken || previewGenerationKey)) {
+    if (!privateSearch || !previewHost || !PAGES_PREVIEW_HOSTNAME.test(previewHost) ||
+        !previewAccessToken || !PREVIEW_BEARER_PATTERN.test(previewAccessToken) || !previewGenerationKey) {
+      return { status: 503, message: 'Preview chat is not configured.' };
+    }
+    if (hostname !== previewHost) return { status: 404, message: 'Preview chat is not enabled here.' };
+    const provided = request.headers.get('Authorization')?.match(/^Bearer ([A-Za-z0-9_-]{32,128})$/i)?.[1];
+    if (!provided || !await matchesPreviewBearer(provided, previewAccessToken)) {
+      return { status: 401, message: 'Preview chat requires a test token.' };
+    }
+    return { apiKey: previewGenerationKey, preview: true };
+  }
+  const apiKey = env.MINIMAX_API_KEY?.trim();
+  return apiKey
+    ? { apiKey, preview: false }
+    : { status: 503, message: 'AI chat service is not configured (missing MINIMAX_API_KEY).' };
 }
 
 async function readJsonBody(request: Request): Promise<ParsedBody> {
@@ -276,13 +319,12 @@ export const onRequestOptions: PagesFunction<AiChatEnv> = async () => {
 export const onRequestPost: PagesFunction<AiChatEnv> = async (context) => {
   const { request, env } = context;
 
-  const apiKey = env.MINIMAX_API_KEY?.trim();
-  if (!apiKey) {
-    return jsonResponse(
-      { error: { message: 'AI chat service is not configured (missing MINIMAX_API_KEY).' } },
-      503,
-    );
+  const generation = await resolveGenerationTarget(request, env);
+  if ('status' in generation) {
+    return jsonResponse({ error: { message: generation.message } }, generation.status,
+      generation.status === 401 ? { 'WWW-Authenticate': 'Bearer realm="o-sumo preview chat"' } : undefined);
   }
+  const { apiKey } = generation;
 
   const limitPerMinute = parseRateLimit(env.AI_CHAT_RATE_LIMIT_PER_MINUTE);
   const allowed = await checkPerMinuteRateLimit(request, limitPerMinute);
@@ -363,6 +405,9 @@ export const onRequestPost: PagesFunction<AiChatEnv> = async (context) => {
   }
 
   if (!upstreamResponse.ok) {
+    if (generation.preview) {
+      return jsonResponse({ error: { message: `Preview AI provider returned HTTP ${upstreamResponse.status}.` } }, 502);
+    }
     const detail = await upstreamResponse.text().catch(() => '');
     return jsonResponse(
       {
