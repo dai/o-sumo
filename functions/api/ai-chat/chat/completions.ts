@@ -48,6 +48,14 @@ type SearchTarget =
   | { mode: 'public'; url: string }
   | { mode: 'cloudflare-rest'; url: string; token: string };
 
+type SearchFailure = {
+  stage: 'fetch' | 'http' | 'response';
+  status?: number;
+  code?: number;
+};
+
+type SearchResult = { documents: SearchDocument[] } | { failure: SearchFailure };
+
 type ParsedBody =
   | { body: Record<string, unknown> }
   | { status: 400 | 413; message: string };
@@ -250,7 +258,13 @@ function resolveSearchTarget(env: AiChatEnv): SearchTarget | undefined {
   };
 }
 
-async function fetchRetrievedDocuments(target: SearchTarget, query: string): Promise<SearchDocument[] | undefined> {
+function cloudflareErrorCode(payload: unknown): number | undefined {
+  if (!isRecord(payload) || !Array.isArray(payload.errors) || !isRecord(payload.errors[0])) return undefined;
+  const { code } = payload.errors[0];
+  return typeof code === 'number' && Number.isSafeInteger(code) && code >= 0 && code <= 999_999 ? code : undefined;
+}
+
+async function fetchRetrievedDocuments(target: SearchTarget, query: string): Promise<SearchResult> {
   try {
     const options: RequestInit = {
       method: 'POST',
@@ -274,12 +288,20 @@ async function fetchRetrievedDocuments(target: SearchTarget, query: string): Pro
       options.redirect = 'error';
     }
     const response = await fetch(target.url, options);
-    if (!response.ok) return undefined;
-    const payload: unknown = await response.json();
-    if (!isRecord(payload) || payload.success !== true || !isRecord(payload.result)) return undefined;
+    if (!response.ok) {
+      const code = target.mode === 'cloudflare-rest'
+        ? cloudflareErrorCode(await response.json().catch(() => undefined))
+        : undefined;
+      return { failure: { stage: 'http', status: response.status, code } };
+    }
+    const payload: unknown = await response.json().catch(() => undefined);
+    const invalid: SearchResult = {
+      failure: { stage: 'response', status: response.status, code: cloudflareErrorCode(payload) },
+    };
+    if (!isRecord(payload) || payload.success !== true || !isRecord(payload.result)) return invalid;
     const { chunks } = payload.result;
-    if (!Array.isArray(chunks)) return undefined;
-    return chunks.slice(0, MAX_SEARCH_RESULTS).flatMap((chunk: unknown, index): SearchDocument[] => {
+    if (!Array.isArray(chunks)) return invalid;
+    const documents = chunks.slice(0, MAX_SEARCH_RESULTS).flatMap((chunk: unknown, index): SearchDocument[] => {
       if (!isRecord(chunk) || typeof chunk.text !== 'string' || !chunk.text.trim()) return [];
       const item = isRecord(chunk.item) ? chunk.item : {};
       const title = isRecord(item.metadata) ? item.metadata.title : undefined;
@@ -289,8 +311,9 @@ async function fetchRetrievedDocuments(target: SearchTarget, query: string): Pro
         text: takeCharacters(chunk.text, MAX_CHUNK_CHARS),
       }];
     });
+    return { documents };
   } catch {
-    return undefined;
+    return { failure: { stage: 'fetch' } };
   }
 }
 
@@ -358,11 +381,18 @@ export const onRequestPost: PagesFunction<AiChatEnv> = async (context) => {
   const model = env.AI_CHAT_MODEL?.trim() || DEFAULT_MODEL;
   const stream = body.stream !== false;
 
-  const documents = await fetchRetrievedDocuments(searchTarget, question.content);
-  if (searchTarget.mode === 'cloudflare-rest' && !documents) {
+  const retrieval = await fetchRetrievedDocuments(searchTarget, question.content);
+  if (searchTarget.mode === 'cloudflare-rest' && 'failure' in retrieval) {
     // Do not retry via the public endpoint or pay for an ungrounded answer.
-    return jsonResponse({ error: { message: 'Archive search is temporarily unavailable.' } }, 502);
+    return jsonResponse({
+      error: {
+        message: 'Archive search is temporarily unavailable.',
+        // Only the authorized Preview tester gets structured diagnostics, never the provider body.
+        ...(generation.preview ? { retrieval: retrieval.failure } : {}),
+      },
+    }, 502);
   }
+  const documents = 'documents' in retrieval ? retrieval.documents : undefined;
   const upstreamMessages: ChatMessage[] = [
     { role: 'system', content: SYSTEM_PROMPT },
     { role: 'user', content: buildContextPrompt(documents) },

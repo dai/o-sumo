@@ -349,6 +349,28 @@ describe('ai-chat completions function', () => {
     expect(await response.text()).not.toContain('provider diagnostic');
   });
 
+  it('reports only bounded retrieval status fields to the authorized Preview tester', async () => {
+    const fetchMock = vi.fn<typeof fetch>().mockImplementation(async () => Response.json(
+      { success: false, errors: [{ code: 10000, message: 'provider error body should not escape' }] },
+      { status: 403 },
+    ));
+    vi.stubGlobal('fetch', fetchMock);
+    const preview = await onRequestPost(contextFor(makePreviewRequest(previewHost, previewToken), lockedPreviewEnv));
+    expect(preview.status).toBe(502);
+    expect(await preview.json()).toEqual({
+      error: {
+        message: 'Archive search is temporarily unavailable.',
+        retrieval: { stage: 'http', status: 403, code: 10000 },
+      },
+    });
+    const production = await onRequestPost(contextFor(makePostRequest({
+      messages: [{ role: 'user', content: '大の里は？' }],
+    }), privateEnv));
+    expect(production.status).toBe(502);
+    expect(await production.json()).toEqual({ error: { message: 'Archive search is temporarily unavailable.' } });
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
   it('keeps production on its existing generation key without requiring Preview auth', async () => {
     const fetchMock = vi.fn<typeof fetch>()
       .mockImplementationOnce(async () => searchResult())
