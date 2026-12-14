@@ -168,7 +168,7 @@ curl -i -H 'Accept: text/markdown' https://osada.us/20261108-yotei/
 - 番付・月別ハブ・日別ページで `昇順 / 降順` を切り替え可能
 - 未更新日は `pending` として URL を先出しし、空状態メッセージを表示
 - 現行場所の月キーは `app/lib/torikumi-data.ts` の生成データから動的に決まり、過去場所は `app/lib/archive-route-index.generated.ts` の `ARCHIVE_ROUTE_INDEX`（`/api/v1/archive/{YYYYMM}.json` から生成）から解決します
-- ホームの **最新ニュース** セクションで日本相撲協会のお知らせと相撲界ニュース（dmenu スポーツから最新 5 件）を 2 つのサブセクションに分けて表示
+- ホームの **最新ニュース** セクションで日本相撲協会のお知らせを表示。dmenu スポーツの大相撲ニュースは外部リンクで案内
 - ヘッダーの **サイト検索**（`app/components/SiteSearch.tsx`）で Cloudflare AI Search の公開エンドポイントを検索し、記事・プロフィールを自然言語で探せます
 - ホームの **決まり手** カードから全 82 手の索引ページ `/kimarite` へ遷移し、カテゴリ別の目次と並んで技の和英解説を閲覧可能
 - **サイト内検索と AI チャット**: 通常のサイト内検索はブラウザーから Cloudflare AI Search（`https://ask.osada.us/`）へ直接送信し、検索語やクリックの `/stats` 送信は無効にしています。右下の AI チャットは同一オリジンの Pages Function（`/api/ai-chat/chat/completions`）を使います。最新の質問だけで公開資料を最大5件検索し、抜粋と直近の会話を MiniMax（既定: `MiniMax-M4`）に送って回答を生成します。検索時の質問書き換えは行いません。情報の扱いは[プライバシーポリシー](https://osada.us/privacy/)を参照してください
@@ -186,7 +186,7 @@ curl -i -H 'Accept: text/markdown' https://osada.us/20261108-yotei/
 - サーバー側: Cloudflare Pages Functions（Markdown ネゴシエーション、MCP、A2A、x402、Web Bot Auth）、D1（マイ力士同期の `MY_RIKISHI_DB`）、MCP SDK (`@modelcontextprotocol/server`)
 - データ取得元: 日本相撲協会の Ajax エンドポイント、および行司・呼出の公式会員一覧／プロフィールページ
 - 力士画像: 日本相撲協会プロフィール写真をベースに MiniMax I2I Generation で加工したローカル PNG
-- ニュース取得元: 日本相撲協会のお知らせページと dmenu スポーツ (`https://sumo.sports.smt.docomo.ne.jp/news/`)
+- ニュース取得元: 日本相撲協会のお知らせページのみ。[dmenu スポーツの大相撲ニュース](https://service.smt.docomo.ne.jp/portal/sports/sumo/news.html)はリンクのみで、自動取得・再掲は行わない
 
 ## ローカル開発
 
@@ -317,7 +317,7 @@ python scripts/update_sumo_data.py --torikumi-only --torikumi-scope result
 python scripts/update_sumo_data.py --torikumi-only --torikumi-scope schedule
 ```
 
-ニュースフィードだけを更新（日本相撲協会お知らせ + dmenu スポーツ）:
+ニュースフィードだけを更新（日本相撲協会のお知らせ）:
 
 ```bash
 python scripts/update_news_feed.py
@@ -349,7 +349,7 @@ python scripts/update_official_profiles_test.py
 - `public/api/v1/rikishi.json`
 - `public/api/v1/rikishi/{id}.json`（全力士分、`name` / `yomi` / `currentRank` / `sourceUrl` / `updatedAt` を含む）
 - `public/api/v1/rikishi-matchups.json`（公式プロフィール履歴から生成した一意なIDペアと双方の勝数）
-- `public/api/v1/news.json`（日本相撲協会お知らせ 3 件 + dmenu スポーツ最新 5 件）
+- `public/api/v1/news.json`（日本相撲協会のお知らせ、最大 3 件）
 - `public/api/v1/gyoji.json` / `public/api/v1/gyoji/{id}.json`（行司41名）
 - `public/api/v1/yobidashi.json` / `public/api/v1/yobidashi/{id}.json`（呼出45名）
 - `public/images/rikishi/{id}.png`（全力士分の加工済みプロフィールイラスト、個別ページと番付ページで恒久的に使用）
@@ -395,7 +395,7 @@ GitHub Actions では取組予定、取組結果、ニュースを別々に取�
   - ログ: GitHub Actions の Job Summary に step result / committed / event / run URL を集約
 - ニュース更新: `.github/workflows/news-feed-update.yml`
   - 実行時刻: JST 09:05・19:05 の1日2回（公開は19:05の実行時）
-  - 実行内容: 日本相撲協会お知らせ + dmenu スポーツを更新（`python scripts/update_news_feed.py`）
+  - 実行内容: 日本相撲協会のお知らせを更新（`python scripts/update_news_feed.py`）
   - 公開対象に差分がなければ `news.json` は更新しない
   - 取得状態は `automation/news-state` に保持し、公開対象として選んだ検証済みスナップショットを `main` にコミットします。
 - 共通: `.github/workflows/data-update.yml` — 上記 3 本が呼び出す reusable workflow。`main` 以外では公開しません

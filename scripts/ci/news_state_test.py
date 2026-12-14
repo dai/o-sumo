@@ -29,6 +29,21 @@ class NewsStateTest(unittest.TestCase):
         self.assertEqual(self.main, payload())
         self.assertFalse(M.select_publication(state, "schedule", M.FINAL_SCHEDULE, BASE + timedelta(hours=36)))
 
+    def test_publication_omits_dmenu_from_last_good_even_when_acquisition_fails(self):
+        old_payload = payload()
+        old_payload["sources"].append({"id": M.DMENU_SOURCE_ID, "ok": True, "count": 1})
+        old_payload["items"].append({
+            "id": "2", "title": "Old headline", "url": "https://example.com/2",
+            "sourceId": M.DMENU_SOURCE_ID, "publishedAt": "2026-09-14",
+        })
+        state = M.initialize(old_payload, BASE)
+        state = M.record_attempt(state, None, "1", BASE + timedelta(hours=1))
+
+        public = M.publication_payload(state)
+        self.assertEqual(public, {**self.main, "lastFailureStreak": 1})
+        self.assertEqual(state["latestGood"], old_payload)
+        M.validate_payload(public)
+
     def test_failure_threshold_blocks_even_when_fresh(self):
         state = self.state
         for i in range(1, 4):

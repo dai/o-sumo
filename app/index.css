@@ -1191,7 +1191,8 @@
   opacity: 0.75;
 }
 
-.news-subsection-see-all {
+.news-subsection-see-all,
+.news-external-link {
   font-family: var(--font-sans);
   font-size: 0.82rem;
   font-weight: 600;
@@ -1203,14 +1204,17 @@
 }
 
 .news-subsection-see-all:hover,
-.news-subsection-see-all:focus-visible {
+.news-subsection-see-all:focus-visible,
+.news-external-link:hover,
+.news-external-link:focus-visible {
   color: var(--color-primary);
   text-decoration: underline;
   text-underline-offset: 0.2em;
   outline: none;
 }
 
-.news-subsection-see-all:focus-visible {
+.news-subsection-see-all:focus-visible,
+.news-external-link:focus-visible {
   outline: 2px solid var(--color-secondary);
   outline-offset: 2px;
   border-radius: 2px;
@@ -1303,15 +1307,15 @@
   line-height: 1.7;
 }
 
-.news-outage {
+.news-external {
   margin: 1.25rem 0 0;
-  padding: 0;
-  border: 0;
-  background: none;
-  font-family: var(--font-sans);
-  font-size: 0.84rem;
-  color: var(--color-dark-text);
   line-height: 1.7;
+}
+
+.news-external-link {
+  white-space: normal;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
 
 /* Past basho section (March 2026) */
@@ -2970,6 +2974,7 @@
 }
 
 .home-editorial .news-subsection-see-all,
+.home-editorial .news-external-link,
 .home-editorial .kimarite-home-see-all,
 .home-editorial .kimarite-home-romaji,
 .home-editorial .home-footer a {

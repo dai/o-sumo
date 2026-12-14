@@ -47,8 +47,8 @@ def make_payload(updated_at: str) -> dict:
 
 class WritePayloadTest(unittest.TestCase):
     def test_skips_write_when_items_and_sources_are_unchanged(self) -> None:
-        existing = make_payload("2026-07-08T00:00:00+00:00")
-        candidate = make_payload("2026-07-08T02:00:00+00:00")
+        existing = MODULE.without_dmenu_news(make_payload("2026-07-08T00:00:00+00:00"))
+        candidate = MODULE.without_dmenu_news(make_payload("2026-07-08T02:00:00+00:00"))
 
         with tempfile.TemporaryDirectory() as temp_dir:
             output = pathlib.Path(temp_dir) / "news.json"
@@ -61,8 +61,8 @@ class WritePayloadTest(unittest.TestCase):
             self.assertEqual(output.read_text(encoding="utf-8"), original_text)
 
     def test_force_write_updates_even_when_only_timestamp_changed(self) -> None:
-        existing = make_payload("2026-07-08T00:00:00+00:00")
-        candidate = make_payload("2026-07-08T02:00:00+00:00")
+        existing = MODULE.without_dmenu_news(make_payload("2026-07-08T00:00:00+00:00"))
+        candidate = MODULE.without_dmenu_news(make_payload("2026-07-08T02:00:00+00:00"))
 
         with tempfile.TemporaryDirectory() as temp_dir:
             output = pathlib.Path(temp_dir) / "news.json"
@@ -75,6 +75,15 @@ class WritePayloadTest(unittest.TestCase):
 
 
 class BuildPayloadTest(unittest.TestCase):
+    def test_default_feed_fetches_only_association(self) -> None:
+        html = '<dt>令和8年7月8日</dt><a href="/IrohaKyokaiInformation/detail?id=42">七月場所のお知らせ</a>'
+        with mock.patch.object(MODULE, "fetch_text", return_value=html) as fetch:
+            payload = MODULE.build_payload(limit=8)
+
+        fetch.assert_called_once_with(f"{MODULE.REQUEST_BASE_URL}/IrohaKyokaiInformation/wrap/")
+        self.assertEqual([source["id"] for source in payload["sources"]], ["sumo-association"])
+        self.assertEqual([item["id"] for item in payload["items"]], ["sumo-association-42"])
+
     def test_source_failure_keeps_surviving_source_items(self) -> None:
         def failing_scraper(limit: int) -> list[dict]:
             raise RuntimeError("source unavailable")
@@ -235,7 +244,7 @@ class LastFailureStreakTest(unittest.TestCase):
 
             result = json.loads(output.read_text(encoding="utf-8"))
             self.assertEqual(result["lastFailureStreak"], 3)
-            self.assertEqual(result["items"], existing["items"])
+            self.assertEqual(result["items"], [existing["items"][0]])
             self.assertEqual(result["updatedAt"], existing["updatedAt"])
             self.assertEqual([s["ok"] for s in result["sources"]], [False, False])
 
