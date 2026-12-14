@@ -37,6 +37,14 @@ function searchResult(chunks: unknown[] = []): Response {
 }
 
 const defaultEnv: AiChatEnv = { MINIMAX_API_KEY: 'test-key' };
+const cfAccountId = 'a'.repeat(32);
+const privateSearchUrl = `https://api.cloudflare.com/client/v4/accounts/${cfAccountId}/ai-search/namespaces/default/instances/rebuilt/search`;
+const privateEnv: AiChatEnv = {
+  ...defaultEnv,
+  AI_CHAT_SEARCH_MODE: 'cloudflare-rest',
+  AI_CHAT_CF_ACCOUNT_ID: cfAccountId,
+  AI_CHAT_CF_SEARCH_TOKEN: 'test-search-run-token',
+};
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -172,6 +180,95 @@ describe('ai-chat completions function', () => {
     };
     expect(payload.choices[0]?.message.content).toBe('石川県河北郡津幡町です。');
     expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it('pins authenticated retrieval to default/rebuilt and sends only the latest question', async () => {
+    const source = 'Oonosato birthplace: Tsubata, Ishikawa.';
+    const fetchMock = vi.fn<typeof fetch>()
+      .mockImplementationOnce(async () => searchResult([{
+        text: source,
+        item: { key: 'https://osada.us/rikishi/4227/' },
+      }]))
+      .mockImplementationOnce(async () => Response.json({ choices: [] }));
+    vi.stubGlobal('fetch', fetchMock);
+
+    const response = await onRequestPost(contextFor(makePostRequest({
+      messages: [
+        { role: 'user', content: 'Previous question' },
+        { role: 'assistant', content: 'Previous reply' },
+        { role: 'user', content: 'Where is Oonosato from?' },
+      ],
+      stream: false,
+    }), { ...privateEnv, AI_CHAT_SEARCH_URL: 'https://example.invalid/search' }));
+
+    expect(response.status).toBe(200);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(fetchMock).toHaveBeenNthCalledWith(1, privateSearchUrl, {
+      method: 'POST',
+      redirect: 'error',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: 'Bearer test-search-run-token',
+      },
+      body: JSON.stringify({
+        query: 'Where is Oonosato from?',
+        ai_search_options: { retrieval: { retrieval_type: 'hybrid', max_num_results: 5 } },
+      }),
+    });
+    const [minimaxUrl, minimaxOptions] = fetchMock.mock.calls[1]!;
+    expect(minimaxUrl).toBe('https://api.minimax.io/v1/chat/completions');
+    expect(new Headers(minimaxOptions?.headers).get('authorization')).toBe('Bearer test-key');
+    expect(minimaxOptions?.body).toContain(source);
+    expect(minimaxOptions?.body).not.toContain('test-search-run-token');
+  });
+
+  it.each([
+    { AI_CHAT_CF_ACCOUNT_ID: undefined },
+    { AI_CHAT_CF_ACCOUNT_ID: 'invalid/path' },
+    { AI_CHAT_CF_SEARCH_TOKEN: ' ' },
+    { AI_CHAT_SEARCH_MODE: 'misspelled-mode' },
+  ])('does not make upstream calls for invalid private search config: %j', async (override) => {
+    const fetchMock = vi.fn<typeof fetch>();
+    vi.stubGlobal('fetch', fetchMock);
+    const response = await onRequestPost(contextFor(
+      makePostRequest({ messages: [{ role: 'user', content: '大の里は？' }] }),
+      { ...privateEnv, ...override },
+    ));
+    expect(response.status).toBe(503);
+    expect(await response.text()).not.toContain('test-search-run-token');
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['upstream denial', () => new Response('private search error detail', { status: 403 })],
+    ['invalid result envelope', () => Response.json({ success: true, result: {} })],
+    ['network error', () => { throw new Error('private search error detail'); }],
+  ] as const)('does not fall back to public search or generation after a private search %s', async (_, failure) => {
+    const fetchMock = vi.fn<typeof fetch>().mockImplementationOnce(async () => failure());
+    vi.stubGlobal('fetch', fetchMock);
+    const response = await onRequestPost(contextFor(
+      makePostRequest({ messages: [{ role: 'user', content: '大の里は？' }] }),
+      privateEnv,
+    ));
+    expect(response.status).toBe(502);
+    expect(await response.text()).not.toContain('private search error detail');
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(fetchMock.mock.calls[0]?.[0]).toBe(privateSearchUrl);
+  });
+
+  it('keeps the public override available for rollback without forwarding a token', async () => {
+    const publicSearchUrl = 'https://example.invalid/rollback-search';
+    const fetchMock = vi.fn<typeof fetch>()
+      .mockImplementationOnce(async () => searchResult())
+      .mockImplementationOnce(async () => Response.json({ choices: [] }));
+    vi.stubGlobal('fetch', fetchMock);
+    const response = await onRequestPost(contextFor(
+      makePostRequest({ messages: [{ role: 'user', content: '大の里は？' }], stream: false }),
+      { ...privateEnv, AI_CHAT_SEARCH_MODE: 'public', AI_CHAT_SEARCH_URL: publicSearchUrl },
+    ));
+    expect(response.status).toBe(200);
+    expect(fetchMock.mock.calls[0]?.[0]).toBe(publicSearchUrl);
+    expect(new Headers(fetchMock.mock.calls[0]?.[1]?.headers).has('authorization')).toBe(false);
   });
 
   it('only searches the latest question and only forwards the first five capped documents', async () => {

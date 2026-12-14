@@ -150,6 +150,22 @@ The site search modal (`app/components/SiteSearch.tsx`) queries `https://ask.osa
 - The CSP in `public/_headers` is Report-Only; its `connect-src` no longer lists a per-instance UUID host, and `https://ask.osada.us` is the only AI Search origin in it.
 - Library constraints (`@cloudflare/ai-search-snippet` 0.0.43): the snippets have no request timeout, so an unresponsive endpoint keeps the loading state, and error text is the library's internal message. Chat answers do not expose their source chunks, so the chat empty state points readers at site search instead.
 
+### Preview the chat-only connection to AI Search
+
+The existing public search remains the default during migration. In the **Cloudflare Pages Preview** environment, set:
+
+| Name | Value |
+| --- | --- |
+| `AI_CHAT_SEARCH_MODE` | `cloudflare-rest` |
+| `AI_CHAT_CF_ACCOUNT_ID` | The Cloudflare account ID that contains `default/rebuilt` |
+| `AI_CHAT_CF_SEARCH_TOKEN` | A Pages secret scoped to that account with [`AI Search Run` permission](https://developers.cloudflare.com/api/ai-search/methods/search/). Do not grant edit access. |
+
+Redeploy the preview after configuring it. The Pages Function calls only `default/rebuilt` on Cloudflare's authenticated API; it ignores `AI_CHAT_SEARCH_URL` in this mode. A missing setting or a failed search request returns an error, rather than retrying on the public URL or calling MiniMax without a retrieval response.
+
+Use the preview chat bubble to ask known questions in Japanese and English (for example, where 大の里 is from). Check the answer against the wrestler's profile, then confirm the site-search modal and the structured `https://osada.us/mcp` are unchanged. The current snippet does not render clickable source links; verify those separately before retiring public search. No indexing jobs or Cloudflare instance changes are part of this preview.
+
+For rollback while the public endpoint still exists, unset `AI_CHAT_SEARCH_MODE` (or set it to `public`) and redeploy the affected Pages environment. That restores the existing `AI_CHAT_SEARCH_URL` behavior without sending the Cloudflare credential there.
+
 ## Search for Agents (zone setting)
 
 `https://osada.us/.well-known/search?q=` answers `404`: "Search for Agents" is enabled for the `osada.us` zone, but no AI Search instance is configured to serve that hostname. The zone setting still injects `agent:endpoint` (`https://osada.us/.well-known/search?q={query}`) and `agent:instructions` meta tags into every HTML page, including the `/mcp` landing page, so agents are pointed at a dead endpoint. Disabling Search for Agents for the zone is recommended and has not been done yet; agent-facing search is covered by `https://ask.osada.us/mcp` and the site search modal.

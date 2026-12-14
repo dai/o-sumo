@@ -1,6 +1,8 @@
 import type { PagesFunction } from '@cloudflare/workers-types';
 
 const DEFAULT_SEARCH_URL = 'https://ask.osada.us/search';
+const CLOUDFLARE_API_ORIGIN = 'https://api.cloudflare.com';
+const CHAT_SEARCH_INSTANCE_PATH = 'ai-search/namespaces/default/instances/rebuilt/search';
 const DEFAULT_UPSTREAM_URL = 'https://api.minimax.io/v1/chat/completions';
 const DEFAULT_MODEL = 'MiniMax-M4';
 const DEFAULT_RATE_LIMIT_PER_MINUTE = 20;
@@ -20,6 +22,9 @@ export interface AiChatEnv {
   AI_CHAT_UPSTREAM_URL?: string;
   AI_CHAT_MODEL?: string;
   AI_CHAT_SEARCH_URL?: string;
+  AI_CHAT_SEARCH_MODE?: string;
+  AI_CHAT_CF_ACCOUNT_ID?: string;
+  AI_CHAT_CF_SEARCH_TOKEN?: string;
   CF_AIG_TOKEN?: string;
   AI_CHAT_RATE_LIMIT_PER_MINUTE?: string;
 }
@@ -33,6 +38,10 @@ interface SearchDocument {
   name: string;
   text: string;
 }
+
+type SearchTarget =
+  | { mode: 'public'; url: string }
+  | { mode: 'cloudflare-rest'; url: string; token: string };
 
 type ParsedBody =
   | { body: Record<string, unknown> }
@@ -181,9 +190,26 @@ function boundedHistory(question: ChatMessage, previous: ChatMessage[], question
   return newestFirst.reverse();
 }
 
-async function fetchRetrievedDocuments(searchUrl: string, query: string): Promise<SearchDocument[] | undefined> {
+function resolveSearchTarget(env: AiChatEnv): SearchTarget | undefined {
+  const mode = env.AI_CHAT_SEARCH_MODE?.trim() || 'public';
+  if (mode === 'public') {
+    return { mode, url: env.AI_CHAT_SEARCH_URL?.trim() || DEFAULT_SEARCH_URL };
+  }
+  if (mode !== 'cloudflare-rest') return undefined;
+
+  const accountId = env.AI_CHAT_CF_ACCOUNT_ID?.trim();
+  const token = env.AI_CHAT_CF_SEARCH_TOKEN?.trim();
+  if (!accountId || !/^[0-9a-f]{32}$/i.test(accountId) || !token) return undefined;
+  return {
+    mode,
+    url: `${CLOUDFLARE_API_ORIGIN}/client/v4/accounts/${accountId}/${CHAT_SEARCH_INSTANCE_PATH}`,
+    token,
+  };
+}
+
+async function fetchRetrievedDocuments(target: SearchTarget, query: string): Promise<SearchDocument[] | undefined> {
   try {
-    const response = await fetch(searchUrl, {
+    const options: RequestInit = {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -195,7 +221,16 @@ async function fetchRetrievedDocuments(searchUrl: string, query: string): Promis
           },
         },
       }),
-    });
+    };
+    if (target.mode === 'cloudflare-rest') {
+      options.headers = {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${target.token}`,
+      };
+      // The service credential must only go to the fixed Cloudflare API origin.
+      options.redirect = 'error';
+    }
+    const response = await fetch(target.url, options);
     if (!response.ok) return undefined;
     const payload: unknown = await response.json();
     if (!isRecord(payload) || payload.success !== true || !isRecord(payload.result)) return undefined;
@@ -273,12 +308,19 @@ export const onRequestPost: PagesFunction<AiChatEnv> = async (context) => {
   }
   const history = boundedHistory(question, previous, questionLength);
 
-  const searchUrl = env.AI_CHAT_SEARCH_URL?.trim() || DEFAULT_SEARCH_URL;
+  const searchTarget = resolveSearchTarget(env);
+  if (!searchTarget) {
+    return jsonResponse({ error: { message: 'AI chat search service is not configured.' } }, 503);
+  }
   const upstreamUrl = env.AI_CHAT_UPSTREAM_URL?.trim() || DEFAULT_UPSTREAM_URL;
   const model = env.AI_CHAT_MODEL?.trim() || DEFAULT_MODEL;
   const stream = body.stream !== false;
 
-  const documents = await fetchRetrievedDocuments(searchUrl, question.content);
+  const documents = await fetchRetrievedDocuments(searchTarget, question.content);
+  if (searchTarget.mode === 'cloudflare-rest' && !documents) {
+    // Do not retry via the public endpoint or pay for an ungrounded answer.
+    return jsonResponse({ error: { message: 'Archive search is temporarily unavailable.' } }, 502);
+  }
   const upstreamMessages: ChatMessage[] = [
     { role: 'system', content: SYSTEM_PROMPT },
     { role: 'user', content: buildContextPrompt(documents) },
