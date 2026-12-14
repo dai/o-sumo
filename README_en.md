@@ -120,7 +120,7 @@ Search and query-time grounding are permitted; model training is not (`search=ye
 | --- | --- |
 | Discover APIs | [Public JSON API guide](https://osada.us/agents/en#api) |
 | Query banzuke, torikumi, and rikishi with tools | [Sumo data MCP integration kit](https://github.com/dai/o-sumo/tree/main/mcp) |
-| Search articles and profiles in natural language | [AI Search MCP guide](https://osada.us/agents/en#search) |
+| Search articles and profiles in natural language | [Website AI chat guide](https://osada.us/agents/en#search) |
 | Learn data access and page URL resolution | [Agent Skills guide](https://osada.us/agents/en#skills) |
 | Check authentication | [Usage and authentication guide](https://osada.us/agents/en#policy) |
 | Check coverage and operations | [Agent guide](https://github.com/dai/o-sumo/blob/main/docs/agent-ready.md) |
@@ -135,7 +135,6 @@ Unsupported routes, including individual profile pages, fall back to HTML.
 The read-only sumo data server uses Streamable HTTP (`https://osada.us/mcp`) and exposes `search_rikishi`,
 `get_rikishi_profile`, `get_banzuke`, `get_torikumi`, and `list_basho`.
 The [client setup guide](./mcp/README.md#english) lists connection methods and labels developer templates.
-The AI Search endpoint exposes a `search` tool for natural-language queries.
 
 ```bash
 curl -fsS https://osada.us/.well-known/agent-skills/index.json
@@ -174,9 +173,8 @@ the remote MCP endpoints above. The A2A card is for discovery; task operations a
 - Unpublished days remain available as `pending` pages with empty-state messaging
 - The current basho month key is derived dynamically from generated data in `app/lib/torikumi-data.ts`; past basho are resolved from `ARCHIVE_ROUTE_INDEX` in `app/lib/archive-route-index.generated.ts`, which is generated from `/api/v1/archive/{YYYYMM}.json`
 - Homepage **Latest News** shows Japan Sumo Association announcements and links out to dmenu Sports for sumo news
-- Header **site search** (`app/components/SiteSearch.tsx`) queries the public Cloudflare AI Search endpoint so articles and profiles can be found in natural language
 - Homepage **Kimarite** card links to the `/kimarite` index page that lists all 82 winning techniques, grouped by category with bilingual Japanese/English commentary
-- **Site search and AI chat**: site search calls Cloudflare AI Search (`https://ask.osada.us/`) directly from the browser, with `/stats` reporting of search terms and clicks disabled. The chat bubble calls a same-origin Pages Function (`/api/ai-chat/chat/completions`). It searches public content using only the latest question, without query rewriting, then sends up to five excerpts and recent messages to MiniMax (`MiniMax-M4` by default) to generate the reply. See the [privacy policy](https://osada.us/privacy/) for how this data is handled
+- **AI chat**: use the chat bubble to ask about the archive. The same-origin Pages Function (`/api/ai-chat/chat/completions`) sends only the latest question to Cloudflare AI Search and up to five public excerpts plus bounded recent messages to MiniMax (`MiniMax-M4` by default). Links to retrieved archive pages appear below the reply when available. See the [privacy policy](https://osada.us/privacy/) for data handling
 - News JSON is regenerated automatically by the `news-feed-update` GitHub Actions workflow via the Python scraper (`/api/v1/news.json`)
 - Stories are managed as Japanese Markdown posts in `blog/posts/*.md`. Run `npm run blog:build` to generate the standalone `blog.osada.us` output in `dist-blog/` and refresh `/api/v1/blog.json` for homepage integration
 - Four WebMCP tools (`search_rikishi`, `list_basho`, `get_banzuke_for_month`, `get_torikumi_for_day`) are exposed for AI agents running in supported browsers (prefers `document.modelContext.registerTool` from the W3C Draft, falls back to `navigator.modelContext.registerTool`)
@@ -485,10 +483,9 @@ GitHub Actions (`.github/workflows/ci.yml`) runs the following on pull requests 
 - `app/components/MonomosuSection.tsx`: standalone "Have Your Say" section on homepage (visible h2 + zabuton reaction + textarea drawer + nested `GreetingSection`)
 - `app/components/KimariteCard.tsx`: homepage kimarite entry card
 - `app/components/WebMcpProvider.tsx`: WebMCP tool registration (prefers `document.modelContext.registerTool`)
-- `app/components/SiteSearch.tsx`: site search modal (Cloudflare AI Search `<search-modal-snippet>`)
 - `app/components/AiSearchChatBubble.tsx`: AI chat bubble (Cloudflare AI Search `<chat-bubble-snippet>`)
-- `app/lib/ai-search.ts`: site search (`https://ask.osada.us/`) and chat (`/api/ai-chat`) endpoints and chat translations
-- `functions/api/ai-chat/chat/completions.ts`: chat retrieval and answer generation. Requests are limited to 256 KiB and the latest question to 2,000 characters. The generator receives up to 10 messages including the question, 12,000 conversation characters in total, and a generation limit of 2,048 tokens per reply. See [configuration and retrieval details](docs/agent-ready.md#site-search-and-ai-chat)
+- `app/lib/ai-search.ts`: chat endpoint prefix and translations
+- `functions/api/ai-chat/chat/completions.ts`: chat retrieval and answer generation. Requests are limited to 256 KiB and the latest question to 2,000 characters. The generator receives up to 10 messages including the question, 12,000 conversation characters in total, and a generation limit of 2,048 tokens per reply. See [configuration and retrieval details](docs/agent-ready.md#ai-chat)
 - `app/components/PrimaryNavigation.tsx`: primary navigation
 - `app/lib/archives-data.ts`: past basho dataset
 - `app/lib/torikumi-routes.ts`: month-key URL resolution and navigation
@@ -510,7 +507,6 @@ GitHub Actions (`.github/workflows/ci.yml`) runs the following on pull requests 
 - `app/lib/march2026-*.ts` / `app/lib/may2026-*.ts`: immutable March and May 2026 snapshots
 - `app/lib/blog-build.ts`: static HTML, RSS, and sitemap generation for Stories
 - `app/lib/agent-skills.ts`: Agent Skills Index metadata
-- `app/lib/ai-search.ts` / `app/components/SiteSearch.tsx`: header site search (Cloudflare AI Search)
 - `app/lib/seo-noscript.ts`: body markup served to crawlers
 - `app/lib/web-bot-auth/`: Web Bot Auth (RFC 9421) signing
 - `functions/_middleware.ts`: Markdown negotiation, SEO / OGP metadata, 410 and 308 handling

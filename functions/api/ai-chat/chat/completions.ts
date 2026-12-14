@@ -1,6 +1,6 @@
 import type { PagesFunction } from '@cloudflare/workers-types';
+import { appendSourcesToJson, appendSourcesToStream, archiveSourceMarkdown, archiveSourceUrl } from '../../../lib/ai-chat-sources';
 
-const DEFAULT_SEARCH_URL = 'https://ask.osada.us/search';
 // The Pages Workers AI binding's legacy search addresses instances in the default namespace.
 const CHAT_SEARCH_INSTANCE = 'rebuilt';
 const DEFAULT_UPSTREAM_URL = 'https://api.minimax.io/v1/chat/completions';
@@ -34,7 +34,6 @@ export interface AiChatEnv {
   MINIMAX_API_KEY?: string;
   AI_CHAT_UPSTREAM_URL?: string;
   AI_CHAT_MODEL?: string;
-  AI_CHAT_SEARCH_URL?: string;
   AI_CHAT_SEARCH_MODE?: string;
   AI_CHAT_SEARCH?: PagesAiSearch;
   AI_CHAT_PREVIEW_HOST?: string;
@@ -52,15 +51,10 @@ interface ChatMessage {
 interface SearchDocument {
   name: string;
   text: string;
+  url?: string;
 }
 
-type SearchTarget =
-  | { mode: 'public'; url: string }
-  | { mode: 'cloudflare-binding'; binding: PagesAiSearch };
-
-type SearchFailure = {
-  stage: 'fetch' | 'http' | 'response' | 'binding' | 'empty';
-};
+type SearchFailure = { stage: 'response' | 'binding' | 'empty' };
 
 type SearchResult = { documents: SearchDocument[] } | { failure: SearchFailure };
 
@@ -249,15 +243,6 @@ function boundedHistory(question: ChatMessage, previous: ChatMessage[], question
   return newestFirst.reverse();
 }
 
-function resolveSearchTarget(env: AiChatEnv): SearchTarget | undefined {
-  const mode = env.AI_CHAT_SEARCH_MODE?.trim() || 'public';
-  if (mode === 'public') {
-    return { mode, url: env.AI_CHAT_SEARCH_URL?.trim() || DEFAULT_SEARCH_URL };
-  }
-  if (mode !== 'cloudflare-binding' || typeof env.AI_CHAT_SEARCH?.autorag !== 'function') return undefined;
-  return { mode, binding: env.AI_CHAT_SEARCH };
-}
-
 async function searchBoundArchive(binding: PagesAiSearch, query: string): Promise<SearchResult> {
   let payload: unknown;
   try {
@@ -280,62 +265,20 @@ async function searchBoundArchive(binding: PagesAiSearch, query: string): Promis
         ? [takeCharacters(part.text, MAX_CHUNK_CHARS)] : [],
     ).join('\n');
     if (!text) return [];
-    const name = typeof item.filename === 'string' ? item.filename.trim() : '';
+    const attributes = isRecord(item.attributes) ? item.attributes : {};
+    const name = [attributes.title, item.filename].find(
+      (value): value is string => typeof value === 'string' && Boolean(value.trim()),
+    );
     return [{
-      name: takeCharacters(name || 'document-' + (index + 1), MAX_DOCUMENT_NAME_CHARS),
+      name: takeCharacters(name?.trim() || 'document-' + (index + 1), MAX_DOCUMENT_NAME_CHARS),
       text: takeCharacters(text, MAX_CHUNK_CHARS),
+      url: archiveSourceUrl(attributes.url) ?? archiveSourceUrl(item.filename),
     }];
   });
   return documents.length ? { documents } : { failure: { stage: 'empty' } };
 }
 
-async function fetchRetrievedDocuments(target: SearchTarget, query: string): Promise<SearchResult> {
-  if (target.mode === 'cloudflare-binding') return searchBoundArchive(target.binding, query);
-  try {
-    const options: RequestInit = {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        query: takeCharacters(query, MAX_QUERY_LENGTH),
-        ai_search_options: {
-          retrieval: {
-            retrieval_type: 'hybrid',
-            max_num_results: MAX_SEARCH_RESULTS,
-          },
-        },
-      }),
-    };
-    const response = await fetch(target.url, options);
-    if (!response.ok) return { failure: { stage: 'http' } };
-    const payload: unknown = await response.json().catch(() => undefined);
-    const invalid: SearchResult = { failure: { stage: 'response' } };
-    if (!isRecord(payload) || payload.success !== true || !isRecord(payload.result)) return invalid;
-    const { chunks } = payload.result;
-    if (!Array.isArray(chunks)) return invalid;
-    const documents = chunks.slice(0, MAX_SEARCH_RESULTS).flatMap((chunk: unknown, index): SearchDocument[] => {
-      if (!isRecord(chunk) || typeof chunk.text !== 'string' || !chunk.text.trim()) return [];
-      const item = isRecord(chunk.item) ? chunk.item : {};
-      const title = isRecord(item.metadata) ? item.metadata.title : undefined;
-      const name = [title, item.key].find((value): value is string => typeof value === 'string' && Boolean(value.trim()));
-      return [{
-        name: takeCharacters(name?.trim() || 'document-' + (index + 1), MAX_DOCUMENT_NAME_CHARS),
-        text: takeCharacters(chunk.text, MAX_CHUNK_CHARS),
-      }];
-    });
-    return { documents };
-  } catch {
-    return { failure: { stage: 'fetch' } };
-  }
-}
-
-function buildContextPrompt(chunks: SearchDocument[] | undefined): string {
-  if (!chunks) {
-    return 'The archive search is unavailable. Say that you cannot verify the answer from the archive right now.';
-  }
-  if (chunks.length === 0) {
-    return 'No relevant documents were found in the archive for this query. State clearly if you cannot confirm the details from the archive.';
-  }
-
+function buildContextPrompt(chunks: SearchDocument[]): string {
   const formatted = chunks
     .map(({ name, text }) => `<document name="${name}">\n${text}\n</document>`)
     .join('\n\n');
@@ -384,16 +327,16 @@ export const onRequestPost: PagesFunction<AiChatEnv> = async (context) => {
   }
   const history = boundedHistory(question, previous, questionLength);
 
-  const searchTarget = resolveSearchTarget(env);
-  if (!searchTarget) {
+  const binding = env.AI_CHAT_SEARCH;
+  if (env.AI_CHAT_SEARCH_MODE?.trim() !== 'cloudflare-binding' || typeof binding?.autorag !== 'function') {
     return jsonResponse({ error: { message: 'AI chat search service is not configured.' } }, 503);
   }
   const upstreamUrl = env.AI_CHAT_UPSTREAM_URL?.trim() || DEFAULT_UPSTREAM_URL;
   const model = env.AI_CHAT_MODEL?.trim() || DEFAULT_MODEL;
   const stream = body.stream !== false;
 
-  const retrieval = await fetchRetrievedDocuments(searchTarget, question.content);
-  if (searchTarget.mode === 'cloudflare-binding' && 'failure' in retrieval) {
+  const retrieval = await searchBoundArchive(binding, question.content);
+  if ('failure' in retrieval) {
     // Do not retry via the public endpoint or pay for an ungrounded answer.
     return jsonResponse({
       error: {
@@ -403,7 +346,7 @@ export const onRequestPost: PagesFunction<AiChatEnv> = async (context) => {
       },
     }, 502);
   }
-  const documents = 'documents' in retrieval ? retrieval.documents : undefined;
+  const documents = retrieval.documents;
   const upstreamMessages: ChatMessage[] = [
     { role: 'system', content: SYSTEM_PROMPT },
     { role: 'user', content: buildContextPrompt(documents) },
@@ -461,8 +404,9 @@ export const onRequestPost: PagesFunction<AiChatEnv> = async (context) => {
     );
   }
 
+  const sources = archiveSourceMarkdown(documents);
   if (stream && upstreamResponse.body) {
-    return new Response(upstreamResponse.body, {
+    return new Response(appendSourcesToStream(upstreamResponse.body, sources), {
       status: 200,
       headers: {
         'Content-Type': 'text/event-stream; charset=utf-8',
@@ -472,7 +416,7 @@ export const onRequestPost: PagesFunction<AiChatEnv> = async (context) => {
     });
   }
 
-  const data = await upstreamResponse.text();
+  const data = appendSourcesToJson(await upstreamResponse.text(), sources);
   return new Response(data, {
     status: 200,
     headers: {

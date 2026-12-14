@@ -19,7 +19,7 @@
   <p><a href="/">o-sumo ホーム</a> · <a href="/agents/en" lang="en">English</a></p>
   <main>
     <h1>AIで大相撲データを調べる</h1>
-    <p>番付、取組、力士を調べるなら<a href="#mcp">相撲データ用MCP</a>、記事やプロフィールを探すなら<a href="#search">AI Search MCP</a>を使います。データをプログラムから取得するには<a href="#api">公開JSON API</a>を使えます。</p>
+    <p>番付、取組、力士を調べるなら<a href="#mcp">相撲データ用MCP</a>、アーカイブの内容については<a href="#search">サイトのAIチャット</a>で質問できます。データをプログラムから取得するには<a href="#api">公開JSON API</a>を使えます。</p>
     <section id="mcp">
       <h2>相撲データ用MCPを使う</h2>
       <p>リモートMCPに対応したクライアントに <code>https://osada.us/mcp</code> を登録します。接続方式はStreamable HTTPです。読み取り専用で、o-sumoへのログインやAPIキーは不要です。</p>
@@ -33,8 +33,8 @@
       <p>取組を調べるときは日付と「予定」か「結果」を指定します。未発表の取組は更新待ちと表示されることがあります。未収録の日付ではデータなしが返ります。</p>
     </section>
     <section id="search">
-      <h2>AI Search MCPで記事を探す</h2>
-      <p><code>https://ask.osada.us/mcp</code> を登録すると、<code>search</code> ツールで記事やプロフィールの候補を探せます。候補の出典を開き、番付や勝敗は相撲データ用MCPで確認してください。</p>
+      <h2>ウェブサイトのAIチャット</h2>
+      <p>サイトの内容を質問するには、<a href="/">o-sumo</a> の右下にあるチャットを使ってください。エージェントが番付・取組・力士データを取得する場合は、引き続き上記の縦綱 MCP または公開 API を利用できます。</p>
     </section>
     <section id="api">
       <h2>公開JSON API</h2>

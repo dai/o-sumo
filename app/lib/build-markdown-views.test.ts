@@ -58,24 +58,22 @@ describe('buildMarkdownPages', () => {
     expect(kimarite!.content).toMatch(/\*\*寄り切り\*\*/);
   });
 
-  it('mirrors the AI Search disclosure of the privacy page', () => {
-    const pages = buildMarkdownPages(publicDir, resolve(process.cwd(), 'dist'));
-    const privacy = pages.find((page) => page.outDir === 'privacy/');
-    expect(privacy).toBeDefined();
+  it('mirrors the bilingual AI chat disclosure without advertising retired search', () => {
+    const privacy = buildMarkdownPages(publicDir, resolve(process.cwd(), 'dist'))
+      .find((page) => page.outDir === 'privacy/')?.content ?? '';
 
-    expect(privacy!.content).toContain('検索語・質問・会話履歴を Cloudflare AI Search（https://ask.osada.us）へ送信します');
-    expect(privacy!.content).toContain('運営者は検索語や会話履歴を保存しません');
-    expect(privacy!.content).toContain('利用統計（/stats）へ送信する機能は無効化しています');
-    expect(privacy!.content).toContain('ブラウザー内の保存領域（localStorage）に保存されることがあります');
-    expect(privacy!.content).toContain('この処理には Cloudflare のポリシーが適用されます');
-    expect(privacy!.content).toContain('最終更新日：2026年12月8日');
+    expect(privacy).toContain('検索には最新の質問だけを Cloudflare AI Search に送ります');
+    expect(privacy).toContain('直近の会話（最大10件、長い履歴は一部のみ）');
+    expect(privacy).toContain('チャットの履歴は、ブラウザー内の保存領域（localStorage）');
+    expect(privacy).toContain('サイトのデータベースに保存する機能を設けていません');
+    expect(privacy).toContain('最終更新日：2026年12月14日');
 
-    expect(privacy!.content).toContain('search terms, questions, and conversation history you enter to Cloudflare AI Search (https://ask.osada.us)');
-    expect(privacy!.content).toContain('The operator does not store search terms or conversation history.');
-    expect(privacy!.content).toContain('usage statistics (/stats) is disabled');
-    expect(privacy!.content).toContain('Site search and AI chat history may be stored in your browser storage (localStorage).');
-    expect(privacy!.content).toContain("Cloudflare's privacy policy applies to that processing.");
-    expect(privacy!.content).toContain('Last updated: December 8, 2026');
+    expect(privacy).toContain('It sends only the latest question to Cloudflare AI Search for retrieval.');
+    expect(privacy).toContain('it sends up to 10 recent messages');
+    expect(privacy).toContain('AI chat history may be stored in your browser storage (localStorage).');
+    expect(privacy).toContain('Last updated: December 14, 2026');
+    expect(privacy).toContain('(https://platform.minimax.io/protocol/privacy-policy)');
+    expect(privacy).not.toContain('ask.osada.us');
   });
 
   it('includes per-day torikumi links for the current basho', () => {

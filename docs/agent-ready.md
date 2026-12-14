@@ -18,7 +18,7 @@ For setup and example requests, use the public agent guide in [Japanese](https:/
 | --- | --- |
 | `/.well-known/api-catalog` | RFC 9727 linkset pointing at the public JSON APIs (banzuke, torikumi, rikishi, gyoji, yobidashi). |
 | `/.well-known/oauth-protected-resource` | RFC 9728 resource metadata identifying the public JSON API and its documentation. Returns five keys — `{ resource, authorization_servers, bearer_methods_supported, scopes_supported, resource_documentation }` — and points agents at `/auth.md` for the metadata-only `agent_auth` declaration. The public APIs require no token. |
-| `/mcp/server-card`, `/.well-known/mcp/server-card.json` | MCP Server Card (SEP-2127). Advertises the structured MCP endpoint only: `remotes` holds a single entry, `https://osada.us/mcp`. The AI Search server is advertised separately in `/.well-known/ai-catalog.json`. The Pages Function serves the canonical card. `mcpServerCardPlugin` sets the built mirror’s top-level `version` from `package.json`. |
+| `/mcp/server-card`, `/.well-known/mcp/server-card.json` | MCP Server Card (SEP-2127). Advertises the structured MCP endpoint only: `remotes` holds a single entry, `https://osada.us/mcp`. The catalog advertises the same structured MCP server card. The Pages Function serves the canonical card. `mcpServerCardPlugin` sets the built mirror’s top-level `version` from `package.json`. |
 | `/mcp` | Streamable HTTP Model Context Protocol (MCP) server endpoint. Exposes 5 read-only Grand Sumo tools (`search_rikishi`, `get_rikishi_profile`, `get_banzuke`, `get_torikumi`, `list_basho`). Stateless: no `Mcp-Session-Id`. `GET /mcp` serves the landing page with `200` when `Accept` includes `text/html`, and answers `405` otherwise. Plain POSTs are served on the 2025-era protocol revisions — `initialize` negotiates at most `2025-11-25` (a client that asks for `2026-07-28` is answered with `2025-11-25`), and a `server/discover` probe returns `-32601 Method not found`. |
 | `/.well-known/agent-card.json` | A2A Agent Card (A2A Protocol v1.0.0 §4.4.1). Published for discovery only — `supportedInterfaces` is non-empty (HTTP+JSON pointing at `/a2a`), but the A2A endpoint returns `-32601 Method not found` for every method because o-sumo has no task state. `skills[]` is derived from `SKILL_MANIFEST` (`app/lib/agent-skills.ts`) via `mapSkillEntryToA2aSkill()` at build time, and `version` is synchronized with `package.json` via `vite.config.ts` (`a2aAgentCardPlugin`). The `capabilities.extensions` array declares the AP2 (Agent Payments Protocol) extension with `params.roles = ["merchant"]` and `required: true` — merchant agents should mark it as required per the AP2 spec. See [docs/agent-card.md](agent-card.md) for the discovery posture. |
 | `/.well-known/agent-skills/index.json` | Agent Skills index (RFC v0.2.0). Lists the skills published under `.well-known/agent-skills/`. Generated at build time by `vite.config.ts` (`agentSkillsPlugin`); each entry carries `type: "skill-md"` and `digest: "sha256:{hex}"`. |
@@ -99,11 +99,12 @@ Browser WebMCP, described below, is separate.
 
 ## MCP Servers
 
-The [MCP Registry manifest](../mcp/server.json) is versioned separately and describes only the structured server. The MCP Server Card's `remotes` array lists only the structured server too (`https://osada.us/mcp`); the AI Search server is advertised as a separate server in `/.well-known/ai-catalog.json` (`urn:air:osada.us:mcp:ai-search`, `url: https://ask.osada.us/mcp`, `type: application/json`) and in this document. Public JSON files under `/api/v1/` are available anonymously. The directory endpoints `/api` and `/api/v1` always answer with an x402 402 response and never serve content; use `/.well-known/api-catalog` for the endpoint list.
+The [MCP Registry manifest](../mcp/server.json), MCP Server Card and
+`/.well-known/ai-catalog.json` advertise the same structured server. Public JSON files under
+`/api/v1/` are available anonymously. The directory endpoints `/api` and `/api/v1`
+always answer with an x402 402 response; see `/.well-known/api-catalog` for the endpoint list.
 
-o-sumo exposes two complementary Model Context Protocol (MCP) Streamable HTTP endpoints:
-
-### 1. Structured Sumo Data Server (`https://osada.us/mcp`)
+### Structured Sumo Data Server (`https://osada.us/mcp`)
 
 Stateless, read-only MCP server running on Cloudflare Pages Functions (`@modelcontextprotocol/server`). Ideal for precise, deterministic data queries:
 
@@ -129,49 +130,29 @@ Stateless, read-only MCP server running on Cloudflare Pages Functions (`@modelco
   - The counters are not atomic and are split per data center, so the limits are a coarse stop-gap that keeps the order of magnitude in check, not an exact enforcement.
 - **Claude Code**: install the plugin with `claude plugin marketplace add dai/o-sumo` and `claude plugin install o-sumo@osada`. See [the plugin README](../mcp/claude-code/README.md).
 
-### 2. Semantic AI Search Server (`https://ask.osada.us/mcp`)
+## AI chat
 
-Cloudflare AI Search managed MCP endpoint. Ideal for natural language, fuzzy, or exploratory queries across articles, profiles, and historical records:
+The chat bubble posts to the same-origin Pages Function at `/api/ai-chat/chat/completions`.
+The function uses the [Pages Workers AI binding](https://developers.cloudflare.com/pages/functions/bindings/#workers-ai)
+and [its compatible search API](https://developers.cloudflare.com/ai-search/api/migration/workers-binding-legacy/)
+to query only `default/rebuilt`. It takes no Cloudflare API token and has no public-search fallback.
+The header search modal and separate semantic search MCP are not part of this design.
+The five-tool Tatezuna MCP and public JSON APIs are separate and unchanged.
 
-- **Endpoint**: `POST https://ask.osada.us/mcp`
-- **Tool exposed**:
-  1. `search` — natural language semantic / hybrid search returning ranked text chunks and source URLs.
+- Only the first 500 characters of the latest question go to AI Search. The search call is limited to five results, with query rewriting and reranking off. The server keeps up to five 2,400-character excerpts and sends them to MiniMax with up to ten recent messages within a 12,000-character conversation budget.
+- The function rejects bodies over 256 KiB and questions over 2,000 characters. It sends at most 2,048 completion tokens, with low reasoning effort for MiniMax-M4. This limits an individual answer, not total spending.
+- The server adds links to retrieved pages after a successful answer, not links generated by the model. Only canonical same-site HTTPS archive paths are accepted. Retrieved links help readers check an answer; they do not claim that every linked page supports every sentence.
+- Set the existing `MINIMAX_API_KEY` as a server-side Pages secret in Production. The defaults are `MiniMax-M4` and `https://api.minimax.io/v1/chat/completions`; optional overrides are `AI_CHAT_MODEL` and `AI_CHAT_UPSTREAM_URL`. For an authenticated Cloudflare AI Gateway URL, set the optional `CF_AIG_TOKEN` secret. See the [privacy policy](https://osada.us/privacy/).
 
-Only the structured endpoint appears in the Server Card's `remotes` array. Both endpoints are listed in `/.well-known/ai-catalog.json`, and the AI Search entry there points at the endpoint itself (`url: https://ask.osada.us/mcp`, `type: application/json`) rather than at a Server Card.
+### Preview and cutover
 
-## Site search and AI chat
+1. In **Pages → o-sumo → Preview**, add a Workers AI binding named `AI_CHAT_SEARCH` and set `AI_CHAT_SEARCH_MODE=cloudflare-binding`. Set `AI_CHAT_PREVIEW_HOST` to the exact branch alias (no scheme or path). Use separate encrypted `AI_CHAT_PREVIEW_ACCESS_TOKEN` (random 32 bytes, hex) and `AI_CHAT_PREVIEW_MINIMAX_KEY`. Never place a test token in a URL or client build.
+2. Redeploy. The page must still return 200 for a signed-out visitor and the configured branch's chat API must return 401 without a token. From a controlled test client, use the preview Bearer token to check Japanese and English answers against a known profile, including a romanized-only query. Verify that a returned link opens the intended o-sumo page. Preview credentials must not reach the providers unless they are the separate generation credential.
+3. Configure the same Workers AI binding and search mode in **Production** with its existing MiniMax secret **before merging the retirement change**. Deploy and verify the served site no longer needs the public search origin: the chat answers with a usable source link, the header search is absent, the catalog no longer advertises the extra MCP, and `https://osada.us/mcp` still lists all five tools. If the binding is missing, the new chat route returns 503 without calling MiniMax.
+4. Only after those checks, disable public search, chat completions and MCP on `ask.osada.us`, and also disable or verify retirement of the instance's default public hostname. Keep the `default/rebuilt` instance, data source and sync settings. Check whether `/.well-known/search` is linked to `sfa_final`; the zone's [Search for Agents](https://developers.cloudflare.com/ai-search/how-to/search-for-agents/) metadata is separate from Pages and can keep advertising it after a Pages deploy. Retire that entry separately once its served hostname and impact are verified.
+5. Pause indexing on `sfa_final` only after verifying it serves no remaining path. Validate the chat and Tatezuna again, and observe through at least one prior scheduled sync window. Deletion of the duplicate instance and the empty `27` namespace is a separate step after verification, not a Preview action.
 
-The site search modal (`app/components/SiteSearch.tsx`) queries `https://ask.osada.us/` from the browser. The chat bubble (`app/components/AiSearchChatBubble.tsx`) instead posts to the same-origin Pages Function at `/api/ai-chat/chat/completions`, which retrieves excerpts from Cloudflare AI Search and calls MiniMax to generate the reply. The per-instance UUID host is no longer used.
-
-- The search modal sets `disable-analytics="true"`, so the snippet does not post search terms and clicks to `/stats`, and `request-options='{"body":{"ai_search_options":{"retrieval":{"retrieval_type":"hybrid"}}}}'`, which the snippet deep-merges into its default request body.
-- The chat bubble disables query rewrite. Only the first 500 characters of the latest question go to AI Search, with hybrid retrieval and `ai_search_options.retrieval.max_num_results: 5`. The server keeps at most five excerpts, each at most 2,400 characters. The model receives those excerpts with up to ten recent messages including the question, within a 12,000-character conversation budget.
-- The function rejects bodies over 256 KiB and questions over 2,000 characters before calling either service. It sends at most 2,048 `max_completion_tokens` to MiniMax, with low reasoning effort for MiniMax-M4. This is a per-reply generation limit, not a spending cap.
-- Configure `MINIMAX_API_KEY` as a server-side Pages secret. The defaults are `MiniMax-M4`, `https://api.minimax.io/v1/chat/completions`, and `https://ask.osada.us/search`; override them with `AI_CHAT_MODEL`, `AI_CHAT_UPSTREAM_URL`, and `AI_CHAT_SEARCH_URL`. For an authenticated Cloudflare AI Gateway URL, set the optional `CF_AIG_TOKEN` secret. See the [privacy policy](https://osada.us/privacy/) for the processing and disclosure details.
-- The CSP in `public/_headers` is Report-Only; its `connect-src` no longer lists a per-instance UUID host, and `https://ask.osada.us` is the only AI Search origin in it.
-- Library constraints (`@cloudflare/ai-search-snippet` 0.0.43): the snippets have no request timeout, so an unresponsive endpoint keeps the loading state, and error text is the library's internal message. Chat answers do not expose their source chunks, so the chat empty state points readers at site search instead.
-
-### Preview the chat-only connection to AI Search
-
-The existing public search remains the default during migration. In the **Cloudflare Pages Preview** environment, add a [Workers AI binding](https://developers.cloudflare.com/pages/functions/bindings/#workers-ai) named `AI_CHAT_SEARCH`, then set:
-
-| Name | Value |
-| --- | --- |
-| `AI_CHAT_SEARCH_MODE` | `cloudflare-binding` |
-| `AI_CHAT_PREVIEW_HOST` | The exact branch alias shown under the Preview deployment, without the scheme or path. This must be a subdomain of `o-sumo.pages.dev`; the production host does not match. |
-| `AI_CHAT_PREVIEW_ACCESS_TOKEN` | A separate Pages secret used only to authenticate test requests. Generate a random 32-byte token (64 hex characters); do not use either provider credential here. |
-| `AI_CHAT_PREVIEW_MINIMAX_KEY` | A separate MiniMax test key stored as a Pages secret. Do not copy the production `MINIMAX_API_KEY` to Preview. |
-
-Redeploy the preview after configuring it. The Pages Function uses the [Cloudflare-supported Pages-compatible search binding](https://developers.cloudflare.com/ai-search/api/migration/workers-binding-legacy/) to call only `default/rebuilt`, without a REST API token or a new Worker. It ignores `AI_CHAT_SEARCH_URL` in this mode. Missing configuration, a failed search or an empty result stops the request, rather than retrying on the public URL or calling MiniMax without retrieved documents.
-
-The Preview site stays public; only requests to its chat completion route are gated. After redeploying, verify that an anonymous `POST /api/ai-chat/chat/completions` on the configured branch returns `401` before calling either provider. Test the same route in Japanese and English (for example, where 大の里 is from) by using `Authorization: Bearer <preview access token>` in a controlled test client. Do not put the token into the share URL, the web component, or any client build. Other branch and deployment URLs cannot use the test key. Public site search and the structured `https://osada.us/mcp` are unchanged.
-
-Check the answers against the profile. The existing chat component does not render clickable source links; verify those separately before retiring public search. Remove or revoke the short-lived test credentials after the test. No indexing jobs or Cloudflare instance changes are part of this preview.
-
-For rollback while the public endpoint still exists, unset `AI_CHAT_SEARCH_MODE` (or set it to `public`) and redeploy the affected Pages environment. That restores the existing `AI_CHAT_SEARCH_URL` behavior.
-
-## Search for Agents (zone setting)
-
-`https://osada.us/.well-known/search?q=` answers `404`: "Search for Agents" is enabled for the `osada.us` zone, but no AI Search instance is configured to serve that hostname. The zone setting still injects `agent:endpoint` (`https://osada.us/.well-known/search?q={query}`) and `agent:instructions` meta tags into every HTML page, including the `/mcp` landing page, so agents are pointed at a dead endpoint. Disabling Search for Agents for the zone is recommended and has not been done yet; agent-facing search is covered by `https://ask.osada.us/mcp` and the site search modal.
+If a rollout fails before shutting off the public endpoints, keep the old deployment and its endpoints available. Once they are off, roll back to a known working **binding-backed** deployment; an older public-URL build would also require deliberately re-enabling a public endpoint. No source/sync changes are needed for a rollback.
 
 ## WebMCP
 
@@ -352,4 +333,4 @@ following checks:
 - The DNS-AID record and DNSSEC configuration are zone-scoped and live in
   Cloudflare DNS, not in this repository.
 
-Last reviewed: 2026-12-08 (MCP Server Card remotes, protocol negotiation, Origin allowlist, rate limiting, browser-side AI Search, Search for Agents status).
+Last reviewed: 2026-12-14 (chat-only search configuration and retirement checklist).
