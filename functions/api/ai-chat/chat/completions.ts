@@ -1,8 +1,8 @@
 import type { PagesFunction } from '@cloudflare/workers-types';
 
 const DEFAULT_SEARCH_URL = 'https://ask.osada.us/search';
-const CLOUDFLARE_API_ORIGIN = 'https://api.cloudflare.com';
-const CHAT_SEARCH_INSTANCE_PATH = 'ai-search/namespaces/default/instances/rebuilt/search';
+// The Pages Workers AI binding's legacy search addresses instances in the default namespace.
+const CHAT_SEARCH_INSTANCE = 'rebuilt';
 const DEFAULT_UPSTREAM_URL = 'https://api.minimax.io/v1/chat/completions';
 const DEFAULT_MODEL = 'MiniMax-M4';
 const DEFAULT_RATE_LIMIT_PER_MINUTE = 20;
@@ -19,14 +19,24 @@ const MAX_COMPLETION_TOKENS = 2048;
 const PAGES_PREVIEW_HOSTNAME = /^[a-z0-9-]+\.o-sumo\.pages\.dev$/;
 const PREVIEW_BEARER_PATTERN = /^[A-Za-z0-9_-]{32,128}$/;
 
+interface PagesAiSearch {
+  autorag(instance: string): {
+    search(options: {
+      query: string;
+      max_num_results: number;
+      rewrite_query: boolean;
+      reranking: { enabled: boolean };
+    }): Promise<unknown>;
+  };
+}
+
 export interface AiChatEnv {
   MINIMAX_API_KEY?: string;
   AI_CHAT_UPSTREAM_URL?: string;
   AI_CHAT_MODEL?: string;
   AI_CHAT_SEARCH_URL?: string;
   AI_CHAT_SEARCH_MODE?: string;
-  AI_CHAT_CF_ACCOUNT_ID?: string;
-  AI_CHAT_CF_SEARCH_TOKEN?: string;
+  AI_CHAT_SEARCH?: PagesAiSearch;
   AI_CHAT_PREVIEW_HOST?: string;
   AI_CHAT_PREVIEW_ACCESS_TOKEN?: string;
   AI_CHAT_PREVIEW_MINIMAX_KEY?: string;
@@ -46,12 +56,10 @@ interface SearchDocument {
 
 type SearchTarget =
   | { mode: 'public'; url: string }
-  | { mode: 'cloudflare-rest'; url: string; token: string };
+  | { mode: 'cloudflare-binding'; binding: PagesAiSearch };
 
 type SearchFailure = {
-  stage: 'fetch' | 'http' | 'response';
-  status?: number;
-  code?: number;
+  stage: 'fetch' | 'http' | 'response' | 'binding' | 'empty';
 };
 
 type SearchResult = { documents: SearchDocument[] } | { failure: SearchFailure };
@@ -160,7 +168,7 @@ async function resolveGenerationTarget(request: Request, env: AiChatEnv): Promis
   const previewHost = env.AI_CHAT_PREVIEW_HOST?.trim().toLowerCase();
   const previewAccessToken = env.AI_CHAT_PREVIEW_ACCESS_TOKEN?.trim();
   const previewGenerationKey = env.AI_CHAT_PREVIEW_MINIMAX_KEY?.trim();
-  const privateSearch = env.AI_CHAT_SEARCH_MODE?.trim() === 'cloudflare-rest';
+  const privateSearch = env.AI_CHAT_SEARCH_MODE?.trim() === 'cloudflare-binding';
   // A test key is never used on production or a custom domain, even if it is misconfigured there.
   if (PAGES_PREVIEW_HOSTNAME.test(hostname) &&
       (privateSearch || previewHost || previewAccessToken || previewGenerationKey)) {
@@ -246,25 +254,43 @@ function resolveSearchTarget(env: AiChatEnv): SearchTarget | undefined {
   if (mode === 'public') {
     return { mode, url: env.AI_CHAT_SEARCH_URL?.trim() || DEFAULT_SEARCH_URL };
   }
-  if (mode !== 'cloudflare-rest') return undefined;
-
-  const accountId = env.AI_CHAT_CF_ACCOUNT_ID?.trim();
-  const token = env.AI_CHAT_CF_SEARCH_TOKEN?.trim();
-  if (!accountId || !/^[0-9a-f]{32}$/i.test(accountId) || !token) return undefined;
-  return {
-    mode,
-    url: `${CLOUDFLARE_API_ORIGIN}/client/v4/accounts/${accountId}/${CHAT_SEARCH_INSTANCE_PATH}`,
-    token,
-  };
+  if (mode !== 'cloudflare-binding' || typeof env.AI_CHAT_SEARCH?.autorag !== 'function') return undefined;
+  return { mode, binding: env.AI_CHAT_SEARCH };
 }
 
-function cloudflareErrorCode(payload: unknown): number | undefined {
-  if (!isRecord(payload) || !Array.isArray(payload.errors) || !isRecord(payload.errors[0])) return undefined;
-  const { code } = payload.errors[0];
-  return typeof code === 'number' && Number.isSafeInteger(code) && code >= 0 && code <= 999_999 ? code : undefined;
+async function searchBoundArchive(binding: PagesAiSearch, query: string): Promise<SearchResult> {
+  let payload: unknown;
+  try {
+    payload = await binding.autorag(CHAT_SEARCH_INSTANCE).search({
+      query: takeCharacters(query, MAX_QUERY_LENGTH),
+      max_num_results: MAX_SEARCH_RESULTS,
+      rewrite_query: false,
+      reranking: { enabled: false },
+    });
+  } catch {
+    return { failure: { stage: 'binding' } };
+  }
+  if (!isRecord(payload) || !Array.isArray(payload.data)) {
+    return { failure: { stage: 'response' } };
+  }
+  const documents = payload.data.slice(0, MAX_SEARCH_RESULTS).flatMap((item: unknown, index): SearchDocument[] => {
+    if (!isRecord(item) || !Array.isArray(item.content)) return [];
+    const text = item.content.slice(0, MAX_SEARCH_RESULTS).flatMap((part: unknown): string[] =>
+      isRecord(part) && part.type === 'text' && typeof part.text === 'string' && part.text.trim()
+        ? [takeCharacters(part.text, MAX_CHUNK_CHARS)] : [],
+    ).join('\n');
+    if (!text) return [];
+    const name = typeof item.filename === 'string' ? item.filename.trim() : '';
+    return [{
+      name: takeCharacters(name || 'document-' + (index + 1), MAX_DOCUMENT_NAME_CHARS),
+      text: takeCharacters(text, MAX_CHUNK_CHARS),
+    }];
+  });
+  return documents.length ? { documents } : { failure: { stage: 'empty' } };
 }
 
 async function fetchRetrievedDocuments(target: SearchTarget, query: string): Promise<SearchResult> {
+  if (target.mode === 'cloudflare-binding') return searchBoundArchive(target.binding, query);
   try {
     const options: RequestInit = {
       method: 'POST',
@@ -279,25 +305,10 @@ async function fetchRetrievedDocuments(target: SearchTarget, query: string): Pro
         },
       }),
     };
-    if (target.mode === 'cloudflare-rest') {
-      options.headers = {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${target.token}`,
-      };
-      // The service credential must only go to the fixed Cloudflare API origin.
-      options.redirect = 'error';
-    }
     const response = await fetch(target.url, options);
-    if (!response.ok) {
-      const code = target.mode === 'cloudflare-rest'
-        ? cloudflareErrorCode(await response.json().catch(() => undefined))
-        : undefined;
-      return { failure: { stage: 'http', status: response.status, code } };
-    }
+    if (!response.ok) return { failure: { stage: 'http' } };
     const payload: unknown = await response.json().catch(() => undefined);
-    const invalid: SearchResult = {
-      failure: { stage: 'response', status: response.status, code: cloudflareErrorCode(payload) },
-    };
+    const invalid: SearchResult = { failure: { stage: 'response' } };
     if (!isRecord(payload) || payload.success !== true || !isRecord(payload.result)) return invalid;
     const { chunks } = payload.result;
     if (!Array.isArray(chunks)) return invalid;
@@ -382,7 +393,7 @@ export const onRequestPost: PagesFunction<AiChatEnv> = async (context) => {
   const stream = body.stream !== false;
 
   const retrieval = await fetchRetrievedDocuments(searchTarget, question.content);
-  if (searchTarget.mode === 'cloudflare-rest' && 'failure' in retrieval) {
+  if (searchTarget.mode === 'cloudflare-binding' && 'failure' in retrieval) {
     // Do not retry via the public endpoint or pay for an ungrounded answer.
     return jsonResponse({
       error: {

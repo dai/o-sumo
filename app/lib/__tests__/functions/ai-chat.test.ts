@@ -37,14 +37,16 @@ function searchResult(chunks: unknown[] = []): Response {
 }
 
 const defaultEnv: AiChatEnv = { MINIMAX_API_KEY: 'test-key' };
-const cfAccountId = 'a'.repeat(32);
-const privateSearchUrl = `https://api.cloudflare.com/client/v4/accounts/${cfAccountId}/ai-search/namespaces/default/instances/rebuilt/search`;
 const privateEnv: AiChatEnv = {
   ...defaultEnv,
-  AI_CHAT_SEARCH_MODE: 'cloudflare-rest',
-  AI_CHAT_CF_ACCOUNT_ID: cfAccountId,
-  AI_CHAT_CF_SEARCH_TOKEN: 'test-search-run-token',
+  AI_CHAT_SEARCH_MODE: 'cloudflare-binding',
+  AI_CHAT_SEARCH: { autorag: () => ({ search: async () => ({ data: [] }) }) },
 };
+
+function bindingResult(text: string) {
+  return { data: [{ filename: 'https://osada.us/rikishi/4227/', content: [{ type: 'text', text }] }] };
+}
+
 const previewHost = 'feat-chat-search-private-cutover.o-sumo.pages.dev';
 const previewToken = 'test-only-user-token-01234567890123456789';
 const lockedPreviewEnv: AiChatEnv = {
@@ -200,16 +202,12 @@ describe('ai-chat completions function', () => {
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
-  it('pins authenticated retrieval to default/rebuilt and sends only the latest question', async () => {
+  it('pins token-free retrieval to default/rebuilt and sends only the latest question', async () => {
     const source = 'Oonosato birthplace: Tsubata, Ishikawa.';
-    const fetchMock = vi.fn<typeof fetch>()
-      .mockImplementationOnce(async () => searchResult([{
-        text: source,
-        item: { key: 'https://osada.us/rikishi/4227/' },
-      }]))
-      .mockImplementationOnce(async () => Response.json({ choices: [] }));
+    const search = vi.fn(async () => bindingResult(source));
+    const autorag = vi.fn(() => ({ search }));
+    const fetchMock = vi.fn<typeof fetch>().mockImplementation(async () => Response.json({ choices: [] }));
     vi.stubGlobal('fetch', fetchMock);
-
     const response = await onRequestPost(contextFor(makePostRequest({
       messages: [
         { role: 'user', content: 'Previous question' },
@@ -217,35 +215,51 @@ describe('ai-chat completions function', () => {
         { role: 'user', content: 'Where is Oonosato from?' },
       ],
       stream: false,
-    }), { ...privateEnv, AI_CHAT_SEARCH_URL: 'https://example.invalid/search' }));
+    }), {
+      ...privateEnv,
+      AI_CHAT_SEARCH: { autorag },
+      AI_CHAT_SEARCH_URL: 'https://example.invalid/search',
+    }));
 
     expect(response.status).toBe(200);
-    expect(fetchMock).toHaveBeenCalledTimes(2);
-    expect(fetchMock).toHaveBeenNthCalledWith(1, privateSearchUrl, {
-      method: 'POST',
-      redirect: 'error',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: 'Bearer test-search-run-token',
-      },
-      body: JSON.stringify({
-        query: 'Where is Oonosato from?',
-        ai_search_options: { retrieval: { retrieval_type: 'hybrid', max_num_results: 5 } },
-      }),
+    expect(autorag).toHaveBeenCalledExactlyOnceWith('rebuilt');
+    expect(search).toHaveBeenCalledExactlyOnceWith({
+      query: 'Where is Oonosato from?', max_num_results: 5, rewrite_query: false, reranking: { enabled: false },
     });
-    const [minimaxUrl, minimaxOptions] = fetchMock.mock.calls[1]!;
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const [minimaxUrl, minimaxOptions] = fetchMock.mock.calls[0]!;
     expect(minimaxUrl).toBe('https://api.minimax.io/v1/chat/completions');
     expect(new Headers(minimaxOptions?.headers).get('authorization')).toBe('Bearer test-key');
     expect(minimaxOptions?.body).toContain(source);
-    expect(minimaxOptions?.body).not.toContain('test-search-run-token');
+  });
+
+  it('limits the bound search query, excerpt count and excerpt length', async () => {
+    const query = '𠮷'.repeat(520);
+    const data = Array.from({ length: 6 }, (_, i) => ({
+      filename: `record-${i + 1}`,
+      content: [{ type: 'text', text: '相'.repeat(2400) + 'too long' }],
+    }));
+    const search = vi.fn(async () => ({ data }));
+    const fetchMock = vi.fn<typeof fetch>().mockImplementation(async () => Response.json({ choices: [] }));
+    vi.stubGlobal('fetch', fetchMock);
+    const response = await onRequestPost(contextFor(makePostRequest({
+      messages: [{ role: 'user', content: query }],
+      stream: false,
+    }), { ...privateEnv, AI_CHAT_SEARCH: { autorag: () => ({ search }) } }));
+
+    expect(response.status).toBe(200);
+    expect(search).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ query: '𠮷'.repeat(500) }));
+    const prompt = JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body)).messages[1].content;
+    expect(prompt).toContain('record-5');
+    expect(prompt).not.toContain('record-6');
+    expect(prompt).not.toContain('too long');
   });
 
   it.each([
-    { AI_CHAT_CF_ACCOUNT_ID: undefined },
-    { AI_CHAT_CF_ACCOUNT_ID: 'invalid/path' },
-    { AI_CHAT_CF_SEARCH_TOKEN: ' ' },
+    { AI_CHAT_SEARCH: undefined },
+    { AI_CHAT_SEARCH_MODE: 'cloudflare-rest' },
     { AI_CHAT_SEARCH_MODE: 'misspelled-mode' },
-  ])('does not make upstream calls for invalid private search config: %j', async (override) => {
+  ])('does not call either provider with invalid private search config: %j', async (override) => {
     const fetchMock = vi.fn<typeof fetch>();
     vi.stubGlobal('fetch', fetchMock);
     const response = await onRequestPost(contextFor(
@@ -253,25 +267,26 @@ describe('ai-chat completions function', () => {
       { ...privateEnv, ...override },
     ));
     expect(response.status).toBe(503);
-    expect(await response.text()).not.toContain('test-search-run-token');
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
   it.each([
-    ['upstream denial', () => new Response('private search error detail', { status: 403 })],
-    ['invalid result envelope', () => Response.json({ success: true, result: {} })],
-    ['network error', () => { throw new Error('private search error detail'); }],
-  ] as const)('does not fall back to public search or generation after a private search %s', async (_, failure) => {
-    const fetchMock = vi.fn<typeof fetch>().mockImplementationOnce(async () => failure());
+    ['invalid response', () => ({ data: {} })],
+    ['empty response', () => ({ data: [{ content: [{ type: 'text', text: '  ' }] }] })],
+    ['missing results', () => ({ data: [] })],
+    ['binding error', () => { throw new Error('private search error detail'); }],
+  ] as const)('does not fall back to public search or call MiniMax after a private search %s', async (_, failure) => {
+    const search = vi.fn(async () => failure());
+    const fetchMock = vi.fn<typeof fetch>();
     vi.stubGlobal('fetch', fetchMock);
     const response = await onRequestPost(contextFor(
       makePostRequest({ messages: [{ role: 'user', content: '大の里は？' }] }),
-      privateEnv,
+      { ...privateEnv, AI_CHAT_SEARCH: { autorag: () => ({ search }) } },
     ));
     expect(response.status).toBe(502);
     expect(await response.text()).not.toContain('private search error detail');
-    expect(fetchMock).toHaveBeenCalledTimes(1);
-    expect(fetchMock.mock.calls[0]?.[0]).toBe(privateSearchUrl);
+    expect(search).toHaveBeenCalledTimes(1);
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 
   it('keeps the public override available for rollback without forwarding a token', async () => {
@@ -294,9 +309,13 @@ describe('ai-chat completions function', () => {
     async (token) => {
       const fetchMock = vi.fn<typeof fetch>();
       vi.stubGlobal('fetch', fetchMock);
-      const response = await onRequestPost(contextFor(makePreviewRequest(previewHost, token), lockedPreviewEnv));
+      const autorag = vi.fn(() => ({ search: async () => bindingResult('Never used') }));
+      const response = await onRequestPost(contextFor(makePreviewRequest(previewHost, token), {
+        ...lockedPreviewEnv, AI_CHAT_SEARCH: { autorag },
+      }));
       expect(response.status).toBe(401);
       expect(response.headers.get('WWW-Authenticate')).toContain('Bearer');
+      expect(autorag).not.toHaveBeenCalled();
       expect(fetchMock).not.toHaveBeenCalled();
     },
   );
@@ -323,52 +342,56 @@ describe('ai-chat completions function', () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it('streams an authorized Preview answer with separate credentials on each upstream', async () => {
+  it('streams an authorized Preview answer using only the Preview generation credential', async () => {
     const answer = 'data: {"choices":[{"index":0,"delta":{"content":"石川県津幡町です。"}}]}\n\ndata: [DONE]\n\n';
+    const search = vi.fn(async () => bindingResult('出身地：石川県津幡町'));
     const fetchMock = vi.fn<typeof fetch>()
-      .mockImplementationOnce(async () => searchResult([{ text: '出身地：石川県津幡町' }]))
       .mockImplementationOnce(async () => new Response(answer, { headers: { 'Content-Type': 'text/event-stream' } }));
     vi.stubGlobal('fetch', fetchMock);
-    const response = await onRequestPost(contextFor(makePreviewRequest(previewHost, previewToken), lockedPreviewEnv));
+    const response = await onRequestPost(contextFor(makePreviewRequest(previewHost, previewToken), {
+      ...lockedPreviewEnv, AI_CHAT_SEARCH: { autorag: () => ({ search }) },
+    }));
     expect(response.status).toBe(200);
     expect(await response.text()).toBe(answer);
-    const [search, generation] = fetchMock.mock.calls;
-    expect(search?.[0]).toBe(privateSearchUrl);
-    expect(new Headers(search?.[1]?.headers).get('Authorization')).toBe('Bearer test-search-run-token');
-    expect(new Headers(generation?.[1]?.headers).get('Authorization')).toBe('Bearer preview-generation-test-key');
-    expect(generation?.[1]?.body).toContain('出身地：石川県津幡町');
+    expect(search).toHaveBeenCalledTimes(1);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(new Headers(fetchMock.mock.calls[0]?.[1]?.headers).get('Authorization')).toBe('Bearer preview-generation-test-key');
+    expect(fetchMock.mock.calls[0]?.[1]?.body).toContain('出身地：石川県津幡町');
     expect(JSON.stringify(fetchMock.mock.calls)).not.toContain(previewToken);
   });
 
-  it('does not expose provider diagnostics through the Preview chat API', async () => {
+  it('does not expose diagnostics from the generation provider', async () => {
     vi.stubGlobal('fetch', vi.fn<typeof fetch>()
-      .mockImplementationOnce(async () => searchResult([{ text: '出身地：石川県津幡町' }]))
       .mockImplementationOnce(async () => new Response('provider diagnostic', { status: 403 })));
-    const response = await onRequestPost(contextFor(makePreviewRequest(previewHost, previewToken), lockedPreviewEnv));
+    const response = await onRequestPost(contextFor(makePreviewRequest(previewHost, previewToken), {
+      ...lockedPreviewEnv, AI_CHAT_SEARCH: { autorag: () => ({ search: async () => bindingResult('出身地：石川県津幡町') }) },
+    }));
     expect(response.status).toBe(502);
     expect(await response.text()).not.toContain('provider diagnostic');
   });
 
-  it('reports only bounded retrieval status fields to the authorized Preview tester', async () => {
-    const fetchMock = vi.fn<typeof fetch>().mockImplementation(async () => Response.json(
-      { success: false, errors: [{ code: 10000, message: 'provider error body should not escape' }] },
-      { status: 403 },
-    ));
+  it('reports only the retrieval stage to the authorized Preview tester', async () => {
+    const fetchMock = vi.fn<typeof fetch>();
     vi.stubGlobal('fetch', fetchMock);
-    const preview = await onRequestPost(contextFor(makePreviewRequest(previewHost, previewToken), lockedPreviewEnv));
+    const search = vi.fn(async () => { throw new Error('private provider body should not escape'); });
+    const AI_CHAT_SEARCH = { autorag: () => ({ search }) };
+    const preview = await onRequestPost(contextFor(makePreviewRequest(previewHost, previewToken), {
+      ...lockedPreviewEnv, AI_CHAT_SEARCH,
+    }));
     expect(preview.status).toBe(502);
     expect(await preview.json()).toEqual({
       error: {
         message: 'Archive search is temporarily unavailable.',
-        retrieval: { stage: 'http', status: 403, code: 10000 },
+        retrieval: { stage: 'binding' },
       },
     });
     const production = await onRequestPost(contextFor(makePostRequest({
       messages: [{ role: 'user', content: '大の里は？' }],
-    }), privateEnv));
+    }), { ...privateEnv, AI_CHAT_SEARCH }));
     expect(production.status).toBe(502);
     expect(await production.json()).toEqual({ error: { message: 'Archive search is temporarily unavailable.' } });
-    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(search).toHaveBeenCalledTimes(2);
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 
   it('keeps production on its existing generation key without requiring Preview auth', async () => {

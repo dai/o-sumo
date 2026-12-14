@@ -152,24 +152,22 @@ The site search modal (`app/components/SiteSearch.tsx`) queries `https://ask.osa
 
 ### Preview the chat-only connection to AI Search
 
-The existing public search remains the default during migration. In the **Cloudflare Pages Preview** environment, set:
+The existing public search remains the default during migration. In the **Cloudflare Pages Preview** environment, add a [Workers AI binding](https://developers.cloudflare.com/pages/functions/bindings/#workers-ai) named `AI_CHAT_SEARCH`, then set:
 
 | Name | Value |
 | --- | --- |
-| `AI_CHAT_SEARCH_MODE` | `cloudflare-rest` |
-| `AI_CHAT_CF_ACCOUNT_ID` | The Cloudflare account ID that contains `default/rebuilt` |
-| `AI_CHAT_CF_SEARCH_TOKEN` | A Pages secret scoped to that account with [`AI Search Run` permission](https://developers.cloudflare.com/api/ai-search/methods/search/). Do not grant edit access. |
+| `AI_CHAT_SEARCH_MODE` | `cloudflare-binding` |
 | `AI_CHAT_PREVIEW_HOST` | The exact branch alias shown under the Preview deployment, without the scheme or path. This must be a subdomain of `o-sumo.pages.dev`; the production host does not match. |
 | `AI_CHAT_PREVIEW_ACCESS_TOKEN` | A separate Pages secret used only to authenticate test requests. Generate a random 32-byte token (64 hex characters); do not use either provider credential here. |
 | `AI_CHAT_PREVIEW_MINIMAX_KEY` | A separate MiniMax test key stored as a Pages secret. Do not copy the production `MINIMAX_API_KEY` to Preview. |
 
-Redeploy the preview after configuring it. The Pages Function calls only `default/rebuilt` on Cloudflare's authenticated API; it ignores `AI_CHAT_SEARCH_URL` in this mode. A missing setting or a failed search request returns an error, rather than retrying on the public URL or calling MiniMax without a retrieval response.
+Redeploy the preview after configuring it. The Pages Function uses the [Cloudflare-supported Pages-compatible search binding](https://developers.cloudflare.com/ai-search/api/migration/workers-binding-legacy/) to call only `default/rebuilt`, without a REST API token or a new Worker. It ignores `AI_CHAT_SEARCH_URL` in this mode. Missing configuration, a failed search or an empty result stops the request, rather than retrying on the public URL or calling MiniMax without retrieved documents.
 
 The Preview site stays public; only requests to its chat completion route are gated. After redeploying, verify that an anonymous `POST /api/ai-chat/chat/completions` on the configured branch returns `401` before calling either provider. Test the same route in Japanese and English (for example, where 大の里 is from) by using `Authorization: Bearer <preview access token>` in a controlled test client. Do not put the token into the share URL, the web component, or any client build. Other branch and deployment URLs cannot use the test key. Public site search and the structured `https://osada.us/mcp` are unchanged.
 
 Check the answers against the profile. The existing chat component does not render clickable source links; verify those separately before retiring public search. Remove or revoke the short-lived test credentials after the test. No indexing jobs or Cloudflare instance changes are part of this preview.
 
-For rollback while the public endpoint still exists, unset `AI_CHAT_SEARCH_MODE` (or set it to `public`) and redeploy the affected Pages environment. That restores the existing `AI_CHAT_SEARCH_URL` behavior without sending the Cloudflare credential there.
+For rollback while the public endpoint still exists, unset `AI_CHAT_SEARCH_MODE` (or set it to `public`) and redeploy the affected Pages environment. That restores the existing `AI_CHAT_SEARCH_URL` behavior.
 
 ## Search for Agents (zone setting)
 
