@@ -70,7 +70,7 @@ describe('buildStaticHtmlViews', () => {
       expect(rikishiHtml).not.toContain('class="sr-only"');
       expect(rikishiHtml).toContain('石川県河北郡津幡町');
       expect(rikishiHtml).toContain('令和五年五月場所');
-      expect(rikishiHtml).toContain('201勝 72敗 26休');
+      expect(rikishiHtml).toContain('214勝 74敗 26休');
       expect(rikishiHtml).not.toContain('<noscript');
 
       const banzukeHtml = readFileSync(join(tempOut, '202611-banzuke/index.html'), 'utf8');

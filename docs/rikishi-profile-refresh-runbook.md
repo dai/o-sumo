@@ -52,7 +52,7 @@ $invalid = $matchupData.matchups | Where-Object {
 }
 if ($invalid) { throw 'matchup pair ordering or wins are invalid' }
 $representative = $matchupData.matchups | Where-Object { $_.rikishi1Id -eq 4230 -and $_.rikishi2Id -eq 4279 }
-if ($representative.rikishi1Wins -ne 1 -or $representative.rikishi2Wins -ne 5) { throw 'representative official matchup changed; inspect the source before publishing' }
+if ($representative.rikishi1Wins -ne 3 -or $representative.rikishi2Wins -ne 5) { throw 'representative official matchup changed; inspect the source before publishing' }
 ```
 
 代表値は固定仕様ではなく、生成時点の公式プロフィール履歴を点検するための目印です。公式履歴が更新されて値が変わった場合は、双方のプロフィール原文とパーサーテストを確認してから文書例を更新します。
@@ -87,7 +87,7 @@ npm run preview -- --host 127.0.0.1
 確認ポイント:
 
 - `/rikishi/3842` の出典欄に、日本相撲協会と MiniMax I2I Generation の両方が表示される
-- `/compare/?ids=4230,4279` に7項目が表示され、合い口が列順に `1-5` / `5-1` となる
+- `/compare/?ids=4230,4279` に7項目が表示され、合い口が列順に `3-5` / `5-3` となる
 - `/202609-banzuke/` で `public/images/rikishi/{id}.png` の画像が表示される
 
 ## 注意

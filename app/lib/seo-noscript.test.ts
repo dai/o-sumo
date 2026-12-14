@@ -261,7 +261,7 @@ describe('buildSeoNoscriptHtml', () => {
     expect(html).toContain('190cm');
     expect(html).toContain('188kg');
     expect(html).toContain('令和五年五月場所');
-    expect(html).toContain('201勝 72敗 26休');
+    expect(html).toContain('214勝 74敗 26休');
   });
 
   it('renders full official profile fields from /api/v1/gyoji/{id}.json', async () => {
