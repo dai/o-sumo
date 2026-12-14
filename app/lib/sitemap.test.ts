@@ -312,7 +312,7 @@ describe('sitemap lastmod', () => {
     const xml = renderSitemapXml([], [{ id: 4227 }, { id: 101 }], [], [], { buildDate: SITEMAP_BUILD_DATE });
     const urls = sitemapUrls(xml);
 
-    expect(urls.find((url) => url.loc === `${SITE_ORIGIN}/rikishi/4227/`)?.lastmod).toBe('2026-10-26T15:16:49+09:00');
+    expect(urls.find((url) => url.loc === `${SITE_ORIGIN}/rikishi/4227/`)?.lastmod).toBe('2026-12-14T16:47:21+09:00');
     expect(urls.find((url) => url.loc === `${SITE_ORIGIN}/rikishi/101/`)?.lastmod).toBe(SITEMAP_BUILD_DATE);
   });
 
@@ -320,7 +320,7 @@ describe('sitemap lastmod', () => {
     const xml = renderSitemapXml([], [], [{ id: 1987 }, { id: 1986 }], [], { buildDate: SITEMAP_BUILD_DATE });
     const urls = sitemapUrls(xml);
 
-    expect(urls.find((url) => url.loc === `${SITE_ORIGIN}/gyoji/1987/`)?.lastmod).toBe('2026-11-08T12:51:23Z');
+    expect(urls.find((url) => url.loc === `${SITE_ORIGIN}/gyoji/1987/`)?.lastmod).toBe('2026-12-14T07:48:21Z');
     expect(urls.find((url) => url.loc === `${SITE_ORIGIN}/gyoji/1986/`)?.lastmod).toBe(SITEMAP_BUILD_DATE);
   });
 });
