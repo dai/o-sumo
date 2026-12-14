@@ -150,6 +150,25 @@ The site search modal (`app/components/SiteSearch.tsx`) queries `https://ask.osa
 - The CSP in `public/_headers` is Report-Only; its `connect-src` no longer lists a per-instance UUID host, and `https://ask.osada.us` is the only AI Search origin in it.
 - Library constraints (`@cloudflare/ai-search-snippet` 0.0.43): the snippets have no request timeout, so an unresponsive endpoint keeps the loading state, and error text is the library's internal message. Chat answers do not expose their source chunks, so the chat empty state points readers at site search instead.
 
+### Preview the chat-only connection to AI Search
+
+The existing public search remains the default during migration. In the **Cloudflare Pages Preview** environment, add a [Workers AI binding](https://developers.cloudflare.com/pages/functions/bindings/#workers-ai) named `AI_CHAT_SEARCH`, then set:
+
+| Name | Value |
+| --- | --- |
+| `AI_CHAT_SEARCH_MODE` | `cloudflare-binding` |
+| `AI_CHAT_PREVIEW_HOST` | The exact branch alias shown under the Preview deployment, without the scheme or path. This must be a subdomain of `o-sumo.pages.dev`; the production host does not match. |
+| `AI_CHAT_PREVIEW_ACCESS_TOKEN` | A separate Pages secret used only to authenticate test requests. Generate a random 32-byte token (64 hex characters); do not use either provider credential here. |
+| `AI_CHAT_PREVIEW_MINIMAX_KEY` | A separate MiniMax test key stored as a Pages secret. Do not copy the production `MINIMAX_API_KEY` to Preview. |
+
+Redeploy the preview after configuring it. The Pages Function uses the [Cloudflare-supported Pages-compatible search binding](https://developers.cloudflare.com/ai-search/api/migration/workers-binding-legacy/) to call only `default/rebuilt`, without a REST API token or a new Worker. It ignores `AI_CHAT_SEARCH_URL` in this mode. Missing configuration, a failed search or an empty result stops the request, rather than retrying on the public URL or calling MiniMax without retrieved documents.
+
+The Preview site stays public; only requests to its chat completion route are gated. After redeploying, verify that an anonymous `POST /api/ai-chat/chat/completions` on the configured branch returns `401` before calling either provider. Test the same route in Japanese and English (for example, where 大の里 is from) by using `Authorization: Bearer <preview access token>` in a controlled test client. Do not put the token into the share URL, the web component, or any client build. Other branch and deployment URLs cannot use the test key. Public site search and the structured `https://osada.us/mcp` are unchanged.
+
+Check the answers against the profile. The existing chat component does not render clickable source links; verify those separately before retiring public search. Remove or revoke the short-lived test credentials after the test. No indexing jobs or Cloudflare instance changes are part of this preview.
+
+For rollback while the public endpoint still exists, unset `AI_CHAT_SEARCH_MODE` (or set it to `public`) and redeploy the affected Pages environment. That restores the existing `AI_CHAT_SEARCH_URL` behavior.
+
 ## Search for Agents (zone setting)
 
 `https://osada.us/.well-known/search?q=` answers `404`: "Search for Agents" is enabled for the `osada.us` zone, but no AI Search instance is configured to serve that hostname. The zone setting still injects `agent:endpoint` (`https://osada.us/.well-known/search?q={query}`) and `agent:instructions` meta tags into every HTML page, including the `/mcp` landing page, so agents are pointed at a dead endpoint. Disabling Search for Agents for the zone is recommended and has not been done yet; agent-facing search is covered by `https://ask.osada.us/mcp` and the site search modal.
