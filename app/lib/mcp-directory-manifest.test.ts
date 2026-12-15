@@ -64,17 +64,9 @@ describe('public/.well-known/ai-catalog.json', () => {
     return catalog.entries;
   }
 
-  it('points the AI Search entry at the AI Search MCP endpoint', () => {
-    const aiSearch = readEntries().find((entry) => entry.identifier === 'urn:air:osada.us:mcp:ai-search');
-
-    expect(aiSearch).toBeDefined();
-    // The AI Search instance does not serve its own server card, so the
-    // endpoint is advertised as plain JSON rather than a server card.
-    expect(aiSearch?.type).toBe('application/json');
-    expect(aiSearch?.url).toBe('https://ask.osada.us/mcp');
-    expect(aiSearch?.description).toBe(
-      'Semantic AI search across o-sumo website content and profiles via Cloudflare AI Search (endpoint: https://ask.osada.us/mcp, POST-only Streamable HTTP; GET returns 405).',
-    );
+  it('does not advertise a retired public AI Search endpoint', () => {
+    expect(readEntries().map((entry) => entry.identifier)).not.toContain('urn:air:osada.us:mcp:ai-search');
+    expect(readEntries().every((entry) => new URL(entry.url).origin === 'https://osada.us')).toBe(true);
   });
 
   it('keeps the data server entry on the o-sumo server card', () => {

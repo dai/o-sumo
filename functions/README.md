@@ -11,7 +11,12 @@ This directory contains Cloudflare Pages Functions for o-sumo:
   [MCP endpoint and rate limiting](#mcp-endpoint-and-rate-limiting--mcppathts).
 - [`api/ai-chat/chat/completions.ts`](./api/ai-chat/chat/completions.ts) —
   same-origin AI chat endpoint that retrieves excerpts from Cloudflare AI Search
-  and calls MiniMax; see [Site search and AI chat](../docs/agent-ready.md#site-search-and-ai-chat).
+  through the `AI_CHAT_SEARCH` Workers AI binding and calls MiniMax; see
+  [AI chat](../docs/agent-ready.md#ai-chat).
+- [`lib/ai-chat-query.ts`](./lib/ai-chat-query.ts) — builds the bounded,
+  language-aware AI Search query from the latest chat question.
+- [`lib/ai-chat-sources.ts`](./lib/ai-chat-sources.ts) — validates retrieved
+  page links and appends them to JSON and streaming chat answers.
 - [`.well-known/openai-apps-challenge.ts`](./.well-known/openai-apps-challenge.ts)
   — serves the `OPENAI_APPS_CHALLENGE` Pages secret verbatim for OpenAI Apps
   domain verification (`GET`/`HEAD`; `404` when the secret is unset).
@@ -231,14 +236,14 @@ curl -i http://127.0.0.1:3002/.well-known/http-message-signatures-directory
 ```
 
 Copy `.dev.vars.example` to `.dev.vars` for local secrets (gitignored). To
-enable local AI chat, set `MINIMAX_API_KEY` in `.dev.vars`; optional overrides
-are `AI_CHAT_MODEL`, `AI_CHAT_UPSTREAM_URL`, `AI_CHAT_SEARCH_URL`,
+enable local AI chat, set `MINIMAX_API_KEY` in `.dev.vars` and configure the
+`AI_CHAT_SEARCH` Workers AI binding with `AI_CHAT_SEARCH_MODE=cloudflare-binding`;
+optional overrides are `AI_CHAT_MODEL`, `AI_CHAT_UPSTREAM_URL`,
 `AI_CHAT_RATE_LIMIT_PER_MINUTE`, and `CF_AIG_TOKEN`. The default AI chat limit is
 20 requests/minute per IP (the limiter fails open when the Cache API is
-unavailable locally). Preview-only settings (`AI_CHAT_SEARCH_MODE`,
-`AI_CHAT_PREVIEW_HOST`, `AI_CHAT_PREVIEW_ACCESS_TOKEN`,
-`AI_CHAT_PREVIEW_MINIMAX_KEY`) are documented in
-[docs/agent-ready.md](../docs/agent-ready.md#preview-the-chat-only-connection-to-ai-search).
+unavailable locally). Preview-only settings (`AI_CHAT_PREVIEW_HOST`,
+`AI_CHAT_PREVIEW_ACCESS_TOKEN`, `AI_CHAT_PREVIEW_MINIMAX_KEY`) are documented in
+[docs/agent-ready.md](../docs/agent-ready.md#preview-and-cutover).
 
 The plain `npm run dev` (Vite dev server) does **not** exercise
 `_middleware.ts` or `a2a/[[path]].ts` because Pages Functions only run on

@@ -30,7 +30,7 @@
 
 新しい Skill を追加する場合は `public/.well-known/agent-skills/<skill>/SKILL.md` を追加し、`app/lib/agent-skills.ts` の `SKILL_MANIFEST` に登録します。ビルド時に配信物の index.json と digest が自動更新されます。
 
-公開読み取りは認証不要。`search=yes, ai-input=yes, ai-train=no`。Markdownの対応範囲と検証手順は [agent-ready.md](docs/agent-ready.md) を参照してください。相撲データ用MCP（https://osada.us/mcp）とAI Search用MCP（https://ask.osada.us/mcp）を提供しています。A2Aカードは発見用で、タスク操作は未実装です。
+公開読み取りは認証不要。`search=yes, ai-input=yes, ai-train=no`。Markdownの対応範囲と検証手順は [agent-ready.md](docs/agent-ready.md) を参照してください。相撲データ用MCP（https://osada.us/mcp）を提供しています。A2Aカードは発見用で、タスク操作は未実装です。
 
 ## 内部 Skill
 

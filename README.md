@@ -115,7 +115,7 @@ Skill 公開:
 | --- | --- |
 | APIを見つける | [公開JSON APIの案内](https://osada.us/agents/#api) |
 | 番付・取組・力士データをツールで取得する | [相撲データ用MCP連携キット](https://github.com/dai/o-sumo/tree/main/mcp) |
-| 記事やプロフィールを自然言語で探す | [AI Search MCPの案内](https://osada.us/agents/#search) |
+| 記事やプロフィールを自然言語で探す | [サイトのAIチャット案内](https://osada.us/agents/#search) |
 | 取得方法・ページURLを調べる | [Agent Skillsの案内](https://osada.us/agents/#skills) |
 | 認証方針を確認する | [利用条件と認証方針](https://osada.us/agents/#policy) |
 | 対応範囲・運用を確認する | [エージェント向けガイド](https://github.com/dai/o-sumo/blob/main/docs/agent-ready.md) |
@@ -130,7 +130,6 @@ Skill 公開:
 相撲データ用 MCP は Streamable HTTP（`https://osada.us/mcp`）の読み取り専用サーバーで、`search_rikishi`、
 `get_rikishi_profile`、`get_banzuke`、`get_torikumi`、`list_basho` を提供します。
 [クライアント別の導入手順](./mcp/README.md#日本語)で、接続方法と開発者向け設定例を確認できます。
-AI Search MCP は自然言語検索用の `search` ツールを提供します。
 
 ```bash
 curl -fsS https://osada.us/.well-known/agent-skills/index.json
@@ -169,9 +168,8 @@ curl -i -H 'Accept: text/markdown' https://osada.us/20261108-yotei/
 - 未更新日は `pending` として URL を先出しし、空状態メッセージを表示
 - 現行場所の月キーは `app/lib/torikumi-data.ts` の生成データから動的に決まり、過去場所は `app/lib/archive-route-index.generated.ts` の `ARCHIVE_ROUTE_INDEX`（`/api/v1/archive/{YYYYMM}.json` から生成）から解決します
 - ホームの **最新ニュース** セクションで日本相撲協会のお知らせを表示。dmenu スポーツの大相撲ニュースは外部リンクで案内
-- ヘッダーの **サイト検索**（`app/components/SiteSearch.tsx`）で Cloudflare AI Search の公開エンドポイントを検索し、記事・プロフィールを自然言語で探せます
 - ホームの **決まり手** カードから全 82 手の索引ページ `/kimarite` へ遷移し、カテゴリ別の目次と並んで技の和英解説を閲覧可能
-- **サイト内検索と AI チャット**: 通常のサイト内検索はブラウザーから Cloudflare AI Search（`https://ask.osada.us/`）へ直接送信し、検索語やクリックの `/stats` 送信は無効にしています。右下の AI チャットは同一オリジンの Pages Function（`/api/ai-chat/chat/completions`）を使います。最新の質問だけで公開資料を最大5件検索し、抜粋と直近の会話を MiniMax（既定: `MiniMax-M4`）に送って回答を生成します。検索時の質問書き換えは行いません。情報の扱いは[プライバシーポリシー](https://osada.us/privacy/)を参照してください
+- **AI チャット**: 右下のチャットから資料について質問できます。同一オリジンの Pages Function（`/api/ai-chat/chat/completions`）が最新の質問だけを Cloudflare AI Search に送信し、公開資料の抜粋（最大5件）と直近の会話を MiniMax（既定: `MiniMax-M4`）に渡して回答を生成します。参照ページのリンクは取得できた場合に回答の下に表示されます。情報の扱いは[プライバシーポリシー](https://osada.us/privacy/)を参照してください
 - ニュース JSON は GitHub Actions の `news-feed-update` ワークフローから Python スクレイパで自動生成（`/api/v1/news.json`）
 - 「読みもの」は `blog/posts/*.md` で管理する日本語の静的ブログです。`blog.osada.us` 用の配信物は `npm run blog:build` で `dist-blog/` に生成し、トップページ連携用の `/api/v1/blog.json` も同時に更新します
 - AI エージェント対応ブラウザー向けに WebMCP 4 ツール (`search_rikishi` / `list_basho` / `get_banzuke_for_month` / `get_torikumi_for_day`) を公開 (`document.modelContext.registerTool` を優先、`navigator.modelContext.registerTool` にフォールバック)
@@ -482,10 +480,9 @@ GitHub Actions（`.github/workflows/ci.yml`）では PR（`pull_request`）と `
 - `app/components/MonomosuSection.tsx`: ホームの「物申す」独立セクション (visible h2 + 座布団リアクション + textarea drawer + 内包 `GreetingSection`)
 - `app/components/KimariteCard.tsx`: ホームの「決まり手」カード
 - `app/components/WebMcpProvider.tsx`: WebMCP ツール登録（`document.modelContext.registerTool` 優先）
-- `app/components/SiteSearch.tsx`: サイト内検索モーダル（Cloudflare AI Search の `<search-modal-snippet>`）
 - `app/components/AiSearchChatBubble.tsx`: AI チャットバブル（Cloudflare AI Search の `<chat-bubble-snippet>`）
-- `app/lib/ai-search.ts`: サイト内検索（`https://ask.osada.us/`）とチャット（`/api/ai-chat`）の接続先、チャット文言の組み立て
-- `functions/api/ai-chat/chat/completions.ts`: チャット専用の検索・回答生成。リクエストは 256 KiB、最新の質問は 2,000 文字まで。回答生成に渡す会話は質問を含め最大10件・合計12,000文字、生成は1回あたり最大2,048トークン。IP 単位で既定 20 リクエスト/分の頻度制限があり（`AI_CHAT_RATE_LIMIT_PER_MINUTE`、0 で無効）、超過時は HTTP 429 を返します。[設定と検索の仕様](docs/agent-ready.md#site-search-and-ai-chat)
+- `app/lib/ai-search.ts`: チャットの接続先と日英の表示文言
+- `functions/api/ai-chat/chat/completions.ts`: チャット専用の検索・回答生成。リクエストは 256 KiB、最新の質問は 2,000 文字まで。回答生成に渡す会話は質問を含め最大10件・合計12,000文字、生成は1回あたり最大2,048トークン。IP 単位で既定 20 リクエスト/分の頻度制限があり（`AI_CHAT_RATE_LIMIT_PER_MINUTE`、0 で無効）、超過時は HTTP 429 を返します。[設定と検索の仕様](docs/agent-ready.md#ai-chat)
 - `app/components/PrimaryNavigation.tsx`: プライマリーナビゲーション
 - `app/lib/archives-data.ts`: 過去場所データ
 - `app/lib/torikumi-routes.ts`: 月キー付き URL とナビゲーション解決
@@ -507,7 +504,6 @@ GitHub Actions（`.github/workflows/ci.yml`）では PR（`pull_request`）と `
 - `app/lib/march2026-*.ts` / `app/lib/may2026-*.ts`: 三月・五月場所の不変スナップショット
 - `app/lib/blog-build.ts`: 読みものの静的HTML・RSS・sitemap生成
 - `app/lib/agent-skills.ts`: Agent Skills Index メタデータ
-- `app/lib/ai-search.ts` / `app/components/SiteSearch.tsx`: ヘッダーのサイト検索（Cloudflare AI Search）
 - `app/lib/seo-noscript.ts`: クローラー向けに配信する本文マークアップの生成
 - `app/lib/web-bot-auth/`: Web Bot Auth（RFC 9421）の署名実装
 - `functions/_middleware.ts`: Markdown ネゴシエーション、SEO / OGP メタデータ、410・308 制御

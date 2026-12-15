@@ -1,9 +1,10 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, waitFor } from '@testing-library/react';
 import type { ChatBubbleSnippet } from '@cloudflare/ai-search-snippet/chat';
 import AiSearchChatBubble from './AiSearchChatBubble';
+import { appendSourcesToStream, archiveSourceMarkdown } from '../../functions/lib/ai-chat-sources';
 import { AI_CHAT_API_URL } from '../lib/ai-search';
 import { i18n } from '../lib/i18n';
 
@@ -30,6 +31,7 @@ describe('AiSearchChatBubble', () => {
   });
 
   afterEach(async () => {
+    vi.unstubAllGlobals();
     delete document.documentElement.dataset.theme;
     await act(async () => {
       await i18n.changeLanguage('ja');
@@ -65,7 +67,7 @@ describe('AiSearchChatBubble', () => {
       '当日の取組結果など最新情報は「本日の取組」ページをご確認ください。',
     );
     expect(shadow?.querySelector('.chat-empty-description')?.textContent).toContain(
-      '出典はサイト内検索で確認できます。',
+      '参照したページがある場合は、回答の下から開けます。',
     );
     const textarea = shadow?.querySelector('.chat-input') as HTMLTextAreaElement | null;
     expect(textarea?.getAttribute('placeholder')).toBe('力士や番付・過去の取組について聞いてみる');
@@ -78,6 +80,30 @@ describe('AiSearchChatBubble', () => {
       ? "'self'"
       : new URL(AI_CHAT_API_URL).origin;
     expect(tokens).toContain(expectedToken);
+    expect(tokens).not.toContain('https://ask.osada.us');
+  });
+
+  it('renders the retrieved profile as a clickable link after the real snippet streams an answer', async () => {
+    const profile = 'https://osada.us/rikishi/4227/';
+    const modelStream = 'data: {"choices":[{"delta":{"content":"石川県河北郡津幡町です。"}}]}\n\ndata: [DONE]\n\n';
+    const fetchMock = vi.fn<typeof fetch>(async () => new Response(
+      appendSourcesToStream(new Response(modelStream).body!, archiveSourceMarkdown([{ url: profile }])),
+      { headers: { 'Content-Type': 'text/event-stream' } },
+    ));
+    vi.stubGlobal('fetch', fetchMock);
+    const { container } = render(<AiSearchChatBubble />);
+    const shadow = container.querySelector('chat-bubble-snippet')?.shadowRoot;
+    expect(shadow).toBeDefined();
+    fireEvent.click(shadow!.querySelector('.bubble-button')!);
+    fireEvent.input(shadow!.querySelector('.chat-input')!, { target: { value: '大の里の出身地は？' } });
+    fireEvent.click(shadow!.querySelector('.chat-send-button')!);
+    await waitFor(() => {
+      const link = shadow!.querySelector<HTMLAnchorElement>('.chat-message-text a');
+      expect(link?.href).toBe(profile);
+      expect(link?.rel).toContain('noopener');
+    });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(String(fetchMock.mock.calls[0]?.[0])).toMatch(/\/api\/ai-chat\/chat\/completions$/);
   });
 
   it('syncs theme attribute when document data-theme changes', async () => {
@@ -115,7 +141,7 @@ describe('AiSearchChatBubble', () => {
         "Today's Bouts page",
       );
       expect(shadow?.querySelector('.chat-empty-description')?.textContent).toContain(
-        'Check the sources with site search.',
+        'When available, links to retrieved pages appear below the answer.',
       );
       expect(shadow?.querySelector('.chat-send-button span')?.textContent).toBe('Send');
     });

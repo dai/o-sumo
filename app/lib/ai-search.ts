@@ -1,12 +1,7 @@
 import type { TFunction } from 'i18next';
 import type { Translations } from '@cloudflare/ai-search-snippet';
 
-// Cloudflare AI Search public endpoint for site search. It is the same
-// ask.osada.us instance the chat bubble uses, so the UUID host that changes
-// on every instance rebuild is gone.
-export const AI_SEARCH_API_URL = 'https://ask.osada.us/';
-
-/** Same-origin Pages Function endpoint for the o-sumo chat bubble (RAG via ask.osada.us/search + MiniMax-M4). */
+/** Same-origin endpoint prefix for the chat bubble. */
 export const AI_CHAT_API_URL = '/api/ai-chat' as const;
 
 /**

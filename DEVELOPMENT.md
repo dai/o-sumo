@@ -213,7 +213,7 @@ npx wrangler pages deploy dist --project-name o-sumo --branch main
 
 - `api-catalog` — RFC 9727 リンクセット（公開 JSON API へのポインタ）
 - `oauth-protected-resource` — RFC 9728 の Protected Resource Metadata（`resource` / `authorization_servers` / `bearer_methods_supported` / `scopes_supported` / `resource_documentation` の5キー）
-- `mcp/server-card.json`（`public/.well-known/` からの相対パス）は、相撲データ用MCPの接続先（`https://osada.us/mcp`）を示す[MCP Server Card](https://osada.us/mcp/server-card)のミラーです。AI Search用MCPは `/.well-known/ai-catalog.json` に別途記載します。[レジストリ用マニフェスト](./mcp/server.json)は相撲データ用MCPを別途記述します。
+- `mcp/server-card.json`（`public/.well-known/` からの相対パス）は、相撲データ用MCPの接続先（`https://osada.us/mcp`）を示す[MCP Server Card](https://osada.us/mcp/server-card)のミラーです。[レジストリ用マニフェスト](./mcp/server.json)は相撲データ用MCPを別途記述します。
 - `agent-skills/index.json` — Agent Skills Discovery RFC v0.2.0 形式のスキル index。sha256 ダイジェストはビルド時に計算
 - `poppy.json` — Personal Agent Protocol 0.1 discovery (`web: {}` のみの最小宣言、`auth` 不在)
 - `http-message-signatures-directory` — Web Bot Auth (IETF WebBotAuth WG) 署名ディレクトリ。Cloudflare Pages Function (`functions/.well-known/http-message-signatures-directory.ts`) が Ed25519 JWK を JWKS として公開し、RFC 9421 で自己署名します。署名鍵ペアは `scripts/generate_web_bot_auth_keys.mjs` で生成し、秘密鍵は Pages secret `WEB_BOT_AUTH_PRIVATE_JWK` として登録します（リポジトリにはコミットしません）。公開鍵と `kid` は Function が実行時に secret から導出します

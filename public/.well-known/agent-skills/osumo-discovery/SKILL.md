@@ -96,5 +96,5 @@ function resolve(target: Target): string {
 ## 利用方針と接続方法
 
 - 公開読み取りは認証・登録・APIキー不要。`robots.txt` は `search=yes, ai-input=yes, ai-train=no`。
-- APIカタログと公開スキルがHTTP経由の入口。MCPサーバー（相撲データ: https://osada.us/mcp、AI Search: https://ask.osada.us/mcp）も利用できる。
+- APIカタログと公開スキルがHTTP経由の入口。相撲データ用MCPサーバー（https://osada.us/mcp）も利用できる。
 - A2Aカードは案内用であり、`/a2a` のタスク操作は未実装。これらのカードの存在をタスク実行対応と解釈しない。

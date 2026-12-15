@@ -6,16 +6,17 @@ AUTH_SESSION_SECRET=local-development-only
 AUTH_ORIGIN=http://127.0.0.1:3002
 # AUTH_SESSION_TTL_SECONDS=2592000
 
-# AI chat (server-side; leave MINIMAX_API_KEY unset to disable /api/ai-chat locally)
+# AI chat (server-side)
 # MINIMAX_API_KEY=
 # AI_CHAT_MODEL=MiniMax-M4
 # AI_CHAT_UPSTREAM_URL=https://api.minimax.io/v1/chat/completions
-# AI_CHAT_SEARCH_URL=https://ask.osada.us/search
 # AI_CHAT_RATE_LIMIT_PER_MINUTE=20
 # CF_AIG_TOKEN=
 
-# Preview-only AI Search test settings (never copy production keys)
+# Required search mode: uses the AI_CHAT_SEARCH Workers AI binding (default/rebuilt)
 # AI_CHAT_SEARCH_MODE=cloudflare-binding
+
+# Preview-only AI chat test settings (never copy production keys)
 # AI_CHAT_PREVIEW_HOST=
 # AI_CHAT_PREVIEW_ACCESS_TOKEN=
 # AI_CHAT_PREVIEW_MINIMAX_KEY=
