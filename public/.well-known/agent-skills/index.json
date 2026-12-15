@@ -14,7 +14,7 @@
       "type": "skill-md",
       "description": "Locate the right page on https://osada.us/ for a given basho (YYYYMM), torikumi day (YYYYMMDD), rikishi (id or shikona), kimarite, or analytics view.",
       "url": "https://osada.us/.well-known/agent-skills/osumo-discovery/SKILL.md",
-      "digest": "sha256:c60ef8f46b3a5109077a80fe45d3b2c97a2e483428be5c1b4696c30071ab09ca"
+      "digest": "sha256:18af1b1c7975589ceaf2fa305c8dd4e359878b8c3f9299015a9a965021232bf9"
     }
   ]
 }

@@ -37,7 +37,7 @@ Sumo data has been available to end users through MCP since November 4, 2026. [S
 - API changelog: [docs/api/changelog.md](./docs/api/changelog.md) / [docs/api/changelog.en.md](./docs/api/changelog.en.md)
 - Rikishi profile and matchup refresh runbook: [docs/rikishi-profile-refresh-runbook.md](./docs/rikishi-profile-refresh-runbook.md)
 - Gyoji and yobidashi refresh runbook: [docs/official-profile-refresh-runbook.md](./docs/official-profile-refresh-runbook.md)
-- Cloud workstation (Cursor / Codex): [docs/cloud-dev.en.md](./docs/cloud-dev.en.md) / [AGENTS.md](./AGENTS.md)
+- Cloud workstation (Grok Build / Codex / Claude Code): [docs/cloud-dev.en.md](./docs/cloud-dev.en.md) / [AGENTS.md](./AGENTS.md)
 - Cloud workstation and iPhone access: [docs/cloud-iphone-runbook.en.md](./docs/cloud-iphone-runbook.en.md)
 - Agent guide: [docs/agent-ready.md](./docs/agent-ready.md)
 - A2A Agent Card: [docs/agent-card.md](./docs/agent-card.md)
@@ -485,7 +485,7 @@ GitHub Actions (`.github/workflows/ci.yml`) runs the following on pull requests 
 - `app/components/WebMcpProvider.tsx`: WebMCP tool registration (prefers `document.modelContext.registerTool`)
 - `app/components/AiSearchChatBubble.tsx`: AI chat bubble (Cloudflare AI Search `<chat-bubble-snippet>`)
 - `app/lib/ai-search.ts`: chat endpoint prefix and translations
-- `functions/api/ai-chat/chat/completions.ts`: chat retrieval and answer generation. Requests are limited to 256 KiB and the latest question to 2,000 characters. The generator receives up to 10 messages including the question, 12,000 conversation characters in total, and a generation limit of 2,048 tokens per reply. See [configuration and retrieval details](docs/agent-ready.md#ai-chat)
+- `functions/api/ai-chat/chat/completions.ts`: chat retrieval and answer generation. Requests are limited to 256 KiB and the latest question to 2,000 characters. The generator receives up to 10 messages including the question, 12,000 conversation characters in total, and a generation limit of 2,048 tokens per reply. Each IP is limited to 20 requests per minute by default (`AI_CHAT_RATE_LIMIT_PER_MINUTE`; 0 disables it), returning HTTP 429 when exceeded. See [configuration and retrieval details](docs/agent-ready.md#ai-chat)
 - `app/components/PrimaryNavigation.tsx`: primary navigation
 - `app/lib/archives-data.ts`: past basho dataset
 - `app/lib/torikumi-routes.ts`: month-key URL resolution and navigation

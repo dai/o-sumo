@@ -6,8 +6,20 @@ This directory contains Cloudflare Pages Functions for o-sumo:
   **Markdown for Agents** content negotiation and server-rendered social metadata.
 - [`mcp/[[path]].ts`](./mcp/[[path]].ts) — stateless Streamable HTTP MCP server
   (`POST /mcp`), the SEP-2127 Server Card (`GET /mcp/server-card`) and the HTML
-  landing page. Host/Origin validation and the rate limiter live here; see
+  landing pages (`GET /mcp` and `GET /mcp/en`). Host/Origin validation and the
+  rate limiter live here; see
   [MCP endpoint and rate limiting](#mcp-endpoint-and-rate-limiting--mcppathts).
+- [`api/ai-chat/chat/completions.ts`](./api/ai-chat/chat/completions.ts) —
+  same-origin AI chat endpoint that retrieves excerpts from Cloudflare AI Search
+  through the `AI_CHAT_SEARCH` Workers AI binding and calls MiniMax; see
+  [AI chat](../docs/agent-ready.md#ai-chat).
+- [`lib/ai-chat-query.ts`](./lib/ai-chat-query.ts) — builds the bounded,
+  language-aware AI Search query from the latest chat question.
+- [`lib/ai-chat-sources.ts`](./lib/ai-chat-sources.ts) — validates retrieved
+  page links and appends them to JSON and streaming chat answers.
+- [`.well-known/openai-apps-challenge.ts`](./.well-known/openai-apps-challenge.ts)
+  — serves the `OPENAI_APPS_CHALLENGE` Pages secret verbatim for OpenAI Apps
+  domain verification (`GET`/`HEAD`; `404` when the secret is unset).
 - [`a2a/[[path]].ts`](./a2a/[[path]].ts) — JSON-RPC 2.0 endpoint
   advertised in the A2A Agent Card's `supportedInterfaces[0].url`
   (`/.well-known/agent-card.json` → `https://osada.us/a2a`).
@@ -48,7 +60,9 @@ the same middleware reads the public API indexes and rewrites the initial HTML
 `title`, description, Open Graph, and Twitter metadata. This lets social crawlers
 see page-specific Japanese metadata without running JavaScript. Unknown or
 unavailable records use the existing route fallback. Rewritten HTML is cached for
-60 seconds, varies on `Accept`, and drops validators invalidated by transformation.
+60 seconds, varies on `Accept`, the request-classifier headers (`Sec-Fetch-Dest`,
+`Sec-Fetch-Mode`, `Sec-Fetch-Site`, `User-Agent`, `cf-brapi-request-id`,
+`signature-agent`, `signature-input`), and drops validators invalidated by transformation.
 
 The pre-built `.md` files are generated at build time by
 `scripts/build_markdown_views.ts` (`vite.config.ts` / `markdownViewsPlugin`).
@@ -124,8 +138,8 @@ TARGET_URL=http://127.0.0.1:3002 node scripts/verify_web_bot_auth_signature.mjs
 ## MCP endpoint and rate limiting — `mcp/[[path]].ts`
 
 `POST /mcp` is the stateless Streamable HTTP MCP server (5 read-only Grand Sumo
-tools). `GET /mcp/server-card` serves the SEP-2127 Server Card and `GET /mcp`
-with `Accept: text/html` serves the landing page. `Host` and `Origin` are
+tools). `GET /mcp/server-card` serves the SEP-2127 Server Card and `GET /mcp` /
+`GET /mcp/en` with `Accept: text/html` serve the Japanese / English landing pages. `Host` and `Origin` are
 validated before the handler runs, and the `403` responses carry the same CORS
 headers as successful ones. See [docs/agent-ready.md](../docs/agent-ready.md)
 for the allowlists and the protocol behaviour.
@@ -220,6 +234,16 @@ curl -i http://127.0.0.1:3002/a2a/ -H 'content-type: application/json' \
 # Web Bot Auth directory (note the +json Content-Type and Signature headers)
 curl -i http://127.0.0.1:3002/.well-known/http-message-signatures-directory
 ```
+
+Copy `.dev.vars.example` to `.dev.vars` for local secrets (gitignored). To
+enable local AI chat, set `MINIMAX_API_KEY` in `.dev.vars` and configure the
+`AI_CHAT_SEARCH` Workers AI binding with `AI_CHAT_SEARCH_MODE=cloudflare-binding`;
+optional overrides are `AI_CHAT_MODEL`, `AI_CHAT_UPSTREAM_URL`,
+`AI_CHAT_RATE_LIMIT_PER_MINUTE`, and `CF_AIG_TOKEN`. The default AI chat limit is
+20 requests/minute per IP (the limiter fails open when the Cache API is
+unavailable locally). Preview-only settings (`AI_CHAT_PREVIEW_HOST`,
+`AI_CHAT_PREVIEW_ACCESS_TOKEN`, `AI_CHAT_PREVIEW_MINIMAX_KEY`) are documented in
+[docs/agent-ready.md](../docs/agent-ready.md#preview-and-cutover).
 
 The plain `npm run dev` (Vite dev server) does **not** exercise
 `_middleware.ts` or `a2a/[[path]].ts` because Pages Functions only run on

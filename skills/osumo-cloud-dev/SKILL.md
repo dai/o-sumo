@@ -1,13 +1,13 @@
 ---
 name: osumo-cloud-dev
-description: Attach Cursor Cloud, Codex, Claude Code, or another Linux agent to the shared o-sumo Instabox workstation (o-sumo-dev), or provision a matching clone with setup_cloud_dev.sh. Use when continuing o-sumo work off the Windows laptop, publishing Vite for iPhone, or diagnosing gh/wrangler on the box.
+description: Attach Grok Build Cloud, Codex, Claude Code, or another Linux agent to the shared o-sumo Instabox workstation (o-sumo-dev), or provision a matching clone with setup_cloud_dev.sh. Use when continuing o-sumo work off the Windows laptop, publishing Vite for iPhone, or diagnosing gh/wrangler on the box.
 ---
 
 # o-sumo cloud workstation
 
 ## When to use
 
-- The user wants Codex, Cursor Cloud, Claude Code, or another cloud agent to work like local o-sumo
+- The user wants Codex, Grok Build Cloud, Claude Code, or another cloud agent to work like local o-sumo
 - Instabox, iPhone Preview, `wrangler login`, or `gh` on a Linux box
 - Do **not** use for public JSON API consumers (that is `osumo-api` / well-known skills)
 
@@ -24,7 +24,7 @@ description: Attach Cursor Cloud, Codex, Claude Code, or another Linux agent to 
 
 ## Attach from any agent product
 
-Instabox login is **per product**. A Cursor API key does not log in Codex.
+Instabox login is **per product**. A Grok Build API key does not log in Codex.
 
 ```bash
 npx --yes instabox@latest whoami
@@ -87,7 +87,7 @@ Long data jobs: GitHub Actions `workflow_dispatch`, not a 30-minute idle box.
 - Print secrets, `.dev.vars`, Wrangler `default.toml`, or `gh auth token`
 - Register Instabox URLs with Google OAuth
 - `instabox create` when `o-sumo-dev` already exists
-- Assume Cursor login works inside Codex (or the reverse)
+- Assume Grok Build login works inside Codex (or the reverse)
 
 ## Operator document
 

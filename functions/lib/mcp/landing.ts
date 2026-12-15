@@ -9,14 +9,14 @@ export type McpLandingLanguage = keyof typeof landingPaths;
 const landingCopy = {
   ja: {
     title: 'o-sumo MCP サーバー | 大相撲アーカイブ',
-    metaDescription: 'o-sumo の公開 MCP サーバー。大相撲の番付、日別取組結果、力士名鑑を AI アシスタント（Claude、ChatGPT、Cursor、Muse等）から取得できます。認証不要・読み取り専用。',
+    metaDescription: 'o-sumo の公開 MCP サーバー。大相撲の番付、日別取組結果、力士名鑑を AI アシスタント（Claude、ChatGPT、Grok Build、Muse等）から取得できます。認証不要・読み取り専用。',
     socialDescription: '大相撲の公式番付・取組結果・力士プロフィールをAIエージェントに提供する公開 MCP サーバー。',
     navLabel: '案内ページ',
     languageLabel: '表示言語',
     homeBack: '← o-sumo トップに戻る',
     subtitle: '大相撲の番付・取組結果・力士プロフィール。読み取り専用、認証不要。',
     overviewTitle: 'サーバー概要',
-    overview: '<strong>o-sumo MCP サーバー</strong>は、大相撲の最新番付・過去アーカイブ、取組日程と勝敗結果、力士名鑑プロフィールを AI アシスタント（Claude、ChatGPT、Cursor、Muse等）から直接検索・参照できるようにする公開リモート MCP サーバーです。',
+    overview: '<strong>o-sumo MCP サーバー</strong>は、大相撲の最新番付・過去アーカイブ、取組日程と勝敗結果、力士名鑑プロフィールを AI アシスタント（Claude、ChatGPT、Grok Build、Muse等）から直接検索・参照できるようにする公開リモート MCP サーバーです。',
     noAuth: '認証不要（APIキーなし）',
     readOnly: '完全読み取り専用 (Read-Only)',
     divisions: '幕内・十両・力士名鑑対応',
@@ -39,9 +39,9 @@ const landingCopy = {
     profileTitle: '力士プロフィール',
     profile: '公式力士ID（数値）を指定して、身長、体重、出身地、所属部屋、初土俵、通算勝敗、幕内勝敗などの詳細データを取得します。',
     banzukeTitle: '番付取得',
-    banzuke: '幕内および十両の公式番付（東・西の格付け・力士名・出身地等）を取得します。場所の指定を省略した場合は最新場所の番付を返します。',
+    banzuke: '幕内および十両の公式番付（東・西の格付け・力士名・出身地等）を取得します。場所の指定を省略した場合は最新場所の番付を返します。任意で division（makuuchi / juryo / all）と includeResults: false を指定できます。',
     torikumiTitle: '取組結果・日程',
-    torikumi: '指定日付の幕内・十両の取組結果または対戦日程を取得します。勝敗、決まり手、対戦カードが確認できます。',
+    torikumi: '指定日付の幕内・十両の取組結果または対戦日程を取得します。勝敗、決まり手、対戦カードが確認できます。任意で mode（result / schedule）と division（makuuchi / juryo / all）を指定できます。',
     tournamentsTitle: '開催場所一覧',
     tournaments: '現在進行中の最新場所情報および過去アーカイブに収録されている全場所の一覧とリンク先を取得します。',
     setupTitle: 'クライアント別追加手順',
@@ -70,7 +70,7 @@ const landingCopy = {
     homeBack: '← Back to o-sumo',
     subtitle: MCP_SERVER_DESCRIPTION,
     overviewTitle: 'About the server',
-    overview: 'The <strong>o-sumo MCP server</strong> lets AI assistants such as Claude, ChatGPT, Cursor, and Muse look up current and archived Grand Sumo rankings, bout schedules and results, and wrestler profiles.',
+    overview: 'The <strong>o-sumo MCP server</strong> lets AI assistants such as Claude, ChatGPT, Grok Build, and Muse look up current and archived Grand Sumo rankings, bout schedules and results, and wrestler profiles.',
     noAuth: 'No sign-in or API key',
     readOnly: 'Read-only',
     divisions: 'Makuuchi, juryo, and wrestler profiles',
@@ -93,9 +93,9 @@ const landingCopy = {
     profileTitle: 'Wrestler profile',
     profile: 'Look up a wrestler by official numeric ID. Returns height, weight, hometown, stable, debut, and career and top-division records.',
     banzukeTitle: 'Banzuke rankings',
-    banzuke: 'Get the official makuuchi and juryo rankings, including East and West ranks, names, and hometowns. Omit the tournament to get the latest banzuke.',
+    banzuke: 'Get the official makuuchi and juryo rankings, including East and West ranks, names, and hometowns. Omit the tournament to get the latest banzuke. Optional division (makuuchi / juryo / all) and includeResults: false are supported.',
     torikumiTitle: 'Bout results and schedules',
-    torikumi: 'Get makuuchi and juryo bouts for a specific date. Results include winners and winning techniques; schedules include the matchups.',
+    torikumi: 'Get makuuchi and juryo bouts for a specific date. Results include winners and winning techniques; schedules include the matchups. Optional mode (result / schedule) and division (makuuchi / juryo / all) are supported.',
     tournamentsTitle: 'List tournaments',
     tournaments: 'List the current tournament and past tournaments in the archive, with links.',
     setupTitle: 'Set up your client',
@@ -700,7 +700,7 @@ export function renderMcpLandingHtml(language: McpLandingLanguage): string {
           <p class="tool-desc">
             ${t.banzuke}
           </p>
-          <div class="tool-args">${t.examples} { "monthKey": "202609" } ${t.defaultTournament}</div>
+          <div class="tool-args">${t.examples} { "monthKey": "202609", "division": "makuuchi", "includeResults": false } ${t.defaultTournament}</div>
         </div>
 
         <!-- 4. get_torikumi -->
@@ -712,7 +712,7 @@ export function renderMcpLandingHtml(language: McpLandingLanguage): string {
           <p class="tool-desc">
             ${t.torikumi}
           </p>
-          <div class="tool-args">${t.examples} { "pathDate": "20260927", "mode": "result" } ${t.boutModes}</div>
+          <div class="tool-args">${t.examples} { "pathDate": "20260927", "mode": "result", "division": "makuuchi" } ${t.boutModes}</div>
         </div>
 
         <!-- 5. list_basho -->
@@ -770,9 +770,9 @@ export function renderMcpLandingHtml(language: McpLandingLanguage): string {
           </p>
         </div>
 
-        <!-- Cursor -->
+        <!-- Grok Build -->
         <div class="client-card">
-          <h3 class="client-title">Cursor</h3>
+          <h3 class="client-title">Grok Build</h3>
           <p class="client-desc">
             ${t.cursorSettings}
           </p>

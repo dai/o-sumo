@@ -327,10 +327,10 @@ describe('MCP Server Card (SEP-2127)', () => {
     expect(html).toContain('get_torikumi');
     expect(html).toContain('list_basho');
 
-    // 4. 追加手順 (Claude, ChatGPT, Cursor, Muse)
+    // 4. 追加手順 (Claude, ChatGPT, Grok Build, Muse)
     expect(html).toContain('Claude');
     expect(html).toContain('ChatGPT');
-    expect(html).toContain('Cursor');
+    expect(html).toContain('Grok Build');
     expect(html).toContain('Muse');
 
     // 5. 関連リンク

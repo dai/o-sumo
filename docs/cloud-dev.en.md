@@ -1,4 +1,4 @@
-# Cloud workstation (Cursor / Codex / others)
+# Cloud workstation (Grok Build / Codex / others)
 
 Run the same o-sumo loop on Linux. Production is already [https://osada.us](https://osada.us). Japanese: [cloud-dev.md](./cloud-dev.md). iPhone shortcuts: [cloud-iphone-runbook.en.md](./cloud-iphone-runbook.en.md).
 
@@ -8,7 +8,7 @@ Agents follow [skills/osumo-cloud-dev/SKILL.md](../skills/osumo-cloud-dev/SKILL.
 
 In place: Instabox `o-sumo-dev` at `/data/workspace/o-sumo`; `scripts/setup_cloud_dev.sh`; `gh` and Wrangler device OAuth; PowerShell 7.5.4 via linux-x64 tarball; typecheck, test, `npm run dev:cloud`; Pages Preview; Actions `workflow_dispatch`.
 
-Not in place / by design: production Google OAuth and D1 on the box; sharing one Instabox login across Cursor and Codex (each product runs `instabox login --agent`); more than one free-plan machine; idle pause about 30 minutes.
+Not in place / by design: production Google OAuth and D1 on the box; sharing one Instabox login across Grok Build and Codex (each product runs `instabox login --agent`); more than one free-plan machine; idle pause about 30 minutes.
 
 ## Attach another cloud agent
 

@@ -30,7 +30,7 @@
 
 新しい Skill を追加する場合は `public/.well-known/agent-skills/<skill>/SKILL.md` を追加し、`app/lib/agent-skills.ts` の `SKILL_MANIFEST` に登録します。ビルド時に配信物の index.json と digest が自動更新されます。
 
-公開読み取りは認証不要。`search=yes, ai-input=yes, ai-train=no`。Markdownの対応範囲と検証手順は [agent-ready.md](docs/agent-ready.md) を参照してください。MCPサーバーとA2Aタスク実行は提供していません。
+公開読み取りは認証不要。`search=yes, ai-input=yes, ai-train=no`。Markdownの対応範囲と検証手順は [agent-ready.md](docs/agent-ready.md) を参照してください。相撲データ用MCP（https://osada.us/mcp）を提供しています。A2Aカードは発見用で、タスク操作は未実装です。
 
 ## 内部 Skill
 
@@ -39,7 +39,7 @@
 ### `osumo-cloud-dev`
 
 - 場所: `skills/osumo-cloud-dev/SKILL.md`
-- 目的: Cursor Cloud / Codex / Claude Code などから共有 Instabox `o-sumo-dev` に接続する
+- 目的: Grok Build Cloud / Codex / Claude Code などから共有 Instabox `o-sumo-dev` に接続する
 - 主な対象:
   - `instabox login --agent`（製品ごとに別ログイン）
   - 箱は 1 台だけ。`create` で 2 台目を作らない

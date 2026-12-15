@@ -1,4 +1,4 @@
-# Cloud 作業機（Cursor / Codex / その他）
+# Cloud 作業機（Grok Build / Codex / その他）
 
 Windows ローカルと同じ o-sumo 作業を Linux 上で行う。公開サイトは既に [https://osada.us](https://osada.us)。英語: [cloud-dev.en.md](./cloud-dev.en.md)。iPhone の入口だけは [cloud-iphone-runbook.md](./cloud-iphone-runbook.md)。
 
@@ -18,7 +18,7 @@ Windows ローカルと同じ o-sumo 作業を Linux 上で行う。公開サイ
 まだ揃っていない / 意図的に載せないもの:
 
 - 本番 Google OAuth / 本番 D1。`.dev.vars` はプレースホルダのみ。マイ力士ログイン検証は `https://osada.us` か Preview 専用クライアント
-- 製品をまたいだ Instabox ログイン。Cursor で承認したキーは Codex では使えない。Codex / Claude Code はそれぞれ `instabox login --agent` が必要
+- 製品をまたいだ Instabox ログイン。Grok Build で承認したキーは Codex では使えない。Codex / Claude Code はそれぞれ `instabox login --agent` が必要
 - 無料枠は箱 1 台、アイドル約 30 分で pause
 
 ## 他の Cloud（Codex など）から同じ箱を使う
@@ -29,7 +29,7 @@ Windows ローカルと同じ o-sumo 作業を Linux 上で行う。公開サイ
 4. `instabox exec o-sumo-dev --cwd /data/workspace/o-sumo -- bash scripts/cloud_dev_doctor.sh`
 5. 作業は箱の checkout で行う。秘密はチャットに出さない
 
-Cursor Cloud の Linux VM 単体でも `bash scripts/setup_cloud_dev.sh` は動く。共有状態（gh / wrangler / 未 push 作業）が必要なときは Instabox 箱を使う。
+Grok Build Cloud の Linux VM 単体でも `bash scripts/setup_cloud_dev.sh` は動く。共有状態（gh / wrangler / 未 push 作業）が必要なときは Instabox 箱を使う。
 
 ## 認証の覚え書き
 
