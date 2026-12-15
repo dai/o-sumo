@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { fetchRikishiIndex, rikishiProfilePath, type RikishiIndexItem } from '../lib/rikishi-profile';
 import { toRomaji } from '../lib/romaji';
 import { matchesSearch, normalizeSearchText } from '../lib/search';
+import { useDialogFocusTrap } from '../lib/use-dialog-focus-trap';
 
 const RESULT_LIMIT = 8;
 
@@ -34,6 +35,7 @@ export default function RikishiSearchDialog({ dialogId, onClose }: RikishiSearch
   const navigate = useNavigate();
   const titleId = useId();
   const listId = useId();
+  const dialogRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const [rikishi, setRikishi] = useState<RikishiIndexItem[]>([]);
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
@@ -66,12 +68,13 @@ export default function RikishiSearchDialog({ dialogId, onClose }: RikishiSearch
       onClose();
     };
     document.addEventListener('keydown', closeOnEscape);
-    inputRef.current?.focus();
     return () => {
       document.body.style.overflow = previousOverflow;
       document.removeEventListener('keydown', closeOnEscape);
     };
   }, [onClose]);
+
+  useDialogFocusTrap(true, dialogRef, inputRef);
 
   const goToFirstResult = () => {
     const first = results[0];
@@ -86,25 +89,18 @@ export default function RikishiSearchDialog({ dialogId, onClose }: RikishiSearch
     goToFirstResult();
   };
 
-  const handleDialogKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (event.key !== 'Escape') return;
-    event.preventDefault();
-    event.stopPropagation();
-    onClose();
-  };
-
   const trimmedQuery = query.trim();
 
   return createPortal(
     <div className="rikishi-search-backdrop" onClick={onClose}>
       <div
+        ref={dialogRef}
         id={dialogId}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
         className="rikishi-search-dialog"
         onClick={(event) => event.stopPropagation()}
-        onKeyDown={handleDialogKeyDown}
       >
         <div className="rikishi-search-dialog__header">
           <h2 id={titleId}>{t('global.search.title')}</h2>

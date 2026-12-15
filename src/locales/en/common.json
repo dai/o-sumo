@@ -663,6 +663,7 @@
     "clearAll": "Remove all",
     "clearAllConfirm": "Remove all saved rikishi?",
     "limitReached": "You can save up to {{count}} rikishi.",
+    "syncTruncated": "Combining your saved rikishi with your account would exceed {{count}}, so account sync was paused. Remove a rikishi and try again.",
     "compareSelected": "Compare",
     "selectForCompare": "Select for comparison",
     "compareNeedMore": "Choose at least two rikishi to compare.",

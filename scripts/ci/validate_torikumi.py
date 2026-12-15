@@ -187,7 +187,7 @@ def _check_updated_at_freshness(value: str, *, max_age_days: int, warn_age_days:
     return "ok"
 
 
-def main(path: str = DEFAULT_PATH) -> int:
+def main(path: str = DEFAULT_PATH, *, skip_freshness: bool = False) -> int:
     payload_path = Path(path)
     if not payload_path.exists():
         print(f"torikumi.json not found at {payload_path}", file=sys.stderr)
@@ -212,11 +212,14 @@ def main(path: str = DEFAULT_PATH) -> int:
         print("torikumi timestamps must be non-empty", file=sys.stderr)
         return 1
 
-    freshness = _check_updated_at_freshness(
-        data["updatedAt"],
-        max_age_days=_env_int("TORIKUMI_MAX_AGE_DAYS", DEFAULT_MAX_AGE_DAYS),
-        warn_age_days=_env_int("TORIKUMI_WARN_AGE_DAYS", DEFAULT_WARN_AGE_DAYS),
-    )
+    if skip_freshness:
+        freshness = "ok" if _parse_iso_timestamp(data["updatedAt"]) is not None else "invalid"
+    else:
+        freshness = _check_updated_at_freshness(
+            data["updatedAt"],
+            max_age_days=_env_int("TORIKUMI_MAX_AGE_DAYS", DEFAULT_MAX_AGE_DAYS),
+            warn_age_days=_env_int("TORIKUMI_WARN_AGE_DAYS", DEFAULT_WARN_AGE_DAYS),
+        )
     if freshness == "invalid":
         print(
             f"torikumi.updatedAt is not a valid ISO 8601 timestamp: {data['updatedAt']!r}",
@@ -265,4 +268,10 @@ def main(path: str = DEFAULT_PATH) -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main(*sys.argv[1:]))
+    import argparse
+
+    parser = argparse.ArgumentParser(description="Validate public torikumi JSON.")
+    parser.add_argument("path", nargs="?", default=DEFAULT_PATH)
+    parser.add_argument("--skip-freshness", action="store_true", help="Skip stale timestamp failure for no-op runs")
+    args = parser.parse_args()
+    sys.exit(main(args.path, skip_freshness=args.skip_freshness))

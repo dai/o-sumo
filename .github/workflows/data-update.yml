@@ -15,7 +15,7 @@ jobs:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    concurrency: {group: osumo-data-writer, cancel-in-progress: false}
+    concurrency: {group: "osumo-data-writer-${{ inputs.scope }}", cancel-in-progress: false}
     outputs:
       commit_sha: ${{ steps.update.outputs.commit_sha }}
       pushed: ${{ steps.update.outputs.pushed }}

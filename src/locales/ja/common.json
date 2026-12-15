@@ -663,6 +663,7 @@
     "clearAll": "すべて削除",
     "clearAllConfirm": "保存した力士をすべて削除しますか？",
     "limitReached": "マイ力士は最大{{count}}人まで保存できます。",
+    "syncTruncated": "アカウントのお気に入りと合算すると{{count}}人を超えるため、リモートへの保存を保留しました。不要な力士を削除してから再度操作してください。",
     "compareSelected": "比較する",
     "selectForCompare": "比較対象に選択",
     "compareNeedMore": "比較には2人以上を選んでください。",

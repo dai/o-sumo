@@ -84,7 +84,7 @@ function findRikishiBout(
 
 export default function MyRikishiPage() {
   const { t } = useTranslation('common');
-  const { ids, clear } = useMyRikishi();
+  const { ids, clear, syncTruncated, maxCount } = useMyRikishi();
   const [rikishi, setRikishi] = React.useState<RikishiIndexItem[]>([]);
   const [status, setStatus] = React.useState<'loading' | 'ready' | 'error'>('loading');
   const [compareIds, setCompareIds] = React.useState<number[]>([]);
@@ -205,6 +205,11 @@ export default function MyRikishiPage() {
       </header>
       <main className="rikishi-main">
         <MyRikishiSigninHelp />
+        {syncTruncated ? (
+          <p className="rikishi-status" role="status">
+            {t('myRikishi.syncTruncated', { count: maxCount })}
+          </p>
+        ) : null}
         {status === 'loading' ? (
           <p className="rikishi-status" role="status" aria-live="polite">
             {t('rikishi.loading')}

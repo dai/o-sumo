@@ -13,6 +13,11 @@ function Probe() {
   return <span>{JSON.stringify({ ids, authenticated, syncing, syncError })}</span>;
 }
 
+function TruncatedProbe() {
+  const { ids, syncTruncated, syncError, syncing } = useMyRikishi();
+  return <span>{JSON.stringify({ count: ids.length, syncTruncated, syncError, syncing })}</span>;
+}
+
 function ToggleProbe() {
   const { ids, syncError, toggle } = useMyRikishi();
   return (
@@ -116,5 +121,35 @@ describe('MyRikishiProvider', () => {
       body: JSON.stringify({ ids: [3, 4, 1] }),
     }));
     expect(remoteLoads).toBe(2);
+  });
+
+  it('reports a truncated merge without overwriting the account list', async () => {
+    const local = Array.from({ length: 20 }, (_, index) => index + 1);
+    localStorage.setItem(MY_RIKISHI_STORAGE_KEY, JSON.stringify(local));
+    const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      if (input === '/api/auth/session') {
+        return Response.json({ authenticated: true, user: { id: 'user-1', displayName: 'Dai' } });
+      }
+      if (input === '/api/my-rikishi' && !init?.method) return Response.json({ ids: [21] });
+      if (input === '/api/my-rikishi' && init?.method === 'PUT') {
+        throw new Error('truncated merge must not overwrite remote favorites');
+      }
+      return new Response(null, { status: 404 });
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    render(
+      <AuthSessionProvider>
+        <MyRikishiProvider><TruncatedProbe /></MyRikishiProvider>
+      </AuthSessionProvider>,
+    );
+
+    await waitFor(() => expect(screen.getByText(JSON.stringify({
+      count: 20,
+      syncTruncated: true,
+      syncError: false,
+      syncing: false,
+    }))).toBeInTheDocument());
+    expect(fetchMock.mock.calls.some(([, init]) => init?.method === 'PUT')).toBe(false);
   });
 });

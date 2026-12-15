@@ -7,6 +7,7 @@ import { analyzeAikuchi } from '../lib/rikishi-compare-data';
 import { buildBoutMatchupShareText, buildXShareUrl } from '../lib/torikumi-share';
 import { SITE_ORIGIN } from '../lib/site-url';
 import { getBashoHashtagToken } from '../lib/basho-meta';
+import { useDialogFocusTrap } from '../lib/use-dialog-focus-trap';
 
 export interface MatchupPopupProps {
   eastId: number | null;
@@ -37,6 +38,7 @@ export default function MatchupPopup({
   const [isMobile, setIsMobile] = React.useState(false);
   const containerRef = React.useRef<HTMLDivElement | null>(null);
   const triggerRef = React.useRef<HTMLButtonElement | null>(null);
+  const sheetRef = React.useRef<HTMLDivElement | null>(null);
 
   // Check mobile viewport
   React.useEffect(() => {
@@ -72,6 +74,8 @@ export default function MatchupPopup({
       setIsOpen(true);
     }
   };
+
+  useDialogFocusTrap(isOpen && isMobile, sheetRef);
 
   // Close when clicking outside or pressing Escape
   React.useEffect(() => {
@@ -152,6 +156,7 @@ export default function MatchupPopup({
 
   const renderContent = (mode: 'popover' | 'sheet') => (
     <div
+      ref={mode === 'sheet' ? sheetRef : undefined}
       className={mode === 'sheet' ? 'torikumi-matchup-sheet' : `torikumi-matchup-popover${isPlacementTop ? ' is-placement-top' : ''}`}
       role="dialog"
       aria-modal={mode === 'sheet'}

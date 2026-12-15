@@ -45,7 +45,7 @@ class WorkflowConfigTest(unittest.TestCase):
         else:
             self.assertEqual(jst_slots("0 4,6,8,10 * * *"), [(13, 0), (15, 0), (17, 0), (19, 0)])
         reusable = load("data-update.yml")
-        self.assertEqual(reusable["jobs"]["publish"]["concurrency"], {"group": "osumo-data-writer", "cancel-in-progress": "false"})
+        self.assertEqual(reusable["jobs"]["publish"]["concurrency"], {"group": "osumo-data-writer-${{ inputs.scope }}", "cancel-in-progress": "false"})
 
     def test_realtime_schedule_maps_to_80_expected_jst_slots(self):
         workflow = load("realtime-torikumi-direct-update.yml")
@@ -60,7 +60,7 @@ class WorkflowConfigTest(unittest.TestCase):
             expected = [(hour, minute) for hour in range(15, 19) for minute in range(0, 60, 3)]
             self.assertEqual(jst_slots("*/3 6-9 * * *"), expected)
         reusable = load("data-update.yml")
-        self.assertEqual(reusable["jobs"]["publish"]["concurrency"], {"group": "osumo-data-writer", "cancel-in-progress": "false"})
+        self.assertEqual(reusable["jobs"]["publish"]["concurrency"], {"group": "osumo-data-writer-${{ inputs.scope }}", "cancel-in-progress": "false"})
 
     def test_news_schedule_has_distinct_final_slot_and_shared_writer(self):
         workflow = load("news-feed-update.yml")
@@ -69,7 +69,7 @@ class WorkflowConfigTest(unittest.TestCase):
             [[(9, 5)], [(19, 5)]],
         )
         self.assertEqual(workflow["jobs"]["update"]["with"]["scope"], "news")
-        self.assertEqual(load("data-update.yml")["jobs"]["publish"]["concurrency"]["group"], "osumo-data-writer")
+        self.assertEqual(load("data-update.yml")["jobs"]["publish"]["concurrency"]["group"], "osumo-data-writer-${{ inputs.scope }}")
 
     def test_delivery_checks_production_with_and_without_push(self):
         delivery = load("data-update.yml")["jobs"]["delivery"]

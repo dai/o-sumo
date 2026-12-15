@@ -73,6 +73,7 @@ type MyRikishiValue = {
   authenticated: boolean;
   syncing: boolean;
   syncError: boolean;
+  syncTruncated: boolean;
 };
 
 const MyRikishiContext = React.createContext<MyRikishiValue | null>(null);
@@ -125,6 +126,7 @@ function useLocalMyRikishi(enabled: boolean): MyRikishiValue {
     authenticated: false,
     syncing: false,
     syncError: false,
+    syncTruncated: false,
   };
 }
 
@@ -133,6 +135,7 @@ export function MyRikishiProvider({ children }: React.PropsWithChildren) {
   const [ids, setIds] = React.useState<number[]>(() => loadMyRikishiIds());
   const [syncing, setSyncing] = React.useState(false);
   const [syncError, setSyncError] = React.useState(false);
+  const [syncTruncated, setSyncTruncated] = React.useState(false);
   const idsRef = React.useRef(ids);
   const synchronizedUserRef = React.useRef<string | null>(null);
   const mergedUserRef = React.useRef<string | null>(null);
@@ -156,6 +159,7 @@ export function MyRikishiProvider({ children }: React.PropsWithChildren) {
       .then(async () => {
         await remoteStore.replace(nextIds);
         setSyncError(false);
+        setSyncTruncated(false);
       })
       .catch(() => {
         setSyncError(true);
@@ -197,10 +201,19 @@ export function MyRikishiProvider({ children }: React.PropsWithChildren) {
         const remoteIds = await remoteStore.load();
         const merged = mergeMyRikishiIds(idsRef.current, remoteIds);
         save(merged.ids);
-        await remoteStore.replace(merged.ids);
-        mergedUserRef.current = user.id;
-        setSyncError(false);
-        if (pendingLocalChangeRef.current) {
+        if (merged.truncated) {
+          // Do not silently replace the account list with a truncated merge.
+          // Keep the local result visible and wait for an explicit user action.
+          mergedUserRef.current = user.id;
+          setSyncError(false);
+          setSyncTruncated(true);
+        } else {
+          await remoteStore.replace(merged.ids);
+          mergedUserRef.current = user.id;
+          setSyncError(false);
+          setSyncTruncated(false);
+        }
+        if (!merged.truncated && pendingLocalChangeRef.current) {
           // A local toggle landed while the merge was in flight. Merge the
           // current local list again instead of leaving it only on this device.
           synchronizedUserRef.current = null;
@@ -222,6 +235,7 @@ export function MyRikishiProvider({ children }: React.PropsWithChildren) {
       synchronizedUserRef.current = null;
       mergedUserRef.current = null;
       pendingLocalChangeRef.current = false;
+      setSyncTruncated(false);
     }
   }, [status]);
 
@@ -263,7 +277,8 @@ export function MyRikishiProvider({ children }: React.PropsWithChildren) {
     authenticated: status === 'authenticated',
     syncing,
     syncError,
-  }), [clear, ids, status, syncError, syncing, toggle]);
+    syncTruncated,
+  }), [clear, ids, status, syncError, syncTruncated, syncing, toggle]);
 
   return React.createElement(MyRikishiContext.Provider, { value }, children);
 }
