@@ -137,10 +137,10 @@ describe('PWA smoke config', () => {
     );
   });
 
-  it('keeps auto-update strategy and public API runtime caching', () => {
+  it('keeps the prompt update strategy and public API runtime caching', () => {
     const viteConfig = readFileSync(join(process.cwd(), 'vite.config.ts'), 'utf-8');
 
-    expect(viteConfig).toContain("registerType: 'autoUpdate'");
+    expect(viteConfig).toContain("registerType: 'prompt'");
     expect(viteConfig).toContain('navigateFallbackDenylist: [');
     expect(viteConfig).toContain('/^\\/api\\//');
     expect(viteConfig).toContain('/^\\/agents(?:\\/|$)/');

@@ -246,8 +246,6 @@ npm run fonts:subset
 npm run plugin:check
 ```
 
-`npm run test:e2e` は `package.json` に定義されていますが、Playwright の設定ファイルと e2e テストはリポジトリに含まれていません。
-
 ローカル確認先:
 
 - `http://localhost:3001/`

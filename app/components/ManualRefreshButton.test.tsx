@@ -1,3 +1,4 @@
+import { StrictMode } from 'react';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -135,6 +136,25 @@ describe('ManualRefreshButton', () => {
         resolveRefresh({ updated: false });
       });
     }).not.toThrow();
+  });
+
+  it('remains usable after StrictMode effect cleanup and re-mount', async () => {
+    const user = userEvent.setup();
+    const onRefresh = vi.fn().mockResolvedValue({ updated: true });
+
+    render(
+      <StrictMode>
+        <ManualRefreshButton onRefresh={onRefresh} />
+      </StrictMode>,
+    );
+    const button = screen.getByRole('button', { name: '最新に更新' });
+    await user.click(button);
+
+    await waitFor(() => {
+      expect(button).toHaveAttribute('aria-busy', 'false');
+    });
+    expect(button).toBeEnabled();
+    expect(onRefresh).toHaveBeenCalledTimes(1);
   });
 
   it('remains visible while the page scrolls', async () => {

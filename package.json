@@ -20,8 +20,7 @@
     "verify:delivery-flow": "pwsh ./scripts/verify_delivery_flow.ps1",
     "blog:generate": "tsx scripts/build_blog.ts",
     "blog:build": "tsx scripts/build_blog.ts",
-    "plugin:check": "node scripts/check-claude-plugin.mjs",
-    "test:e2e": "playwright test"
+    "plugin:check": "node scripts/check-claude-plugin.mjs"
   },
   "repository": {
     "type": "git",
@@ -51,7 +50,6 @@
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261209.1",
-    "@playwright/test": "^1.66.0",
     "@resvg/resvg-js": "^2.6.2",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/jest-dom": "^8.0.0",

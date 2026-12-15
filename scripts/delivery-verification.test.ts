@@ -200,8 +200,8 @@ describe('delivery verification result validation', () => {
       'og:image': ['https://osada.us/other.jpg'],
       'og:type': ['website'],
       'og:site_name': ['o-sumo'],
-      'og:image:width': ['1280'],
-      'og:image:height': ['640'],
+      'og:image:width': ['999'],
+      'og:image:height': ['999'],
       'twitter:card': ['summary_large_image'],
       'twitter:title': ['home'],
       'twitter:description': ['home'],
@@ -214,7 +214,7 @@ describe('delivery verification result validation', () => {
       'canonical must equal og:url',
       expect.stringMatching(/^og:image must be one of the accepted OGP images/),
       expect.stringMatching(/^twitter:image must be one of the accepted OGP images/),
-      expect.stringMatching(/^og:image dimensions 1280x640 are not in the accepted set/),
+      expect.stringMatching(/^og:image dimensions 999x999 are not in the accepted set/),
     ]));
   });
 

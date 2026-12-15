@@ -12,6 +12,7 @@ import {
 } from '../app/lib/share-meta-response';
 import type { ShareMetaOverride } from '../app/lib/share-meta';
 import { resolvePageMeta, type ImageMeta } from '../app/lib/page-meta';
+import { applySecurityHeaders } from './lib/security-headers';
 import { buildSeoStaticContainerHtml, type SeoNoscriptContext } from '../app/lib/seo-noscript';
 
 const CRAWLER_USER_AGENT_PATTERN =
@@ -134,14 +135,11 @@ async function buildErrorResponse(
   try {
     const asset = await context.env.ASSETS.fetch(new URL('/404.html', requestUrl));
     if (asset.ok) {
-      return new Response(asset.body, {
-        status,
-        statusText,
-        headers: {
-          'Content-Type': 'text/html; charset=utf-8',
-          'Cache-Control': 'public, max-age=300, must-revalidate',
-        },
-      });
+      const headers = applySecurityHeaders(new Headers({
+        'Content-Type': 'text/html; charset=utf-8',
+        'Cache-Control': 'public, max-age=300, must-revalidate',
+      }));
+      return new Response(asset.body, { status, statusText, headers });
     }
   } catch {
     // fall through to plain-text response below

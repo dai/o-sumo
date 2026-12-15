@@ -171,7 +171,7 @@ export default defineConfig({
     markdownViewsPlugin(),
     staticHtmlPlugin(),
     VitePWA({
-      registerType: 'autoUpdate',
+      registerType: 'prompt',
       injectRegister: null,
       manifest: {
         name: 'o-sumo | 大相撲 番付・星取表',
@@ -286,7 +286,7 @@ export default defineConfig({
     // import caused the Pages build to fail. The Functions test now lives
     // under `app/lib/__tests__/functions/` and is covered by the
     // `app/**/*.test.{ts,tsx}` glob below.
-    include: ['app/**/*.test.{ts,tsx}'],
+    include: ['app/**/*.test.{ts,tsx}', 'scripts/**/*.test.ts'],
     // 番付などの大きなデータを扱う jsdom テストを同時に走らせると、CI の負荷次第で
     // タイムアウトする。ファイル単位の並列化だけを止め、テストを安定させる。
     fileParallelism: false,

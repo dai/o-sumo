@@ -6,8 +6,9 @@
     "module": "ESNext",
     "moduleResolution": "bundler",
     "allowSyntheticDefaultImports": true,
+    "allowJs": true,
     // TypeScript 7 defaults `types` to []. `"*"` keeps automatic @types inclusion.
     "types": ["*"]
   },
-  "include": ["vite.config.ts"]
+  "include": ["vite.config.ts", "scripts/**/*.test.ts"]
 }

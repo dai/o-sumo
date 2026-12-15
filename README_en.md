@@ -251,8 +251,6 @@ npm run fonts:subset
 npm run plugin:check
 ```
 
-`npm run test:e2e` is defined in `package.json`, but no Playwright config or e2e tests are included in the repository.
-
 Useful local URLs:
 
 - `http://localhost:3001/`

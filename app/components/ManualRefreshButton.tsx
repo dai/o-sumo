@@ -34,6 +34,7 @@ export default function ManualRefreshButton({
   const buttonRef = React.useRef<HTMLButtonElement>(null);
 
   React.useEffect(() => {
+    mountedRef.current = true;
     return () => {
       mountedRef.current = false;
     };
