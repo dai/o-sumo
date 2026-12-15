@@ -228,4 +228,36 @@ describe('PrimaryNavigation', () => {
     expect(screen.getByTestId('location')).toHaveTextContent('/rikishi/4227/');
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
+
+  it('traps focus in the search dialog and restores focus to its trigger', async () => {
+    vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL) => {
+      if (String(input).includes('/api/v1/rikishi.json')) {
+        return new Response(JSON.stringify(rikishiIndex), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      }
+      return new Response(null, { status: 404 });
+    }));
+    const user = userEvent.setup();
+    renderNavigation('/');
+
+    const trigger = screen.getByRole('button', { name: '力士を検索' });
+    await user.click(trigger);
+    const dialog = screen.getByRole('dialog', { name: '力士名検索' });
+    const searchbox = within(dialog).getByRole('searchbox', { name: '力士名' });
+    const closeButton = within(dialog).getByRole('button', { name: '閉じる' });
+    expect(searchbox).toHaveFocus();
+
+    await user.tab();
+    expect(closeButton).toHaveFocus();
+    await user.tab();
+    expect(searchbox).toHaveFocus();
+    await user.tab({ shift: true });
+    expect(closeButton).toHaveFocus();
+
+    await user.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(trigger).toHaveFocus();
+  });
 });

@@ -663,6 +663,7 @@
     "clearAll": "Remove all",
     "clearAllConfirm": "Remove all saved rikishi?",
     "limitReached": "You can save up to {{count}} rikishi.",
+    "syncTruncated": "Combining your device and account favorites would exceed {{count}}, so sync is paused. Remove favorites from this device to retry syncing.",
     "compareSelected": "Compare",
     "selectForCompare": "Select for comparison",
     "compareNeedMore": "Choose at least two rikishi to compare.",

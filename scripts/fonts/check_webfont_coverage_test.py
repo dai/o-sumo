@@ -53,6 +53,7 @@ class CheckWebfontCoverageTest(unittest.TestCase):
             self.assertIn("U+8A03", codes)
             self.assertIn("U+5831", codes)
             self.assertEqual(M.main(["--root", str(root)]), 1)
+            self.assertEqual(M.main(["--root", str(root), "--warn-only"]), 0)
 
 
 if __name__ == "__main__":

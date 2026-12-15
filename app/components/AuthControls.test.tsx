@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -53,6 +53,27 @@ describe('AuthControls', () => {
     renderControls(vi.fn().mockResolvedValue(Response.json({ authenticated: false })), '/');
     const signIn = await screen.findByRole('link', { name: 'Google でログイン' });
     expect(signIn).toHaveAttribute('href', '/api/auth/google?returnTo=%2F');
+  });
+
+  it('warns when the account merge exceeds the saved rikishi limit', async () => {
+    const local = Array.from({ length: 20 }, (_, index) => index + 1);
+    localStorage.setItem('o-sumo:my-rikishi:v1', JSON.stringify(local));
+    const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      if (input === '/api/auth/session') {
+        return Response.json({ authenticated: true, user: { id: 'user-1', displayName: 'Dai' } });
+      }
+      if (input === '/api/my-rikishi' && !init?.method) return Response.json({ ids: [21] });
+      if (input === '/api/my-rikishi' && init?.method === 'PUT') {
+        throw new Error('truncated merge must not overwrite remote favorites');
+      }
+      return new Response(null, { status: 404 });
+    });
+    renderControls(fetchMock);
+
+    expect(await screen.findByText(/端末とアカウントのお気に入りを合わせると20人を超えるため、同期を一時停止しました。端末のお気に入りを減らすと、同期を再試行します。/)).toBeInTheDocument();
+    await waitFor(() => {
+      expect(fetchMock.mock.calls.some(([, init]) => init?.method === 'PUT')).toBe(false);
+    });
   });
 
   it('shows the account and signs out without clearing local selections', async () => {

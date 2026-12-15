@@ -3,6 +3,7 @@ import {
   getAllowedHostnames,
   getAllowedOriginHostnames,
   onRequestGet,
+  onRequestHead,
   onRequestOptions,
   onRequestPost,
 } from '../../../../functions/mcp/[[path]]';
@@ -305,6 +306,8 @@ describe('MCP Server Card (SEP-2127)', () => {
     expect(response.headers.get('Content-Language')).toBe('ja');
     expect(response.headers.get('Vary')).toBe('Accept');
     expect(response.headers.get('Access-Control-Allow-Origin')).toBe('*');
+    expect(response.headers.get('X-Frame-Options')).toBe('SAMEORIGIN');
+    expect(response.headers.get('Strict-Transport-Security')).toContain('max-age=31536000');
 
     const html = await response.text();
     expect(html).toContain('<html lang="ja">');
@@ -336,6 +339,19 @@ describe('MCP Server Card (SEP-2127)', () => {
     // 5. 関連リンク
     expect(html).toContain('https://osada.us/');
     expect(html).toContain('https://osada.us/terms/');
+  });
+
+  it('serves HEAD /mcp headers without a body', async () => {
+    const request = new Request('https://osada.us/mcp', {
+      method: 'HEAD',
+      headers: { Host: 'osada.us', Accept: 'text/html' },
+    });
+
+    const response = await onRequestHead({ request, params: { path: [] } });
+    expect(response.status).toBe(200);
+    expect(response.headers.get('Content-Type')).toBe('text/html; charset=utf-8');
+    expect(response.headers.get('X-Frame-Options')).toBe('SAMEORIGIN');
+    expect(await response.text()).toBe('');
   });
 
   it('can follow both language links without JS and keeps the MCP connection URL unchanged', async () => {

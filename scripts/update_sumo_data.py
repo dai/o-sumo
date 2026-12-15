@@ -848,14 +848,20 @@ def resolve_basho_start_date(
 ) -> date:
     fallback_year = None
     if fallback_updated_at:
-        fallback_year = date.fromisoformat(extract_iso_date_part(fallback_updated_at)).year
+        try:
+            fallback_year = date.fromisoformat(extract_iso_date_part(fallback_updated_at)).year
+        except ValueError:
+            fallback_year = None
 
     inferred_start_dates = set()
     for day, divisions in loaded_days.items():
         reference = divisions["makuuchi"] or divisions["juryo"]
         if reference is None:
             continue
-        actual_date = extract_actual_date(reference["dayHead"], fallback_year)
+        try:
+            actual_date = extract_actual_date(reference["dayHead"], fallback_year)
+        except ValueError:
+            continue
         inferred_start_dates.add(actual_date - timedelta(days=day - 1))
 
     if len(inferred_start_dates) == 1:
@@ -864,7 +870,10 @@ def resolve_basho_start_date(
         raise ValueError(f"開催初日を一意に特定できません: {sorted(inferred_start_dates)}")
     if fallback_updated_at:
         safe_day = max(1, min(fallback_day, 15))
-        return date.fromisoformat(extract_iso_date_part(fallback_updated_at)) - timedelta(days=safe_day - 1)
+        try:
+            return date.fromisoformat(extract_iso_date_part(fallback_updated_at)) - timedelta(days=safe_day - 1)
+        except ValueError:
+            pass
     return datetime.now(JST).date()
 
 
@@ -2182,9 +2191,15 @@ def write_rikishi_json(rikishi_list: list[dict], profiles: dict[int, dict]) -> N
     profile_dir = API_DIR / "rikishi"
     profile_dir.mkdir(exist_ok=True)
     local_image_count = 0
+    written_profiles = 0
+    active_ids = {int(rikishi["id"]) for rikishi in rikishi_list}
     for rikishi in rikishi_list:
         rikishi_id = rikishi["id"]
-        profile_data = profiles.get(rikishi_id, {})
+        profile_data = profiles.get(rikishi_id)
+        if profile_data is None:
+            # A failed fetch must never replace a known-good profile with empty defaults.
+            print(f"[warn] preserving existing profile {rikishi_id}; fetch returned no data", file=sys.stderr)
+            continue
 
         # Check for local image first, fall back to scraped photoUrl
         local_image_url = get_local_image_url(rikishi_id)
@@ -2211,8 +2226,17 @@ def write_rikishi_json(rikishi_list: list[dict], profiles: dict[int, dict]) -> N
             profile_dir / f"{rikishi_id}.json",
             json.dumps(profile_json, ensure_ascii=False, indent=2),
         )
+        written_profiles += 1
 
-    print(f"[info] Wrote {len(rikishi_list)} rikishi to rikishi.json and {len(profiles)} profiles")
+    stale_profiles = 0
+    for profile_path in profile_dir.glob("*.json"):
+        if profile_path.stem.isdigit() and int(profile_path.stem) not in active_ids:
+            profile_path.unlink()
+            stale_profiles += 1
+
+    print(f"[info] Wrote {len(rikishi_list)} rikishi to rikishi.json and {written_profiles} profiles")
+    if stale_profiles:
+        print(f"[info] Removed {stale_profiles} stale profiles from public/api/v1/rikishi/")
     print(f"[info] Using {local_image_count} local images from public/images/rikishi/")
 
 
@@ -2374,12 +2398,12 @@ def main() -> None:
             print("[info] Torikumi payload unchanged; preserving existing timestamps")
 
         if makuuchi is not None and juryo is not None and not args.skip_rikishi_fetch:
-            write_rikishi_json(rikishi_list, profiles)
             generate_rikishi_matchup_endpoint(
                 active_rikishi_list,
                 profiles,
                 profile_limit=args.profile_limit,
             )
+            write_rikishi_json(active_rikishi_list, profiles)
 
         if makuuchi is not None and juryo is not None:
             write_sumo_data(makuuchi, juryo)
@@ -2408,12 +2432,12 @@ def main() -> None:
         )
     else:
         if makuuchi is not None and juryo is not None and not args.skip_rikishi_fetch:
-            write_rikishi_json(rikishi_list, profiles)
             generate_rikishi_matchup_endpoint(
                 active_rikishi_list,
                 profiles,
                 profile_limit=args.profile_limit,
             )
+            write_rikishi_json(active_rikishi_list, profiles)
         print(
             f"updated: rikishi_only, "
             f"profiles_collected={len(profiles)}"

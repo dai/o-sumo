@@ -1132,6 +1132,8 @@ describe('onRequest invalid rikushi ID handling', () => {
 
     expect(response.status).toBe(404);
     expect(response.headers.get('Content-Type')).toBe('text/html; charset=utf-8');
+    expect(response.headers.get('X-Frame-Options')).toBe('SAMEORIGIN');
+    expect(response.headers.get('Content-Security-Policy-Report-Only')).toContain("default-src 'self'");
     expect(mockNext).not.toHaveBeenCalled();
     const text = await response.text();
     expect(text).toContain('404');

@@ -47,6 +47,7 @@ def _fetch(repository: Path, branch: str) -> str:
 def publish(
     repository: Path, *, generate: Callable[[Path], None],
     validate: Callable[[Path], None], allowed_paths: Sequence[str], message: str,
+    validate_noop: Callable[[Path], None] | None = None,
     branch: str = "main", max_attempts: int = 3, bootstrap: bool = False,
 ) -> PublishResult:
     """Regenerate and validate after each remote race; push only fast forwards.
@@ -54,6 +55,8 @@ def publish(
     Callbacks receive a disposable checkout. They must read mutable inputs from
     that checkout on every invocation. Allowed paths are exact file paths.
     A no-op is confirmed against the remote after generation and validation.
+    ``validate_noop`` may supply structural-only validation for unchanged
+    output, avoiding freshness failures on off-season no-op runs.
     """
     repository = Path(repository).resolve()
     if branch not in {"main", "automation/news-state"}:
@@ -80,7 +83,11 @@ def publish(
             _git(repository, "worktree", "add", "--detach", str(checkout), base)
             try:
                 generate(checkout)
-                validate(checkout)
+                tracked = _git(checkout, "diff", "--name-only", "--no-renames", "-z", base).stdout
+                untracked = _git(checkout, "ls-files", "--others", "--exclude-standard", "-z").stdout
+                generated = set(filter(None, (tracked + untracked).split("\0")))
+                validator = validate if generated or validate_noop is None else validate_noop
+                validator(checkout)
                 # Diff against the base catches staged edits as well as unstaged
                 # changes, including both sides of renames. Ignored build files
                 # remain disposable and are never staged.

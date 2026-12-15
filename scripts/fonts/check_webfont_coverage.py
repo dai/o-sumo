@@ -9,6 +9,7 @@ minimal CI data-update environments as well as locally.
 from __future__ import annotations
 
 import argparse
+import os
 from pathlib import Path
 import sys
 
@@ -114,17 +115,28 @@ def find_missing_codepoints(repo_root: Path) -> list[tuple[str, str]]:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Check webfont subset coverage.")
     parser.add_argument("--root", type=Path, default=ROOT, help="Repository root path")
+    parser.add_argument("--warn-only", action="store_true", help="Report missing characters without failing")
     args = parser.parse_args(argv)
 
     missing = find_missing_codepoints(args.root.resolve())
     if missing:
         sample = ", ".join(f"{code} ({ch})" for code, ch in missing[:20])
         suffix = f" ... and {len(missing) - 20} more" if len(missing) > 20 else ""
-        print(
-            f"ERROR: {len(missing)} character(s) missing from scripts/fonts/coverage.txt: "
-            f"{sample}{suffix}. Regenerate with: npm run fonts:subset",
-            file=sys.stderr,
+        message = (
+            f"{len(missing)} character(s) missing from scripts/fonts/coverage.txt: "
+            f"{sample}{suffix}. Regenerate with: npm run fonts:subset"
         )
+        if args.warn_only:
+            print(f"::warning::{message}")
+            summary_path = os.environ.get("GITHUB_STEP_SUMMARY")
+            if summary_path:
+                try:
+                    with Path(summary_path).open("a", encoding="utf-8") as summary:
+                        summary.write(f"### Webfont coverage warning\n\n{message}\n\n")
+                except OSError:
+                    pass
+            return 0
+        print(f"ERROR: {message}", file=sys.stderr)
         return 1
 
     print("webfont coverage OK")

@@ -13,7 +13,7 @@ export default function AuthControls({ returnTo, variant = 'default' }: AuthCont
   const location = useLocation();
   const { t } = useTranslation('common');
   const { status, user, logout } = useAuthSession();
-  const { syncing, syncError } = useMyRikishi();
+  const { syncing, syncError, syncTruncated, maxCount } = useMyRikishi();
   const compact = variant === 'compact';
 
   const currentPath = `${location.pathname}${location.search}${location.hash}`;
@@ -46,6 +46,11 @@ export default function AuthControls({ returnTo, variant = 'default' }: AuthCont
       {syncError ? (
         <span className="auth-controls__status auth-controls__status--warning" role="status">
           {t('myRikishi.auth.syncFailed')} {t('myRikishi.auth.localRetained')}
+        </span>
+      ) : null}
+      {syncTruncated ? (
+        <span className="auth-controls__status auth-controls__status--warning" role="status">
+          {t('myRikishi.syncTruncated', { count: maxCount })}
         </span>
       ) : null}
     </div>

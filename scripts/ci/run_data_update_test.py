@@ -104,9 +104,10 @@ class NewsOrchestrationTest(unittest.TestCase):
             def run(path, *args):
                 called.append(args)
 
-            def publish(repository, *, generate, validate, branch, **kwargs):
+            def publish(repository, *, generate, validate, validate_noop=None, branch, **kwargs):
                 generate(root)
                 validate(root)
+                validate_noop(root)
                 return PublishResult(True, "b" * 40, 1)
 
             with patch.object(M, "ROOT", root), \
@@ -121,7 +122,9 @@ class NewsOrchestrationTest(unittest.TestCase):
             [
                 ("scripts/ci/run_torikumi_generator.sh", "--torikumi-only", "--torikumi-scope", "schedule", "--skip-rikishi-fetch", "--strict-torikumi-fetch"),
                 ("scripts/ci/validate_torikumi.py",),
-                ("scripts/fonts/check_webfont_coverage.py",),
+                ("scripts/fonts/check_webfont_coverage.py", "--warn-only"),
+                ("scripts/ci/validate_torikumi.py", "--skip-freshness"),
+                ("scripts/fonts/check_webfont_coverage.py", "--warn-only"),
             ],
         )
 

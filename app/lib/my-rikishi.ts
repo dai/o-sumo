@@ -73,6 +73,7 @@ type MyRikishiValue = {
   authenticated: boolean;
   syncing: boolean;
   syncError: boolean;
+  syncTruncated: boolean;
 };
 
 const MyRikishiContext = React.createContext<MyRikishiValue | null>(null);
@@ -125,18 +126,27 @@ function useLocalMyRikishi(enabled: boolean): MyRikishiValue {
     authenticated: false,
     syncing: false,
     syncError: false,
+    syncTruncated: false,
   };
 }
+
+type AccountSync = {
+  userId: string;
+  merged: boolean;
+  running: boolean;
+  pending: boolean;
+  introduced: Set<number>;
+};
 
 export function MyRikishiProvider({ children }: React.PropsWithChildren) {
   const { status, user } = useAuthSession();
   const [ids, setIds] = React.useState<number[]>(() => loadMyRikishiIds());
   const [syncing, setSyncing] = React.useState(false);
   const [syncError, setSyncError] = React.useState(false);
+  const [syncTruncated, setSyncTruncated] = React.useState(false);
   const idsRef = React.useRef(ids);
-  const synchronizedUserRef = React.useRef<string | null>(null);
+  const accountRef = React.useRef<AccountSync | null>(null);
   const syncQueueRef = React.useRef<Promise<void>>(Promise.resolve());
-  const syncOperationRef = React.useRef(0);
   const remoteStore = React.useMemo(() => remoteMyRikishiStore(), []);
 
   const save = React.useCallback((nextIds: number[]) => {
@@ -146,22 +156,61 @@ export function MyRikishiProvider({ children }: React.PropsWithChildren) {
     return saved;
   }, []);
 
-  const queueRemoteReplace = React.useCallback((nextIds: number[]) => {
-    const operation = ++syncOperationRef.current;
+  const queueSync = React.useCallback((account: AccountSync) => {
+    account.pending = true;
+    if (account.running) return;
+    account.running = true;
     setSyncing(true);
-    syncQueueRef.current = syncQueueRef.current
-      .then(async () => {
-        await remoteStore.replace(nextIds);
-        setSyncError(false);
-      })
-      .catch(() => {
-        setSyncError(true);
-      })
-      .finally(() => {
-        if (operation === syncOperationRef.current) setSyncing(false);
-      });
-  }, [remoteStore]);
+    const isCurrent = () => accountRef.current === account;
+    syncQueueRef.current = syncQueueRef.current.then(async () => {
+      try {
+        while (isCurrent() && account.pending) {
+          account.pending = false;
+          try {
+            if (account.merged) {
+              await remoteStore.replace(idsRef.current);
+              if (isCurrent()) setSyncError(false);
+              continue;
+            }
 
+            const remoteIds = (await remoteStore.load()).filter((id) => !account.introduced.has(id));
+            if (!isCurrent()) return;
+            const localIds = idsRef.current;
+            // Edits made during GET are already included in this attempt.
+            account.pending = false;
+            const merged = mergeMyRikishiIds(localIds, remoteIds);
+            if (merged.truncated) {
+              setSyncError(false);
+              setSyncTruncated(true);
+              // Keep the original device list and retry only after another edit.
+              continue;
+            }
+
+            await remoteStore.replace(merged.ids);
+            if (!isCurrent()) return;
+            if (idsRef.current !== localIds) {
+              // The completed PUT added these device IDs. Do not mistake them
+              // for pre-existing account favorites if a newer edit removed them.
+              account.introduced = new Set(merged.ids.filter((id) => !remoteIds.includes(id)));
+              account.pending = true;
+              continue;
+            }
+
+            account.merged = true;
+            account.introduced.clear();
+            save(merged.ids);
+            setSyncError(false);
+            setSyncTruncated(false);
+          } catch {
+            if (isCurrent()) setSyncError(true);
+          }
+        }
+      } finally {
+        account.running = false;
+        if (isCurrent()) setSyncing(false);
+      }
+    });
+  }, [remoteStore, save]);
   React.useEffect(() => {
     const onCustomChange = (event: Event) => {
       const customEvent = event as CustomEvent<number[]>;
@@ -183,44 +232,39 @@ export function MyRikishiProvider({ children }: React.PropsWithChildren) {
     };
   }, []);
 
-  React.useEffect(() => {
-    if (status !== 'authenticated' || !user || synchronizedUserRef.current === user.id) return;
-    synchronizedUserRef.current = user.id;
-    const operation = ++syncOperationRef.current;
-    setSyncing(true);
-    syncQueueRef.current = syncQueueRef.current
-      .then(async () => {
-        const remoteIds = await remoteStore.load();
-        const merged = mergeMyRikishiIds(idsRef.current, remoteIds);
-        save(merged.ids);
-        await remoteStore.replace(merged.ids);
-        setSyncError(false);
-      })
-      .catch(() => {
-        setSyncError(true);
-      })
-      .finally(() => {
-        if (operation === syncOperationRef.current) setSyncing(false);
-      });
-  }, [remoteStore, save, status, user]);
+  const accountId = status === 'authenticated' ? user?.id : undefined;
+  React.useLayoutEffect(() => {
+    setSyncError(false);
+    setSyncTruncated(false);
+    if (!accountId) {
+      setSyncing(false);
+      return;
+    }
+    const account: AccountSync = {
+      userId: accountId, merged: false, running: false, pending: false, introduced: new Set(),
+    };
+    accountRef.current = account;
+    queueSync(account);
+    return () => {
+      accountRef.current = null;
+    };
+  }, [accountId, queueSync]);
 
-  React.useEffect(() => {
-    if (status === 'anonymous') synchronizedUserRef.current = null;
-  }, [status]);
-
+  const syncLocalEdit = React.useCallback(() => {
+    const account = accountRef.current;
+    if (account && account.userId === accountId) queueSync(account);
+  }, [accountId, queueSync]);
   const toggle = React.useCallback((id: number): MyRikishiChange => {
     const change = changeMyRikishi(idsRef.current, id);
     if (change.action === 'limit' || change.action === 'invalid') return change;
     const saved = save(change.ids);
-    if (status === 'authenticated') queueRemoteReplace(saved);
+    syncLocalEdit();
     return { ...change, ids: saved };
-  }, [queueRemoteReplace, save, status]);
-
+  }, [save, syncLocalEdit]);
   const clear = React.useCallback(() => {
-    const saved = save([]);
-    if (status === 'authenticated') queueRemoteReplace(saved);
-  }, [queueRemoteReplace, save, status]);
-
+    save([]);
+    syncLocalEdit();
+  }, [save, syncLocalEdit]);
   const value = React.useMemo<MyRikishiValue>(() => ({
     ids,
     has: (id: number) => ids.includes(id),
@@ -231,7 +275,8 @@ export function MyRikishiProvider({ children }: React.PropsWithChildren) {
     authenticated: status === 'authenticated',
     syncing,
     syncError,
-  }), [clear, ids, status, syncError, syncing, toggle]);
+    syncTruncated,
+  }), [clear, ids, status, syncError, syncTruncated, syncing, toggle]);
 
   return React.createElement(MyRikishiContext.Provider, { value }, children);
 }

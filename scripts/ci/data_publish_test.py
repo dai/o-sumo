@@ -161,6 +161,20 @@ class PublicationTests(unittest.TestCase):
         self.assertEqual(git(self.remote, "show", "automation/news-state:source.txt"), "keep")
         self.assertEqual(self.head(), self.initial)
 
+    def test_noop_uses_structural_validator_and_changed_output_uses_strict_validator(self):
+        noop_calls = []
+        def validate_noop(checkout):
+            noop_calls.append("noop")
+            json.loads((checkout / "data.json").read_text())
+        result = self.run_publish(generate=lambda checkout: None, validate_noop=validate_noop)
+        self.assertFalse(result.changed)
+        self.assertEqual(noop_calls, ["noop"])
+
+        def reject_validate(checkout):
+            raise ValueError("strict validation should run for changed output")
+        with self.assertRaisesRegex(ValueError, "strict validation"):
+            self.run_publish(validate=reject_validate, validate_noop=validate_noop)
+
     def test_invalid_configuration(self):
         for kwargs in [{"branch": "mian"}, {"bootstrap": True}, {"max_attempts": 4},
                        {"allowed_paths": ["../secret"]}, {"allowed_paths": [".git/config"]}]:

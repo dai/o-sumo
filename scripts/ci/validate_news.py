@@ -41,7 +41,7 @@ def _parse_iso_timestamp(value):
     return parsed
 
 
-def main(path: str = "public/api/v1/news.json") -> int:
+def main(path: str = "public/api/v1/news.json", *, skip_freshness: bool = False) -> int:
     payload_path = Path(path)
     if not payload_path.exists():
         print(f"news.json not found at {payload_path}", file=sys.stderr)
@@ -83,15 +83,16 @@ def main(path: str = "public/api/v1/news.json") -> int:
         )
         return 1
 
-    max_age_hours = _env_int("NEWS_MAX_AGE_HOURS", DEFAULT_MAX_AGE_HOURS)
-    age = datetime.now(timezone.utc) - parsed_updated_at
-    if age.total_seconds() / 3600 >= max_age_hours:
-        print(
-            f"news.updatedAt is older than {max_age_hours} hours "
-            f"({data['updatedAt']!r}); every source failed and stale data is being kept",
-            file=sys.stderr,
-        )
-        return 1
+    if not skip_freshness:
+        max_age_hours = _env_int("NEWS_MAX_AGE_HOURS", DEFAULT_MAX_AGE_HOURS)
+        age = datetime.now(timezone.utc) - parsed_updated_at
+        if age.total_seconds() / 3600 >= max_age_hours:
+            print(
+                f"news.updatedAt is older than {max_age_hours} hours "
+                f"({data['updatedAt']!r}); every source failed and stale data is being kept",
+                file=sys.stderr,
+            )
+            return 1
 
     streak = data.get("lastFailureStreak", 0)
     if not isinstance(streak, int) or streak < 0:
@@ -121,4 +122,10 @@ def main(path: str = "public/api/v1/news.json") -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main(*sys.argv[1:]))
+    import argparse
+
+    parser = argparse.ArgumentParser(description="Validate public news JSON.")
+    parser.add_argument("path", nargs="?", default="public/api/v1/news.json")
+    parser.add_argument("--skip-freshness", action="store_true", help="Skip stale timestamp failure for no-op runs")
+    args = parser.parse_args()
+    sys.exit(main(args.path, skip_freshness=args.skip_freshness))

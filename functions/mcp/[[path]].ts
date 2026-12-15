@@ -7,6 +7,7 @@ import { createSumoMcpServer, type SumoServerContext } from '../lib/mcp/server';
 import { checkRateLimit, rateLimitExceededResponse, type RateLimitEnv } from '../lib/mcp-rate-limit';
 import { MCP_SERVER_CARD } from '../lib/mcp/server-card';
 import { renderMcpLandingHtml } from '../lib/mcp/landing';
+import { applySecurityHeaders } from '../lib/security-headers';
 
 export const corsHeaders: Record<string, string> = {
   'Access-Control-Allow-Origin': '*',
@@ -118,7 +119,7 @@ export const onRequestGet = async (context: McpPagesContext): Promise<Response> 
   const landingLanguage = landingPath === '/mcp' ? 'ja' : landingPath === '/mcp/en' ? 'en' : null;
   if (acceptHeader.includes('text/html') && landingLanguage) {
     const html = renderMcpLandingHtml(landingLanguage);
-    const headers = new Headers(corsHeaders);
+    const headers = applySecurityHeaders(new Headers(corsHeaders));
     headers.set('Content-Type', 'text/html; charset=utf-8');
     headers.set('Content-Language', landingLanguage);
     headers.set('Vary', 'Accept');
@@ -135,6 +136,15 @@ export const onRequestGet = async (context: McpPagesContext): Promise<Response> 
     headers.set(k, v);
   }
   return new Response(res.body, { status: res.status, headers });
+};
+
+export const onRequestHead = async (context: McpPagesContext): Promise<Response> => {
+  const response = await onRequestGet(context);
+  return new Response(null, {
+    status: response.status,
+    statusText: response.statusText,
+    headers: response.headers,
+  });
 };
 
 export const onRequestPost = async (context: McpPagesContext): Promise<Response> => {

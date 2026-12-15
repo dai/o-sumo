@@ -49,6 +49,12 @@ const PARSE_ERROR: JsonRpcError = {
   code: -32700,
   message: "Parse error",
 };
+const PAYLOAD_TOO_LARGE: JsonRpcError = {
+  code: -32600,
+  message: "Request body too large",
+};
+
+const MAX_A2A_BODY_BYTES = 64 * 1024;
 
 const corsHeaders = new Headers({
   "Access-Control-Allow-Origin": "*",
@@ -80,6 +86,42 @@ function errorResponse(
     { jsonrpc: JSONRPC_VERSION, id, error },
     status,
   );
+}
+
+type BodyReadResult =
+  | { ok: true; raw: string }
+  | { ok: false; tooLarge: boolean };
+
+async function readLimitedBody(request: Request): Promise<BodyReadResult> {
+  const contentLength = request.headers.get("Content-Length");
+  if (contentLength !== null && Number(contentLength) > MAX_A2A_BODY_BYTES) {
+    return { ok: false, tooLarge: true };
+  }
+
+  const reader = request.body?.getReader();
+  if (!reader) return { ok: true, raw: "" };
+
+  const decoder = new TextDecoder();
+  const parts: string[] = [];
+  let bytes = 0;
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      bytes += value.byteLength;
+      if (bytes > MAX_A2A_BODY_BYTES) {
+        void reader.cancel().catch(() => {});
+        return { ok: false, tooLarge: true };
+      }
+      parts.push(decoder.decode(value, { stream: true }));
+    }
+    parts.push(decoder.decode());
+    return { ok: true, raw: parts.join("") };
+  } catch {
+    return { ok: false, tooLarge: false };
+  } finally {
+    reader.releaseLock();
+  }
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -131,12 +173,13 @@ export const onRequestPost = async (context: any): Promise<Response> => {
     );
   }
 
-  let raw: string;
-  try {
-    raw = await context.request.text();
-  } catch {
-    return errorResponse(null, PARSE_ERROR, 400);
+  const body = await readLimitedBody(context.request);
+  if (!body.ok) {
+    return body.tooLarge
+      ? errorResponse(null, PAYLOAD_TOO_LARGE, 413)
+      : errorResponse(null, PARSE_ERROR, 400);
   }
+  const raw = body.raw;
 
   let parsed: unknown;
   try {

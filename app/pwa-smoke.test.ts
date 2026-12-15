@@ -132,20 +132,23 @@ describe('PWA smoke config', () => {
     const headers = readFileSync(join(process.cwd(), 'public/_headers'), 'utf-8');
 
     expect(headers).toContain('/api/v1/*.json\n  Content-Type: application/json; charset=utf-8');
-    expect(headers).toContain('/api/v1/archive/*.json\n  Content-Type: application/json; charset=utf-8');
+    expect(headers).toContain(
+      '/api/v1/archive/*.json\n  ! Content-Type\n  ! Cache-Control\n  Content-Type: application/json; charset=utf-8',
+    );
   });
 
-  it('keeps auto-update strategy and public API runtime caching', () => {
+  it('keeps the prompt update strategy and public API runtime caching', () => {
     const viteConfig = readFileSync(join(process.cwd(), 'vite.config.ts'), 'utf-8');
 
-    expect(viteConfig).toContain("registerType: 'autoUpdate'");
+    expect(viteConfig).toContain("registerType: 'prompt'");
     expect(viteConfig).toContain('navigateFallbackDenylist: [');
     expect(viteConfig).toContain('/^\\/api\\//');
     expect(viteConfig).toContain('/^\\/agents(?:\\/|$)/');
     expect(viteConfig).toContain('/^\\/mcp(?:\\/|$)/');
     expect(viteConfig).toContain('/^\\/auth\\.md$/');
     expect(viteConfig).toContain('/^\\/\\.well-known\\//');
-    expect(viteConfig).toContain('urlPattern: ({ url }) => shouldCachePublicApi(url)');
+    expect(viteConfig).not.toContain('shouldCachePublicApi');
+    expect(viteConfig).toContain("url.pathname.startsWith('/api/')");
     expect(viteConfig).toContain("handler: 'NetworkFirst'");
     expect(viteConfig).toContain('networkTimeoutSeconds: 3');
     expect(viteConfig).toContain('maxAgeSeconds: 900');
@@ -190,6 +193,7 @@ describe('PWA smoke config', () => {
     }, 0);
 
     expect(serviceWorker).not.toContain('shouldCacheRikishiImage');
+    expect(serviceWorker).not.toContain('shouldCachePublicApi');
     expect(serviceWorker).toContain('webp|avif');
     expect(serviceWorker).not.toContain('images/rikishi');
     expect(urls.some((url) => url.includes('images/rikishi/'))).toBe(false);

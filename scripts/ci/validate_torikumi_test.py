@@ -129,6 +129,14 @@ class ValidateTorikumiTest(unittest.TestCase):
         # Warning band (older than warn, newer than max) should still pass.
         self.assertEqual(self.run_payload(payload(updated_at=OLD_TIMESTAMP)), 0)
 
+    def test_skip_freshness_allows_stale_noop_but_still_rejects_invalid_timestamp(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = pathlib.Path(folder) / "torikumi.json"
+            path.write_text(json.dumps(payload(updated_at=STALE_TIMESTAMP)), encoding="utf-8")
+            self.assertEqual(MODULE.main(str(path), skip_freshness=True), 0)
+            path.write_text(json.dumps(payload(updated_at="not-a-date")), encoding="utf-8")
+            self.assertEqual(MODULE.main(str(path), skip_freshness=True), 1)
+
     def test_env_overrides_lower_max_age_threshold(self):
         with tempfile.TemporaryDirectory() as folder:
             path = pathlib.Path(folder) / "torikumi.json"
