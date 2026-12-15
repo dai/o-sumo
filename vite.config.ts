@@ -4,7 +4,6 @@ import { defineConfig } from 'vitest/config'
 import type { Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
-import { shouldCachePublicApi } from './app/lib/api-cache-policy'
 
 function sitemapPlugin(): Plugin {
   let outDir = 'dist'
@@ -228,7 +227,10 @@ export default defineConfig({
         ],
         runtimeCaching: [
           {
-            urlPattern: ({ url }) => shouldCachePublicApi(url),
+            urlPattern: ({ url }) => url.pathname.startsWith('/api/')
+              && !url.pathname.startsWith('/api/auth/')
+              && url.pathname !== '/api/my-rikishi'
+              && !url.pathname.startsWith('/api/my-rikishi/'),
             handler: 'NetworkFirst',
             options: {
               cacheName: 'api-cache',

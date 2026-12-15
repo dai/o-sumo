@@ -24,11 +24,10 @@ i18n
       order: ['localStorage', 'navigator'],
       caches: ['localStorage'],
       lookupLocalStorage: LANG_STORAGE_KEY,
-      convertDetectedLanguage: (requestedLang: string): string => (
-        SUPPORTED_LANGS.includes(requestedLang as SupportedLang)
-          ? requestedLang
-          : 'ja'
-      ),
+      convertDetectedLanguage: (requestedLang: string): string => {
+        const base = requestedLang.split(/[-_]/)[0].toLowerCase();
+        return SUPPORTED_LANGS.includes(base as SupportedLang) ? base : 'ja';
+      },
     },
     interpolation: { escapeValue: false },
     react: { useSuspense: false },

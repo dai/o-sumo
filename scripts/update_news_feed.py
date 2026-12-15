@@ -331,6 +331,8 @@ def build_payload(limit: int) -> dict:
         per_source = min(limit, source["limit"])
         try:
             scraped = source["scraper"](per_source)
+            if not scraped:
+                raise RuntimeError("no news items parsed")
         except Exception as exc:
             print(f"[warn] {source['id']} failed: {exc}", file=sys.stderr)
             sources.append({"id": source["id"], "label": source["label"], "ok": False})

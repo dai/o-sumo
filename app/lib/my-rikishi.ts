@@ -135,6 +135,9 @@ export function MyRikishiProvider({ children }: React.PropsWithChildren) {
   const [syncError, setSyncError] = React.useState(false);
   const idsRef = React.useRef(ids);
   const synchronizedUserRef = React.useRef<string | null>(null);
+  const mergedUserRef = React.useRef<string | null>(null);
+  const pendingLocalChangeRef = React.useRef(false);
+  const [syncAttempt, setSyncAttempt] = React.useState(0);
   const syncQueueRef = React.useRef<Promise<void>>(Promise.resolve());
   const syncOperationRef = React.useRef(0);
   const remoteStore = React.useMemo(() => remoteMyRikishiStore(), []);
@@ -186,6 +189,7 @@ export function MyRikishiProvider({ children }: React.PropsWithChildren) {
   React.useEffect(() => {
     if (status !== 'authenticated' || !user || synchronizedUserRef.current === user.id) return;
     synchronizedUserRef.current = user.id;
+    pendingLocalChangeRef.current = false;
     const operation = ++syncOperationRef.current;
     setSyncing(true);
     syncQueueRef.current = syncQueueRef.current
@@ -194,32 +198,60 @@ export function MyRikishiProvider({ children }: React.PropsWithChildren) {
         const merged = mergeMyRikishiIds(idsRef.current, remoteIds);
         save(merged.ids);
         await remoteStore.replace(merged.ids);
+        mergedUserRef.current = user.id;
         setSyncError(false);
+        if (pendingLocalChangeRef.current) {
+          // A local toggle landed while the merge was in flight. Merge the
+          // current local list again instead of leaving it only on this device.
+          synchronizedUserRef.current = null;
+          setSyncAttempt((attempt) => attempt + 1);
+        }
       })
       .catch(() => {
+        // Allow the next auth refresh or local change to retry the merge.
+        synchronizedUserRef.current = null;
         setSyncError(true);
       })
       .finally(() => {
         if (operation === syncOperationRef.current) setSyncing(false);
       });
-  }, [remoteStore, save, status, user]);
+  }, [remoteStore, save, status, syncAttempt, user]);
 
   React.useEffect(() => {
-    if (status === 'anonymous') synchronizedUserRef.current = null;
+    if (status !== 'authenticated') {
+      synchronizedUserRef.current = null;
+      mergedUserRef.current = null;
+      pendingLocalChangeRef.current = false;
+    }
   }, [status]);
 
   const toggle = React.useCallback((id: number): MyRikishiChange => {
     const change = changeMyRikishi(idsRef.current, id);
     if (change.action === 'limit' || change.action === 'invalid') return change;
     const saved = save(change.ids);
-    if (status === 'authenticated') queueRemoteReplace(saved);
+    if (status === 'authenticated') {
+      if (mergedUserRef.current === user?.id) {
+        queueRemoteReplace(saved);
+      } else {
+        // Never push local-only ids before the account list has been merged.
+        pendingLocalChangeRef.current = true;
+        setSyncAttempt((attempt) => attempt + 1);
+      }
+    }
     return { ...change, ids: saved };
-  }, [queueRemoteReplace, save, status]);
+  }, [queueRemoteReplace, save, status, user?.id]);
 
   const clear = React.useCallback(() => {
     const saved = save([]);
-    if (status === 'authenticated') queueRemoteReplace(saved);
-  }, [queueRemoteReplace, save, status]);
+    if (status === 'authenticated') {
+      if (mergedUserRef.current === user?.id) {
+        queueRemoteReplace(saved);
+      } else {
+        pendingLocalChangeRef.current = true;
+        setSyncAttempt((attempt) => attempt + 1);
+      }
+    }
+  }, [queueRemoteReplace, save, status, user?.id]);
 
   const value = React.useMemo<MyRikishiValue>(() => ({
     ids,

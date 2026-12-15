@@ -417,14 +417,8 @@ export const onRequestPost: PagesFunction<AiChatEnv> = async (context) => {
     if (generation.preview) {
       return jsonResponse({ error: { message: `Preview AI provider returned HTTP ${upstreamResponse.status}.` } }, 502);
     }
-    const detail = await upstreamResponse.text().catch(() => '');
     return jsonResponse(
-      {
-        error: {
-          message: `Upstream AI provider returned HTTP ${upstreamResponse.status}.`,
-          detail: detail.slice(0, 500),
-        },
-      },
+      { error: { message: `Upstream AI provider returned HTTP ${upstreamResponse.status}.` } },
       502,
     );
   }

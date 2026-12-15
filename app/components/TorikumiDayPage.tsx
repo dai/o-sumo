@@ -550,9 +550,11 @@ export default function TorikumiDayPage({ day, mode }: { day: TorikumiArchiveDay
     });
     try {
       const payload = await Promise.race([fetchPromise, timeoutPromise]);
-      const updated = mode === 'result'
+      // `/api/v1/torikumi.json` always serves the current basho. Never replace a
+      // past archive with it; the archived day page must stay internally consistent.
+      const updated = monthKey === torikumiMonthKey && (mode === 'result'
         ? payload.resultUpdatedAt !== archive.resultUpdatedAt
-        : payload.scheduleUpdatedAt !== archive.scheduleUpdatedAt;
+        : payload.scheduleUpdatedAt !== archive.scheduleUpdatedAt);
       if (updated) {
         setLiveData(payload);
         window.dispatchEvent(new CustomEvent(SCROLL_RESTORE_EVENT));
@@ -563,7 +565,7 @@ export default function TorikumiDayPage({ day, mode }: { day: TorikumiArchiveDay
       // fetchPromise が走り続ける場合に備え、abort も明示的に呼ぶ (二重発火しても安全)。
       abortController.abort();
     }
-  }, [strippedPathname, archive, mode]);
+  }, [strippedPathname, archive, mode, monthKey]);
   const bashoTitle = formatBashoTitle({ year: archive.year, bashoName: archive.bashoName, monthKey }, i18n.language);
   const prevDay = getAdjacentDay(day, mode, 'prev');
   const nextDay = getAdjacentDay(day, mode, 'next');

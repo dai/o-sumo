@@ -52,6 +52,7 @@ def _division(matches: int) -> dict:
 
 def _dataset(updated_at: str, winner: str | None = "east") -> dict:
     return {
+        "bashoId": 637,
         "bashoName": "五月場所",
         "year": "令和八年",
         "updatedAt": updated_at,
@@ -335,14 +336,24 @@ def test_has_substantive_torikumi_diff_ignores_timestamp_only_change() -> None:
     existing = _dataset("2026-05-11T10:00:00+09:00")
     candidate = _dataset("2026-05-11T10:05:00+09:00")
 
-    assert has_substantive_torikumi_diff(candidate, existing) is False
+    assert has_substantive_torikumi_diff(
+        candidate,
+        existing,
+        year_jp=existing["year"],
+        basho_name=existing["bashoName"],
+    ) is False
 
 
 def test_preserve_torikumi_timestamps_if_unchanged_restores_existing_values() -> None:
     existing = _dataset("2026-05-11T10:00:00+09:00")
     candidate = _dataset("2026-05-11T10:05:00+09:00")
 
-    merged, changed = preserve_torikumi_timestamps_if_unchanged(candidate, existing)
+    merged, changed = preserve_torikumi_timestamps_if_unchanged(
+        candidate,
+        existing,
+        year_jp=existing["year"],
+        basho_name=existing["bashoName"],
+    )
 
     assert changed is False
     assert merged["updatedAt"] == "2026-05-11T10:00:00+09:00"

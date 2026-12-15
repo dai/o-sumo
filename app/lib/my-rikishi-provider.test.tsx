@@ -1,4 +1,5 @@
 import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AuthSessionProvider } from './auth-session';
 import {
@@ -10,6 +11,15 @@ import {
 function Probe() {
   const { ids, authenticated, syncing, syncError } = useMyRikishi();
   return <span>{JSON.stringify({ ids, authenticated, syncing, syncError })}</span>;
+}
+
+function ToggleProbe() {
+  const { ids, syncError, toggle } = useMyRikishi();
+  return (
+    <button type="button" onClick={() => toggle(4)}>
+      {JSON.stringify({ ids, syncError })}
+    </button>
+  );
 }
 
 afterEach(() => {
@@ -69,5 +79,42 @@ describe('MyRikishiProvider', () => {
       syncError: true,
     }))).toBeInTheDocument());
     expect(localStorage.getItem(MY_RIKISHI_STORAGE_KEY)).toBe('[3]');
+  });
+
+  it('retries a failed merge before pushing local-only favorites', async () => {
+    localStorage.setItem(MY_RIKISHI_STORAGE_KEY, JSON.stringify([3]));
+    let remoteLoads = 0;
+    const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      if (input === '/api/auth/session') {
+        return Response.json({ authenticated: true, user: { id: 'user-1', displayName: 'Dai' } });
+      }
+      if (input === '/api/my-rikishi' && !init?.method) {
+        remoteLoads += 1;
+        if (remoteLoads === 1) return new Response(null, { status: 503 });
+        return Response.json({ ids: [1, 3] });
+      }
+      if (input === '/api/my-rikishi' && init?.method === 'PUT') {
+        return Response.json(JSON.parse(String(init.body)));
+      }
+      return new Response(null, { status: 404 });
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    render(
+      <AuthSessionProvider>
+        <MyRikishiProvider><ToggleProbe /></MyRikishiProvider>
+      </AuthSessionProvider>,
+    );
+
+    await waitFor(() => expect(screen.getByRole('button')).toHaveTextContent('"syncError":true'));
+
+    await userEvent.setup().click(screen.getByRole('button'));
+
+    await waitFor(() => expect(screen.getByRole('button')).toHaveTextContent('"syncError":false'));
+    expect(fetchMock).toHaveBeenCalledWith('/api/my-rikishi', expect.objectContaining({
+      method: 'PUT',
+      body: JSON.stringify({ ids: [3, 4, 1] }),
+    }));
+    expect(remoteLoads).toBe(2);
   });
 });

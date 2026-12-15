@@ -122,6 +122,8 @@
   Cache-Control: public, max-age=0, must-revalidate
 
 /api/v1/archive/*.json
+  ! Content-Type
+  ! Cache-Control
   Content-Type: application/json; charset=utf-8
   Cache-Control: public, max-age=86400
 
@@ -145,6 +147,8 @@
 
 # Agent Skills SKILL.md files
 /.well-known/agent-skills/*.md
+  ! Content-Type
+  ! Cache-Control
   Content-Type: text/markdown; charset=utf-8
   Cache-Control: public, max-age=300
 
