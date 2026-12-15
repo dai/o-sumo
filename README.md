@@ -37,7 +37,7 @@ o-sumo は、大相撲の番付、取組、力士・行司・呼出名鑑を配�
 - API 変更履歴: [docs/api/changelog.md](./docs/api/changelog.md) / [docs/api/changelog.en.md](./docs/api/changelog.en.md)
 - 力士プロフィール・合い口更新手順: [docs/rikishi-profile-refresh-runbook.md](./docs/rikishi-profile-refresh-runbook.md)
 - 行司・呼出データ更新手順: [docs/official-profile-refresh-runbook.md](./docs/official-profile-refresh-runbook.md)
-- Cloud 作業機（Cursor / Codex）: [docs/cloud-dev.md](./docs/cloud-dev.md) / [AGENTS.md](./AGENTS.md)
+- Cloud 作業機（Grok Build / Codex / Claude Code）: [docs/cloud-dev.md](./docs/cloud-dev.md) / [AGENTS.md](./AGENTS.md)
 - Cloud 作業機と iPhone 操作: [docs/cloud-iphone-runbook.md](./docs/cloud-iphone-runbook.md)
 - エージェント向けガイド: [docs/agent-ready.md](./docs/agent-ready.md)
 - A2A Agent Card: [docs/agent-card.md](./docs/agent-card.md)
@@ -485,7 +485,7 @@ GitHub Actions（`.github/workflows/ci.yml`）では PR（`pull_request`）と `
 - `app/components/SiteSearch.tsx`: サイト内検索モーダル（Cloudflare AI Search の `<search-modal-snippet>`）
 - `app/components/AiSearchChatBubble.tsx`: AI チャットバブル（Cloudflare AI Search の `<chat-bubble-snippet>`）
 - `app/lib/ai-search.ts`: サイト内検索（`https://ask.osada.us/`）とチャット（`/api/ai-chat`）の接続先、チャット文言の組み立て
-- `functions/api/ai-chat/chat/completions.ts`: チャット専用の検索・回答生成。リクエストは 256 KiB、最新の質問は 2,000 文字まで。回答生成に渡す会話は質問を含め最大10件・合計12,000文字、生成は1回あたり最大2,048トークン。[設定と検索の仕様](docs/agent-ready.md#site-search-and-ai-chat)
+- `functions/api/ai-chat/chat/completions.ts`: チャット専用の検索・回答生成。リクエストは 256 KiB、最新の質問は 2,000 文字まで。回答生成に渡す会話は質問を含め最大10件・合計12,000文字、生成は1回あたり最大2,048トークン。IP 単位で既定 20 リクエスト/分の頻度制限があり（`AI_CHAT_RATE_LIMIT_PER_MINUTE`、0 で無効）、超過時は HTTP 429 を返します。[設定と検索の仕様](docs/agent-ready.md#site-search-and-ai-chat)
 - `app/components/PrimaryNavigation.tsx`: プライマリーナビゲーション
 - `app/lib/archives-data.ts`: 過去場所データ
 - `app/lib/torikumi-routes.ts`: 月キー付き URL とナビゲーション解決

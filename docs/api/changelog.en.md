@@ -2,6 +2,35 @@
 
 [日本語版](./changelog.md)
 
+## 2026-12-14
+
+### Authenticated AI Search preview for AI chat (#803)
+
+- Added a Cloudflare Pages Preview path using `AI_CHAT_SEARCH_MODE=cloudflare-binding` and the Workers AI binding `AI_CHAT_SEARCH` (`default/rebuilt`). Only the configured `AI_CHAT_PREVIEW_HOST` with `AI_CHAT_PREVIEW_ACCESS_TOKEN` and `AI_CHAT_PREVIEW_MINIMAX_KEY` can use it; anonymous requests return 401, other hosts 404, and incomplete configuration 503
+- Preview search failures or empty results stop with 502; there is no fallback to the public URL and no MiniMax call without retrieved documents. Preview keys are never used on production or custom domains
+- News feed now contains Japan Sumo Association announcements only; dmenu Sports sumo news is linked externally (2026-12-13)
+
+## 2026-12-12
+
+### AI chat retrieval and generation caps, privacy disclosures (#800)
+
+- AI chat sends only the first 500 characters of the latest question to Cloudflare AI Search (hybrid retrieval, up to 5 results, each excerpt up to 2,400 characters). The generator receives up to 10 messages including the question and 12,000 characters in total (up to 4,000 per earlier message), `max_completion_tokens` is capped at 2,048, and `MiniMax-M4` uses `reasoning_effort: low`
+- Updated the privacy policy to describe sending to AI Search and MiniMax, using IP addresses for rate limiting, and chat history handling (last updated December 12, 2026)
+
+## 2026-12-11
+
+### AI chat routed through a Pages Function (#799)
+
+- The chat bubble now posts to the same-origin `/api/ai-chat/chat/completions`. The server retrieves excerpts from Cloudflare AI Search and generates replies with MiniMax (default `MiniMax-M4`)
+- Requests are capped at 256 KiB and the latest question at 2,000 characters. Query rewrite is disabled. Each IP is limited to 20 requests/minute by default (`AI_CHAT_RATE_LIMIT_PER_MINUTE`; 0 disables it) and receives HTTP 429 when exceeded
+- Configure with `MINIMAX_API_KEY`, `AI_CHAT_MODEL`, `AI_CHAT_UPSTREAM_URL`, `AI_CHAT_SEARCH_URL`, and `CF_AIG_TOKEN`
+
+## 2026-12-09
+
+### Mark MCP public data tools as open-world (#797)
+
+- Unified the five read-only MCP tool annotations as `readOnlyHint: true`, `destructiveHint: false`, `openWorldHint: true`
+
 ## 2026-12-08
 
 ### MCP Server Directory Readiness And Rate Limiting
@@ -11,8 +40,8 @@
 - Tool output is serialized as compact JSON; `get_banzuke` accepts `division` / `includeResults` and `get_torikumi` accepts `division` (defaults unchanged)
 - Narrowed the Server Card `remotes` to the single `https://osada.us/mcp` entry, unified `title` as `縦綱 Tatezuna — o-sumo` and `description` as "Grand Sumo (大相撲) banzuke, torikumi results, and rikishi profiles from osada.us. Read-only, no auth.", and raised the version to 1.0.2 (`package.json` / `mcp/server.json` / runtime / static card)
 - Changed `urn:air:osada.us:mcp:ai-search` in `/.well-known/ai-catalog.json` to `url: https://ask.osada.us/mcp` / `type: application/json`
-- Unified the site search and AI chat endpoints on `https://ask.osada.us/`, removed the UUID host from the CSP (Report-Only) `connect-src`, and set `retrieval_type: hybrid` plus `disable-analytics` for search and `chat-query-rewrite='{"enabled":false}'` for chat
-- Site search now shows "検索を利用できません" when the snippet import fails, and the chat empty state points readers at site search for sources. The privacy policy and `/privacy/index.md` disclose the AI Search data flow (last updated December 8, 2026)
+- Unified the site search and AI chat endpoints on `https://ask.osada.us/`, removed the UUID host from the CSP (Report-Only) `connect-src`, and set `retrieval_type: hybrid` plus `disable-analytics` for search and `chat-query-rewrite='{"enabled":false}'` for chat (chat moved to `/api/ai-chat/chat/completions` in #799)
+- Site search now shows "検索を利用できません" when the snippet import fails, and the chat empty state points readers at site search for sources. The privacy policy and `/privacy/index.md` disclose the AI Search data flow (at the time, last updated December 8, 2026; updated December 12 by #800)
 - Added a two-layer rate limiter to `POST /mcp` (120 requests/minute per IP in the Cache API, 20,000 requests/day in the `MCP_RATE_LIMIT` KV binding). Over the limit returns HTTP 429 with JSON-RPC `-32029`, `Retry-After` and `X-RateLimit-*`; KV and Cache failures fail open. The daily cap becomes active once the `MCP_RATE_LIMIT` KV binding is configured; without it only the per-IP limit applies
 
 ### AI Chat Bubble (#794)

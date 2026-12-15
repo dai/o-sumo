@@ -167,7 +167,7 @@
 /mcp
   Cache-Control: no-cache, no-transform
   Access-Control-Allow-Origin: *
-  Access-Control-Allow-Methods: POST, OPTIONS
+  Access-Control-Allow-Methods: GET, POST, OPTIONS
   Access-Control-Allow-Headers: Content-Type, Accept, MCP-Protocol-Version, Mcp-Method, Mcp-Name, If-None-Match, Mcp-Session-Id, Last-Event-ID, Authorization
   Access-Control-Expose-Headers: ETag, Mcp-Session-Id, Last-Event-ID, Retry-After, X-RateLimit-Limit, X-RateLimit-Remaining, X-RateLimit-Reset
   Access-Control-Max-Age: 86400

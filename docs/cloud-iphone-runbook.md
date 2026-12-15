@@ -36,7 +36,7 @@ npx --yes instabox@latest create --name o-sumo-dev --setup-file ./scripts/setup_
 npx --yes instabox@latest ssh o-sumo-dev -- 'cd /data/workspace/o-sumo && bash scripts/setup_cloud_dev.sh'
 ```
 
-Cursor Cloud の Linux 環境では、リポジトリ直下で同じスクリプトを実行してよい。
+Grok Build Cloud の Linux 環境では、リポジトリ直下で同じスクリプトを実行してよい。
 
 ```bash
 bash scripts/setup_cloud_dev.sh
@@ -107,5 +107,5 @@ GitHub Mobile または Safari で Run workflow:
 
 - 本番 D1 / 本番 OAuth を箱の `.dev.vars` にコピーすること
 - Instabox 公開 URL を Google の正規コールバックにすること
-- 未コミットの `.cursor/` や秘密ファイルを箱へ送ること
+- 未コミットのエディタ設定や秘密ファイルを箱へ送ること
 - 自宅 PC を Tunnel で公開すること（外出先が PC 電源に依存する）

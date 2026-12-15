@@ -13,7 +13,7 @@ Read and follow:
 - Operator notes: [docs/cloud-dev.md](docs/cloud-dev.md) (English: [docs/cloud-dev.en.md](docs/cloud-dev.en.md))
 - iPhone / Preview / Actions: [docs/cloud-iphone-runbook.md](docs/cloud-iphone-runbook.md)
 
-Cursor Cloud, Codex, Claude Code, and other Linux agents use the same skill. Each product must sign in to Instabox itself (`instabox login --agent`). Credentials do not carry across products.
+Grok Build Cloud, Codex, Claude Code, and other Linux agents use the same skill. Each product must sign in to Instabox itself (`instabox login --agent`). Credentials do not carry across products.
 
 Never print API keys, OAuth secrets, `.dev.vars` values, or Wrangler OAuth files. Do not copy production D1 IDs or production Google OAuth onto the box.
 

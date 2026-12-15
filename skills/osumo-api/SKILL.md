@@ -31,7 +31,7 @@ const [banzuke, torikumi] = await Promise.all([
 ## 実装ルール
 
 1. `updatedAt` を比較して差分更新を判断する
-2. `resultDays` / `scheduleDays` は常に 15 日分ある前提で UI を構成する
+2. `resultDays` / `scheduleDays` は通常 15 日分だが、空配列や未掲載の日（`status = "pending"`）もあり得る前提で UI を構成する
 3. `status = "pending"` の日は空状態を表示し、エラー扱いしない
 4. `winner` は `null` の可能性があるため、必ずフォールバック表示を用意する
 5. `resultUpdatedAt` と `scheduleUpdatedAt` は別管理なので、結果と予定の更新日を混同しない

@@ -23,7 +23,7 @@ GET の `Accept` ヘッダーで出し分ける:
 1. サーバー概要: o-sumo の公開 MCP サーバー、番付・取組・力士名鑑を返す、認証なし、読み取り専用
 2. ツール一覧（5点、上記）: 名前・1行説明・引数の例（例: `get_torikumi` は `YYYYMMDD` 指定）
 3. 接続 URL のコピペ欄: `https://osada.us/mcp`（コピーボタン付き）
-4. 追加手順: Claude / ChatGPT / Cursor / Muse への追加方法を短く（各クライアント名＋設定例またはリンク）
+4. 追加手順: Claude / ChatGPT / Grok Build / Muse への追加方法を短く（各クライアント名＋設定例またはリンク）
 5. 関連リンク: o-sumo トップ（https://osada.us/）、利用規約（https://osada.us/terms/）、公式 MCP レジストリ掲載 `us.osada/o-sumo`（公開後にリンク追加。未公開の間は載せない）
 
 ## 先に調べること（実装上の不確実点）

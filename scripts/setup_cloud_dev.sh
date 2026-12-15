@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Provision a Linux cloud box (Instabox or Cursor Cloud) to match local o-sumo
+# Provision a Linux cloud box (Instabox or Grok Build Cloud) to match local o-sumo
 # development. Safe for `instabox create --setup-file ./scripts/setup_cloud_dev.sh`
 # (must stay under 64 KiB). Does not print or write production secrets.
 set -euo pipefail

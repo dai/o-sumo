@@ -25,7 +25,7 @@ npx --yes instabox@latest login   # if not_logged_in
 npx --yes instabox@latest create --name o-sumo-dev --setup-file ./scripts/setup_cloud_dev.sh
 ```
 
-`scripts/setup_cloud_dev.sh` installs PowerShell 7, Python tooling, clones if needed, runs `npm ci`, and writes a placeholder `.dev.vars`. On Cursor Cloud, run the same script from the repo root.
+`scripts/setup_cloud_dev.sh` installs PowerShell 7, Python tooling, clones if needed, runs `npm ci`, and writes a placeholder `.dev.vars`. On Grok Build Cloud, run the same script from the repo root.
 
 ## Auth on the box (never print values)
 

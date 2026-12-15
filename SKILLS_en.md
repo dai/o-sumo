@@ -37,7 +37,7 @@ The following skills are for repository development, not the public well-known i
 ### `osumo-cloud-dev`
 
 - Location: `skills/osumo-cloud-dev/SKILL.md`
-- Purpose: attach Cursor Cloud, Codex, Claude Code, or another Linux agent to Instabox `o-sumo-dev`
+- Purpose: attach Grok Build Cloud, Codex, Claude Code, or another Linux agent to Instabox `o-sumo-dev`
 - Notes: one box only; `instabox login --agent` per product; Wrangler `--device`; `bash scripts/cloud_dev_doctor.sh`
 - Operator doc: `docs/cloud-dev.en.md`
 

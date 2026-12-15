@@ -1,5 +1,34 @@
 # API Changelog
 
+## 2026-12-14
+
+### AIチャットの認証付きAI Searchプレビュー準備（#803）
+
+- Cloudflare Pages Preview 向けに `AI_CHAT_SEARCH_MODE=cloudflare-binding` と Workers AI バインディング `AI_CHAT_SEARCH`（`default/rebuilt`）で検索する経路を追加。`AI_CHAT_PREVIEW_HOST` / `AI_CHAT_PREVIEW_ACCESS_TOKEN` / `AI_CHAT_PREVIEW_MINIMAX_KEY` を設定した Preview ホストだけが認証付きで利用でき、匿名リクエストは401、対象外ホストは404、設定不足は503を返す
+- Preview の検索失敗・空結果は502で停止し、公開URLへのフォールバックや検索なしのMiniMax呼び出しは行わない。公開環境・カスタムドメインではPreview用キーを使わない
+- ニュースフィードは日本相撲協会のお知らせのみとなり、dmenuスポーツの大相撲ニュースは外部リンク案内に変更（2026-12-13）
+
+## 2026-12-12
+
+### AIチャットの検索・生成上限とプライバシー開示（#800）
+
+- AIチャットの検索は最新の質問の先頭500文字だけをCloudflare AI Searchに送り、ハイブリッド検索で最大5件、各抜粋を最大2,400文字に制限。生成に渡す会話は質問を含め最大10件・合計12,000文字（過去メッセージは各4,000文字まで）、`max_completion_tokens` は最大2,048、`MiniMax-M4` では `reasoning_effort: low`
+- プライバシーポリシーを更新し、AI SearchとMiniMaxへの送信、IPアドレスを頻度制限に使うこと、会話履歴の扱いを明記（最終更新日 2026年12月12日）
+
+## 2026-12-11
+
+### AIチャットをPages Function経由に変更（#799）
+
+- チャットバブルの送信先を同一オリジンの `/api/ai-chat/chat/completions` に変更。サーバー側でCloudflare AI Searchから抜粋を取得し、MiniMax（既定 `MiniMax-M4`）で回答を生成
+- リクエストボディは256 KiB、最新の質問は2,000文字まで。検索時のクエリ書き換えは無効。IP単位で既定20リクエスト/分の頻度制限（`AI_CHAT_RATE_LIMIT_PER_MINUTE`、0で無効）があり、超過時はHTTP 429を返す
+- `MINIMAX_API_KEY`、`AI_CHAT_MODEL`、`AI_CHAT_UPSTREAM_URL`、`AI_CHAT_SEARCH_URL`、`CF_AIG_TOKEN` で設定可能
+
+## 2026-12-09
+
+### MCP公開データツールをopen-worldに変更（#797）
+
+- 5つの読み取り専用MCPツールの注釈を `readOnlyHint: true` / `destructiveHint: false` / `openWorldHint: true` に統一
+
 ## 2026-12-08
 
 ### MCP サーバーの掲載対応とレート制限
@@ -9,8 +38,8 @@
 - ツール出力を compact JSON 化し、`get_banzuke` に `division` / `includeResults`、`get_torikumi` に `division` を追加（既定値は従来どおり）
 - サーバーカードの `remotes` を `https://osada.us/mcp` の1件に絞り、`title` を `縦綱 Tatezuna — o-sumo`、`description` を「Grand Sumo (大相撲) banzuke, torikumi results, and rikishi profiles from osada.us. Read-only, no auth.」へ統一。版を 1.0.2 に上げ（`package.json` / `mcp/server.json` / ランタイム / 静的カード）
 - `/.well-known/ai-catalog.json` の `urn:air:osada.us:mcp:ai-search` を `url: https://ask.osada.us/mcp` / `type: application/json` に変更
-- サイト内検索と AI チャットの呼び出し先を `https://ask.osada.us/` に統一し、CSP（Report-Only）の `connect-src` から UUID ホストを削除。検索は `retrieval_type: hybrid` と `disable-analytics`、チャットは `chat-query-rewrite='{"enabled":false}'` を設定
-- サイト内検索はスニペット import 失敗時に「検索を利用できません」と表示し、チャットの空状態に出典の案内を追加。プライバシー方針と `/privacy/index.md` に AI Search への送信を明記（最終更新日 2026年12月8日）
+- サイト内検索と AI チャットの呼び出し先を `https://ask.osada.us/` に統一し、CSP（Report-Only）の `connect-src` から UUID ホストを削除。検索は `retrieval_type: hybrid` と `disable-analytics`、チャットは `chat-query-rewrite='{"enabled":false}'` を設定（チャットは #799 で `/api/ai-chat/chat/completions` 経由に変更）
+- サイト内検索はスニペット import 失敗時に「検索を利用できません」と表示し、チャットの空状態に出典の案内を追加。プライバシー方針と `/privacy/index.md` に AI Search への送信を明記（当時の最終更新日 2026年12月8日。のちの #800 で12月12日に更新）
 - `POST /mcp` に二層のレート制限を追加（IP 単位 120 req/分を Cache API、日次 20,000 req/日を KV バインディング `MCP_RATE_LIMIT`）。超過時は HTTP 429 + JSON-RPC `-32029` + `Retry-After` + `X-RateLimit-*`。KV / Cache の障害時はフェイルオープン。日次上限は `MCP_RATE_LIMIT` KV バインディングの設定後に有効になり、未設定時は IP 単位の上限のみが動く
 
 ### AI チャットバブルの追加（#794）
