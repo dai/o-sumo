@@ -25,9 +25,6 @@ python scripts/ci/validate_torikumi.py
 python scripts/ci/validate_news.py
 ```
 
-### `scripts/fonts/check_webfont_coverage.py`
-`scripts/ci/run_data_update.py` の `validate` フェーズ末尾で自動実行され、更新データに `scripts/fonts/coverage.txt` 未収録の文字が含まれていないかを検査する。パブリッシュ経路では `--warn-only` で実行し、不足文字があっても警告と workflow summary を出して公開を継続する（メンテナーが `npm run fonts:subset` でフォント一式を更新する）。`npm run fonts:check` は引き続き不足文字で失敗する。ニュースの見出しは端末標準フォントで表示するため、`public/api/v1/news.json` のみフォント収録対象外。ニュースの構造・鮮度などの検証は引き続き行う。
-
 ## 場所ごとの cron 設定手順
 
 `daily-data-update.yml` と `realtime-torikumi-direct-update.yml` は、場所中は `schedule` を有効にし、場所外は `schedule` を削除して `workflow_dispatch`（手動実行）のみで運用します。場所外の定期実行は GitHub Actions の実行リソースを無駄にします。

@@ -37,7 +37,7 @@ class NewsOrchestrationTest(unittest.TestCase):
                     candidate = {**baseline, "updatedAt": clock[0].isoformat()}
                     (path / ".news-candidate.json").write_text(json.dumps(candidate), encoding="utf-8")
                     clock[0] += timedelta(seconds=1)
-                elif "validate_news.py" in args or "check_webfont_coverage.py" in args:
+                elif "validate_news.py" in args:
                     raise AssertionError("stale public payload was validated during a non-final poll")
                 else:
                     validate_state(json.loads(state_path.read_text(encoding="utf-8")))
@@ -96,7 +96,7 @@ class NewsOrchestrationTest(unittest.TestCase):
     def test_non_final_poll_keeps_stale_public_payload_without_validating_it(self):
         self.exercise(event_schedule="5 0 * * *", stale_public=True)
 
-    def test_schedule_scope_validates_torikumi_and_webfont_coverage(self):
+    def test_schedule_scope_validates_torikumi(self):
         called = []
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -122,9 +122,7 @@ class NewsOrchestrationTest(unittest.TestCase):
             [
                 ("scripts/ci/run_torikumi_generator.sh", "--torikumi-only", "--torikumi-scope", "schedule", "--skip-rikishi-fetch", "--strict-torikumi-fetch"),
                 ("scripts/ci/validate_torikumi.py",),
-                ("scripts/fonts/check_webfont_coverage.py", "--warn-only"),
                 ("scripts/ci/validate_torikumi.py", "--skip-freshness"),
-                ("scripts/fonts/check_webfont_coverage.py", "--warn-only"),
             ],
         )
 

@@ -72,16 +72,40 @@ function archive(days: TorikumiArchiveDay[]): GlobalNoticeArchive {
   };
 }
 
-function renderBanner(data: GlobalNoticeArchive, now = DAY3) {
+function renderBanner() {
   return render(
     <MemoryRouter>
-      <GlobalNoticeBanner archive={data} now={now} />
+      <GlobalNoticeBanner />
     </MemoryRouter>,
   );
 }
 
 describe('global release notice', () => {
-  it('keeps the banner copy free of a hardcoded basho date', () => {
+  it('renders the 2027 official launch banner in Japanese by default', () => {
+    renderBanner();
+    expect(screen.getByRole('status')).toHaveTextContent(
+      'お世話になりました、当サイトは2027年に正式公開をいたします。よろしくお願いします🙇',
+    );
+  });
+
+  it('renders the 2027 official launch banner in English when the locale is English', async () => {
+    await act(async () => {
+      await i18n.changeLanguage('en');
+    });
+    try {
+      const view = renderBanner();
+      expect(screen.getByRole('status')).toHaveTextContent(
+        'Thank you for your support. This site will officially launch in 2027. 🙇',
+      );
+      view.unmount();
+    } finally {
+      await act(async () => {
+        await i18n.changeLanguage('ja');
+      });
+    }
+  });
+
+  it('keeps the resolveGlobalNotice copy free of a hardcoded basho date', () => {
     expect(jaCommon.global.noticeUpdated).toBe('{{basho}}の{{day}}取組を更新しました');
     expect(jaCommon.global.noticePartial).toBe('{{day}} 結果（一部）');
     expect(enCommon.global.noticeUpdated).toBe('Updated the {{day}} torikumi results for the {{basho}}.');
@@ -99,12 +123,8 @@ describe('global release notice', () => {
     const notice = resolveGlobalNotice(data, DAY3);
     expect(notice?.href).toBe('/20261110-torikumi/');
     expect(notice?.partial).toBe(false);
-
-    renderBanner(data);
-    const link = screen.getByRole('link', { name: /三日目/ });
-    expect(link).toHaveAttribute('href', '/20261110-torikumi/');
-    expect(link).not.toHaveTextContent('一部');
-    expect(link).toHaveTextContent('令和八年十一月場所の三日目取組を更新しました');
+    expect(notice?.dayLabel).toBe('三日目');
+    expect(notice?.bashoLabel).toBe('令和八年十一月場所');
   });
 
   it('marks a day as partial when only some bouts have results', () => {
@@ -118,39 +138,22 @@ describe('global release notice', () => {
     const notice = resolveGlobalNotice(data, DAY3);
     expect(notice?.partial).toBe(true);
     expect(notice?.href).toBe('/20261110-torikumi/');
-
-    renderBanner(data);
-    expect(screen.getByRole('link', { name: /一部/ })).toHaveTextContent('三日目 結果（一部）');
   });
 
-  it('hides the banner when no day has a result to announce', () => {
+  it('returns null when no day has a result to announce', () => {
     const data = archive([
       resultDay(3, '三日目', '20261110', [bout({ boutNo: 1, kimarite: '未定', winner: null })]),
     ]);
 
     expect(resolveGlobalNotice(data, DAY3)).toBeNull();
-    renderBanner(data);
-    expect(screen.queryByRole('status')).not.toBeInTheDocument();
-    expect(screen.queryByRole('link')).not.toBeInTheDocument();
   });
 
-  it('uses the English day label when the locale is English', async () => {
-    await act(async () => {
-      await i18n.changeLanguage('en');
-    });
-    try {
-      const data = archive([
-        resultDay(3, '三日目', '20261110', [bout({ boutNo: 1, kimarite: '押し出し', winner: 'west' })]),
-      ]);
-      const view = renderBanner(data);
-      expect(screen.getByRole('link')).toHaveTextContent(
-        'Updated the Day 3 torikumi results for the November 2026 Tournament.',
-      );
-      view.unmount();
-    } finally {
-      await act(async () => {
-        await i18n.changeLanguage('ja');
-      });
-    }
+  it('uses the English day label when resolveGlobalNotice locale is English', () => {
+    const data = archive([
+      resultDay(3, '三日目', '20261110', [bout({ boutNo: 1, kimarite: '押し出し', winner: 'west' })]),
+    ]);
+    const notice = resolveGlobalNotice(data, DAY3, 'en');
+    expect(notice?.dayLabel).toBe('Day 3');
+    expect(notice?.bashoLabel).toBe('November 2026 Tournament');
   });
 });

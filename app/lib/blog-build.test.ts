@@ -79,16 +79,16 @@ describe('standalone blog build', () => {
     expect(readFileSync(join(site.output, 'og-default.jpg'), 'utf8')).toBe('blog-og-image')
   })
 
-  it('loads the established bilingual font stack in generated CSS', () => {
+  it('uses the system Mincho font stack in generated CSS', () => {
     const site = fixture()
     writePost(site.posts, '2026-09-01-fonts.md', 'title: 記事\ndescription: 説明\npublishedAt: 2026-09-01\ndraft: false')
 
     build(site)
 
     const css = readFileSync(join(site.output, 'assets', 'blog.css'), 'utf8')
-    expect(css).toContain("@import url('https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;500;600;700;800&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600;8..60,700;8..60,800&display=swap');")
-    expect(css).toContain('font-family: "Source Serif 4", "Shippori Mincho", "Yu Mincho", "Hiragino Mincho ProN", serif;')
-    expect(css).toContain('h1, h2 { font-family: "Source Serif 4", "Shippori Mincho", "Yu Mincho", "Hiragino Mincho ProN", serif;')
+    expect(css).not.toContain('fonts.googleapis.com')
+    expect(css).toContain('font-family: "Hiragino Mincho ProN", "Yu Mincho", "YuMincho", "Noto Serif CJK JP", "Noto Serif JP", Georgia, "Times New Roman", serif;')
+    expect(css).toContain('h1, h2 { font-family: "Hiragino Mincho ProN", "Yu Mincho", "YuMincho", "Noto Serif CJK JP", "Noto Serif JP", Georgia, "Times New Roman", serif;')
   })
 
   it('excludes drafts from HTML, RSS, sitemap, and generated JSON', () => {
