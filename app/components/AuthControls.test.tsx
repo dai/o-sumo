@@ -70,7 +70,7 @@ describe('AuthControls', () => {
     });
     renderControls(fetchMock);
 
-    expect(await screen.findByText(/アカウントのお気に入りと合算すると20人を超えるため/)).toBeInTheDocument();
+    expect(await screen.findByText(/端末とアカウントのお気に入りを合わせると20人を超えるため、同期を一時停止しました。端末のお気に入りを減らすと、同期を再試行します。/)).toBeInTheDocument();
     await waitFor(() => {
       expect(fetchMock.mock.calls.some(([, init]) => init?.method === 'PUT')).toBe(false);
     });
