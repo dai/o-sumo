@@ -1,5 +1,9 @@
 # API Changelog
 
+## Unreleased
+
+- Consolidated AI Search into the website chat bubble, removing the header search and public semantic MCP discovery entry. Chat answers can show links to retrieved pages. The five read-only Tatezuna tools and public JSON APIs are unchanged.
+
 [日本語版](./changelog.md)
 
 ## 2026-12-08

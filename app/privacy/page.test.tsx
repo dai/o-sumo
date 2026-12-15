@@ -38,16 +38,16 @@ describe('PrivacyPage', () => {
     );
 
     expect(screen.getByText(/検索には最新の質問だけを Cloudflare AI Search に送ります/)).toHaveTextContent(/公開ページの抜粋を MiniMax に送ります/);
-    expect(screen.getByText(/利用統計（\/stats）へ送信する機能は無効/)).toHaveTextContent(/入力された検索語をブラウザーから Cloudflare AI Search/);
+    expect(screen.queryByText(/入力された検索語をブラウザーから Cloudflare AI Search/)).not.toBeInTheDocument();
     expect(screen.getByText(/ブラウザー内の保存領域（localStorage）/)).toHaveTextContent(/サイトのデータベースに保存する機能を設けていません/);
     expect(screen.getByRole('link', { name: 'MiniMax API プライバシーポリシー' }))
       .toHaveAttribute('href', 'https://platform.minimax.io/protocol/privacy-policy');
 
     const english = screen.getByRole('region', { name: 'English' });
-    expect(english).toHaveTextContent(/search sends the terms you enter directly from your browser to Cloudflare AI Search/i);
+    expect(english).not.toHaveTextContent(/search sends the terms you enter directly from your browser to Cloudflare AI Search/i);
     expect(english).toHaveTextContent(/sends only the latest question to Cloudflare AI Search for retrieval/i);
     expect(english).toHaveTextContent(/up to 10 recent messages, including the latest question, and excerpts from public search results to MiniMax/i);
-    expect(english).toHaveTextContent(/search and AI chat history may be stored in your browser storage/i);
+    expect(english).toHaveTextContent(/AI chat history may be stored in your browser storage/i);
     expect(english).toHaveTextContent(/may pass through Cloudflare AI Gateway/i);
     expect(screen.getByRole('link', { name: 'MiniMax API Privacy Policy' }))
       .toHaveAttribute('href', 'https://platform.minimax.io/protocol/privacy-policy');
@@ -60,10 +60,10 @@ describe('PrivacyPage', () => {
       </MemoryRouter>,
     );
 
-    expect(screen.getByText(/最終更新日：2026年12月12日/)).toBeInTheDocument();
+    expect(screen.getByText(/最終更新日：2026年12月14日/)).toBeInTheDocument();
 
     const english = screen.getByRole('region', { name: 'English' });
-    expect(english).toHaveTextContent(/Last updated: December 12, 2026/);
+    expect(english).toHaveTextContent(/Last updated: December 14, 2026/);
   });
 
   it('links the terms and private contact route', () => {

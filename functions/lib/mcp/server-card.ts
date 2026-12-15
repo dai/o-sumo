@@ -42,7 +42,7 @@ Basho keys are YYYYMM (e.g. 202609) and day keys are YYYYMMDD (e.g. 20260927); c
 
 This is a public snapshot, not live results, and it is not an official Japan Sumo Association service. Use only what the tools return; when a tool reports an error or an empty result, say so instead of filling the gap.
 
-Site-wide semantic search runs on a separate server at https://ask.osada.us/mcp and is not available on this endpoint.`;
+This endpoint is for structured sumo data, not general site search.`;
 
 export const MCP_SERVER_CARD: McpServerCard = {
   $schema: 'https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json',

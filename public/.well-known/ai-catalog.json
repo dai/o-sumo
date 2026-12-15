@@ -13,13 +13,6 @@
       "description": "Grand Sumo banzuke, torikumi, and rikishi archive tools (endpoint: https://osada.us/mcp)."
     },
     {
-      "identifier": "urn:air:osada.us:mcp:ai-search",
-      "displayName": "o-sumo AI Search MCP",
-      "type": "application/json",
-      "url": "https://ask.osada.us/mcp",
-      "description": "Semantic AI search across o-sumo website content and profiles via Cloudflare AI Search (endpoint: https://ask.osada.us/mcp, POST-only Streamable HTTP; GET returns 405)."
-    },
-    {
       "identifier": "urn:air:osada.us:agent:a2a",
       "displayName": "o-sumo A2A Agent",
       "type": "application/a2a-agent-card+json",
