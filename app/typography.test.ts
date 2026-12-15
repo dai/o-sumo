@@ -37,11 +37,11 @@ describe('global typography', () => {
 
     for (const role of ['--font-serif', '--font-sans']) {
       const fontFamily = rootStyles.getPropertyValue(role);
-      expect(fontFamily).toContain('Source Serif 4');
-      expect(fontFamily).toContain('Shippori Mincho');
-      expect(fontFamily.indexOf('Source Serif 4')).toBeLessThan(
-        fontFamily.indexOf('Shippori Mincho'),
-      );
+      expect(fontFamily).toContain('Hiragino Mincho ProN');
+      expect(fontFamily).toContain('Yu Mincho');
+      expect(fontFamily).toContain('serif');
+      expect(fontFamily).not.toContain('Shippori Mincho');
+      expect(fontFamily).not.toContain('Source Serif 4');
     }
   });
 });

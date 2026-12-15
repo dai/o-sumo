@@ -121,9 +121,7 @@ ${urls.map((url) => `  <url><loc>${escapeXml(url)}</loc></url>`).join('\n')}
 `
 }
 
-const BLOG_CSS = `@import url('https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;500;600;700;800&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600;8..60,700;8..60,800&display=swap');
-
-:root {
+const BLOG_CSS = `:root {
   color-scheme: light dark;
   --paper: #f7f1e3;
   --sunken: #efe7d4;
@@ -132,7 +130,7 @@ const BLOG_CSS = `@import url('https://fonts.googleapis.com/css2?family=Shippori
   --vermilion: #9e2b20;
   --gold: #9a6d1e;
   --rule: #a89272;
-  font-family: "Source Serif 4", "Shippori Mincho", "Yu Mincho", "Hiragino Mincho ProN", serif;
+  font-family: "Hiragino Mincho ProN", "Yu Mincho", "YuMincho", "Noto Serif CJK JP", "Noto Serif JP", Georgia, "Times New Roman", serif;
 }
 
 * { box-sizing: border-box; }
@@ -148,7 +146,7 @@ a:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; }
 .site-header { border-bottom: 1px solid var(--rule); padding: 1.25rem 0; }
 .site-title { font-size: 1.2rem; font-weight: 700; text-decoration: none; }
 .intro { padding: 4.5rem 0 2.25rem; border-bottom: 3px solid var(--vermilion); }
-h1, h2 { font-family: "Source Serif 4", "Shippori Mincho", "Yu Mincho", "Hiragino Mincho ProN", serif; line-height: 1.35; text-wrap: balance; font-feature-settings: "palt" 1; }
+h1, h2 { font-family: "Hiragino Mincho ProN", "Yu Mincho", "YuMincho", "Noto Serif CJK JP", "Noto Serif JP", Georgia, "Times New Roman", serif; line-height: 1.35; text-wrap: balance; font-feature-settings: "palt" 1; }
 h1 { margin: 0; font-size: clamp(2.1rem, 7vw, 4.5rem); }
 h2 { margin: 0.35rem 0; font-size: clamp(1.4rem, 4vw, 2rem); }
 .post-list { margin: 0; padding: 0; list-style: none; }

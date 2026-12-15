@@ -2,6 +2,7 @@
   "global": {
     "noticeUpdated": "{{basho}}の{{day}}取組を更新しました",
     "noticePartial": "{{day}} 結果（一部）",
+    "noticeOfficialLaunch": "お世話になりました、当サイトは2027年に正式公開をいたします。よろしくお願いします🙇",
     "homeLink": "ホーム",
     "backToHome": "ホームに戻る",
     "siteNavigation": "サイトナビゲーション",
