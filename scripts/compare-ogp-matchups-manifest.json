@@ -1,338 +1,365 @@
 {
-  "generatedAt": "2026-09-25T06:55:32.024Z",
-  "imageVersion": "1",
+  "generatedAt": "2026-12-16T00:49:51.413Z",
+  "imageVersion": "3",
   "topN": 60,
   "count": 60,
   "skipped": 0,
   "entries": [
     {
-      "ids": "3376,3622",
-      "key": "9f0fb8ca69c422f0",
-      "imagePath": "/images/matchups/9f0fb8ca69c422f0.png",
-      "firstId": 3376,
-      "secondId": 3622,
-      "firstWins": 11,
-      "secondWins": 17
-    },
-    {
       "ids": "3661,3842",
       "key": "96a5f8441d5d9ddf",
       "imagePath": "/images/matchups/96a5f8441d5d9ddf.png",
+      "contentHash": "d83908cdfbb1fb4b",
       "firstId": 3661,
       "secondId": 3842,
       "firstWins": 12,
-      "secondWins": 16
+      "secondWins": 17
     },
     {
       "ids": "3622,3661",
       "key": "a0fca3dd94af51a5",
       "imagePath": "/images/matchups/a0fca3dd94af51a5.png",
+      "contentHash": "ee5d87b87bf2d46b",
       "firstId": 3622,
       "secondId": 3661,
-      "firstWins": 17,
+      "firstWins": 19,
       "secondWins": 9
     },
     {
       "ids": "3622,3842",
       "key": "e7c9a087e4e9243c",
       "imagePath": "/images/matchups/e7c9a087e4e9243c.png",
+      "contentHash": "825ff59324d67f49",
       "firstId": 3622,
       "secondId": 3842,
       "firstWins": 11,
-      "secondWins": 13
+      "secondWins": 14
     },
     {
-      "ids": "3376,3661",
-      "key": "ed99a4e4260eb8f6",
-      "imagePath": "/images/matchups/ed99a4e4260eb8f6.png",
-      "firstId": 3376,
-      "secondId": 3661,
-      "firstWins": 9,
-      "secondWins": 13
-    },
-    {
-      "ids": "3376,3842",
-      "key": "c53f85e442c65e39",
-      "imagePath": "/images/matchups/c53f85e442c65e39.png",
-      "firstId": 3376,
-      "secondId": 3842,
-      "firstWins": 6,
-      "secondWins": 15
-    },
-    {
-      "ids": "3376,4055",
-      "key": "0c1fc98e10f16eca",
-      "imagePath": "/images/matchups/0c1fc98e10f16eca.png",
-      "firstId": 3376,
+      "ids": "3711,4055",
+      "key": "18c3992445dbc667",
+      "imagePath": "/images/matchups/18c3992445dbc667.png",
+      "contentHash": "959ab934f43b8709",
+      "firstId": 3711,
       "secondId": 4055,
-      "firstWins": 6,
-      "secondWins": 7
-    },
-    {
-      "ids": "3661,4227",
-      "key": "ea872592078b5226",
-      "imagePath": "/images/matchups/ea872592078b5226.png",
-      "firstId": 3661,
-      "secondId": 4227,
-      "firstWins": 5,
-      "secondWins": 8
+      "firstWins": 3,
+      "secondWins": 13
     },
     {
       "ids": "3622,4055",
       "key": "6f92b4c88b2721f1",
       "imagePath": "/images/matchups/6f92b4c88b2721f1.png",
+      "contentHash": "f2d3ff4fcc6a934d",
       "firstId": 3622,
       "secondId": 4055,
-      "firstWins": 9,
-      "secondWins": 3
+      "firstWins": 10,
+      "secondWins": 4
     },
     {
       "ids": "3661,4055",
       "key": "1069e0ede191c053",
       "imagePath": "/images/matchups/1069e0ede191c053.png",
+      "contentHash": "11b8f92ee3f6030a",
       "firstId": 3661,
       "secondId": 4055,
-      "firstWins": 8,
-      "secondWins": 4
+      "firstWins": 9,
+      "secondWins": 5
     },
     {
-      "ids": "3842,4055",
-      "key": "9fe47ce6ee1d91e8",
-      "imagePath": "/images/matchups/9fe47ce6ee1d91e8.png",
-      "firstId": 3842,
-      "secondId": 4055,
-      "firstWins": 5,
-      "secondWins": 7
+      "ids": "3661,4227",
+      "key": "ea872592078b5226",
+      "imagePath": "/images/matchups/ea872592078b5226.png",
+      "contentHash": "725a6e977d23c3c9",
+      "firstId": 3661,
+      "secondId": 4227,
+      "firstWins": 6,
+      "secondWins": 8
     },
     {
       "ids": "3622,4227",
       "key": "353209b411a635dc",
       "imagePath": "/images/matchups/353209b411a635dc.png",
+      "contentHash": "083b3c238716e79c",
       "firstId": 3622,
       "secondId": 4227,
-      "firstWins": 1,
-      "secondWins": 10
+      "firstWins": 2,
+      "secondWins": 11
     },
     {
-      "ids": "3376,4227",
-      "key": "a328a087753e5c39",
-      "imagePath": "/images/matchups/a328a087753e5c39.png",
-      "firstId": 3376,
-      "secondId": 4227,
-      "firstWins": 1,
-      "secondWins": 9
-    },
-    {
-      "ids": "3842,4227",
-      "key": "49a73e86dbab56f3",
-      "imagePath": "/images/matchups/49a73e86dbab56f3.png",
+      "ids": "3842,4055",
+      "key": "9fe47ce6ee1d91e8",
+      "imagePath": "/images/matchups/9fe47ce6ee1d91e8.png",
+      "contentHash": "13b9387dcf99ea7f",
       "firstId": 3842,
-      "secondId": 4227,
-      "firstWins": 8,
-      "secondWins": 1
+      "secondId": 4055,
+      "firstWins": 5,
+      "secondWins": 8
     },
     {
       "ids": "4055,4227",
       "key": "61ad9c43249a6682",
       "imagePath": "/images/matchups/61ad9c43249a6682.png",
+      "contentHash": "671a20f5c569090c",
       "firstId": 4055,
       "secondId": 4227,
-      "firstWins": 3,
-      "secondWins": 6
+      "firstWins": 4,
+      "secondWins": 7
     },
     {
-      "ids": "3622,4187",
-      "key": "46c9011576466448",
-      "imagePath": "/images/matchups/46c9011576466448.png",
+      "ids": "3622,3711",
+      "key": "6ea79ad791cdb308",
+      "imagePath": "/images/matchups/6ea79ad791cdb308.png",
+      "contentHash": "11ca45a4af29f769",
       "firstId": 3622,
-      "secondId": 4187,
-      "firstWins": 4,
+      "secondId": 3711,
+      "firstWins": 5,
+      "secondWins": 5
+    },
+    {
+      "ids": "3842,4227",
+      "key": "49a73e86dbab56f3",
+      "imagePath": "/images/matchups/49a73e86dbab56f3.png",
+      "contentHash": "626ce95530d2390e",
+      "firstId": 3842,
+      "secondId": 4227,
+      "firstWins": 8,
+      "secondWins": 2
+    },
+    {
+      "ids": "3661,3711",
+      "key": "5b5688fdab88330b",
+      "imagePath": "/images/matchups/5b5688fdab88330b.png",
+      "contentHash": "5075ac9642d7c673",
+      "firstId": 3661,
+      "secondId": 3711,
+      "firstWins": 6,
       "secondWins": 3
     },
     {
       "ids": "3661,4230",
       "key": "25a7d24706ebb2e1",
       "imagePath": "/images/matchups/25a7d24706ebb2e1.png",
+      "contentHash": "8359239a1ca0884c",
       "firstId": 3661,
       "secondId": 4230,
       "firstWins": 1,
-      "secondWins": 6
+      "secondWins": 8
     },
     {
       "ids": "3622,4230",
       "key": "16bffd12c34991b0",
       "imagePath": "/images/matchups/16bffd12c34991b0.png",
+      "contentHash": "a30e578a1411802a",
       "firstId": 3622,
       "secondId": 4230,
       "firstWins": 1,
+      "secondWins": 7
+    },
+    {
+      "ids": "4191,4279",
+      "key": "eb1e1fd7b1d8bea4",
+      "imagePath": "/images/matchups/eb1e1fd7b1d8bea4.png",
+      "contentHash": "9677d3fd6860b6a2",
+      "firstId": 4191,
+      "secondId": 4279,
+      "firstWins": 2,
+      "secondWins": 6
+    },
+    {
+      "ids": "4230,4279",
+      "key": "7c8e2e0723e84876",
+      "imagePath": "/images/matchups/7c8e2e0723e84876.png",
+      "contentHash": "0497010f77f78ae5",
+      "firstId": 4230,
+      "secondId": 4279,
+      "firstWins": 3,
       "secondWins": 5
     },
     {
-      "ids": "3842,4187",
-      "key": "5b18702d4d3a4082",
-      "imagePath": "/images/matchups/5b18702d4d3a4082.png",
-      "firstId": 3842,
-      "secondId": 4187,
+      "ids": "3622,4279",
+      "key": "b32c2ef91c15dbee",
+      "imagePath": "/images/matchups/b32c2ef91c15dbee.png",
+      "contentHash": "a81c9d580a92dd00",
+      "firstId": 3622,
+      "secondId": 4279,
       "firstWins": 4,
-      "secondWins": 2
+      "secondWins": 3
+    },
+    {
+      "ids": "3661,4279",
+      "key": "3e0a7dbcefaae8ec",
+      "imagePath": "/images/matchups/3e0a7dbcefaae8ec.png",
+      "contentHash": "fce7f8c5c9a0bc95",
+      "firstId": 3661,
+      "secondId": 4279,
+      "firstWins": 6,
+      "secondWins": 1
+    },
+    {
+      "ids": "3711,3842",
+      "key": "7c14f5d965a09c2c",
+      "imagePath": "/images/matchups/7c14f5d965a09c2c.png",
+      "contentHash": "d5554cf66e740c40",
+      "firstId": 3711,
+      "secondId": 3842,
+      "firstWins": 0,
+      "secondWins": 7
+    },
+    {
+      "ids": "3711,4279",
+      "key": "dc00fe2232e0cfda",
+      "imagePath": "/images/matchups/dc00fe2232e0cfda.png",
+      "contentHash": "f26e1f15a0fa34c0",
+      "firstId": 3711,
+      "secondId": 4279,
+      "firstWins": 3,
+      "secondWins": 4
     },
     {
       "ids": "3842,4230",
       "key": "1ab09c5df5a12ed3",
       "imagePath": "/images/matchups/1ab09c5df5a12ed3.png",
+      "contentHash": "3b98dde2fee3bf47",
       "firstId": 3842,
       "secondId": 4230,
-      "firstWins": 1,
+      "firstWins": 2,
       "secondWins": 5
-    },
-    {
-      "ids": "4187,4227",
-      "key": "2cf13edaea2593b3",
-      "imagePath": "/images/matchups/2cf13edaea2593b3.png",
-      "firstId": 4187,
-      "secondId": 4227,
-      "firstWins": 3,
-      "secondWins": 3
-    },
-    {
-      "ids": "4187,4230",
-      "key": "943d1f9d00dc5855",
-      "imagePath": "/images/matchups/943d1f9d00dc5855.png",
-      "firstId": 4187,
-      "secondId": 4230,
-      "firstWins": 0,
-      "secondWins": 6
-    },
-    {
-      "ids": "3661,4187",
-      "key": "8afdbb11e893abb4",
-      "imagePath": "/images/matchups/8afdbb11e893abb4.png",
-      "firstId": 3661,
-      "secondId": 4187,
-      "firstWins": 3,
-      "secondWins": 2
     },
     {
       "ids": "4055,4191",
       "key": "6eced89e82fdfe34",
       "imagePath": "/images/matchups/6eced89e82fdfe34.png",
+      "contentHash": "cc488f7ab909f83b",
       "firstId": 4055,
       "secondId": 4191,
-      "firstWins": 4,
-      "secondWins": 1
+      "firstWins": 5,
+      "secondWins": 2
     },
     {
       "ids": "4055,4230",
       "key": "73248135f6f49d01",
       "imagePath": "/images/matchups/73248135f6f49d01.png",
+      "contentHash": "17d40052a31d4b1d",
       "firstId": 4055,
       "secondId": 4230,
+      "firstWins": 3,
+      "secondWins": 4
+    },
+    {
+      "ids": "3711,4191",
+      "key": "fd90d2a1f352e43b",
+      "imagePath": "/images/matchups/fd90d2a1f352e43b.png",
+      "contentHash": "a92d63ed83a94460",
+      "firstId": 3711,
+      "secondId": 4191,
+      "firstWins": 5,
+      "secondWins": 1
+    },
+    {
+      "ids": "3711,4230",
+      "key": "f92789cae596716c",
+      "imagePath": "/images/matchups/f92789cae596716c.png",
+      "contentHash": "ed9711b1cbdc83e5",
+      "firstId": 3711,
+      "secondId": 4230,
       "firstWins": 2,
-      "secondWins": 3
+      "secondWins": 4
     },
     {
       "ids": "4227,4230",
       "key": "7033ca3a77e75541",
       "imagePath": "/images/matchups/7033ca3a77e75541.png",
+      "contentHash": "1b5de812a536260d",
       "firstId": 4227,
       "secondId": 4230,
-      "firstWins": 4,
+      "firstWins": 5,
       "secondWins": 1
-    },
-    {
-      "ids": "3376,4230",
-      "key": "db62b0fc44f65e0f",
-      "imagePath": "/images/matchups/db62b0fc44f65e0f.png",
-      "firstId": 3376,
-      "secondId": 4230,
-      "firstWins": 3,
-      "secondWins": 1
-    },
-    {
-      "ids": "3376,4187",
-      "key": "cf4ce7db594b685d",
-      "imagePath": "/images/matchups/cf4ce7db594b685d.png",
-      "firstId": 3376,
-      "secondId": 4187,
-      "firstWins": 2,
-      "secondWins": 1
-    },
-    {
-      "ids": "3376,4191",
-      "key": "55c43c1688ba1ff9",
-      "imagePath": "/images/matchups/55c43c1688ba1ff9.png",
-      "firstId": 3376,
-      "secondId": 4191,
-      "firstWins": 1,
-      "secondWins": 2
     },
     {
       "ids": "3622,4191",
       "key": "fb5c255b837aae5a",
       "imagePath": "/images/matchups/fb5c255b837aae5a.png",
+      "contentHash": "ebbb9137da018387",
       "firstId": 3622,
       "secondId": 4191,
-      "firstWins": 3,
-      "secondWins": 0
+      "firstWins": 4,
+      "secondWins": 1
     },
     {
       "ids": "3661,4191",
       "key": "bb204acb1916c733",
       "imagePath": "/images/matchups/bb204acb1916c733.png",
+      "contentHash": "0ec08f703bf0c9ac",
       "firstId": 3661,
       "secondId": 4191,
       "firstWins": 2,
-      "secondWins": 1
+      "secondWins": 3
+    },
+    {
+      "ids": "3711,4227",
+      "key": "8e66dd747126ca03",
+      "imagePath": "/images/matchups/8e66dd747126ca03.png",
+      "contentHash": "b41cca9a8db5fe7e",
+      "firstId": 3711,
+      "secondId": 4227,
+      "firstWins": 0,
+      "secondWins": 5
+    },
+    {
+      "ids": "3842,4279",
+      "key": "05437297347f8c65",
+      "imagePath": "/images/matchups/05437297347f8c65.png",
+      "contentHash": "179f79d4cdc1444f",
+      "firstId": 3842,
+      "secondId": 4279,
+      "firstWins": 3,
+      "secondWins": 2
     },
     {
       "ids": "4191,4230",
       "key": "7a5950f50c30966f",
       "imagePath": "/images/matchups/7a5950f50c30966f.png",
+      "contentHash": "25c50be848a8ae00",
       "firstId": 4191,
       "secondId": 4230,
-      "firstWins": 0,
+      "firstWins": 2,
       "secondWins": 3
     },
     {
-      "ids": "3842,4191",
-      "key": "6e743a4854a3a74d",
-      "imagePath": "/images/matchups/6e743a4854a3a74d.png",
-      "firstId": 3842,
-      "secondId": 4191,
-      "firstWins": 0,
-      "secondWins": 2
-    },
-    {
-      "ids": "4055,4187",
-      "key": "0997caf209431912",
-      "imagePath": "/images/matchups/0997caf209431912.png",
-      "firstId": 4055,
-      "secondId": 4187,
+      "ids": "4227,4279",
+      "key": "d845190f22d6e7f6",
+      "imagePath": "/images/matchups/d845190f22d6e7f6.png",
+      "contentHash": "568843e2d1cc9eff",
+      "firstId": 4227,
+      "secondId": 4279,
       "firstWins": 1,
-      "secondWins": 1
+      "secondWins": 4
     },
     {
       "ids": "4191,4227",
       "key": "6a254a24ccb17885",
       "imagePath": "/images/matchups/6a254a24ccb17885.png",
+      "contentHash": "e0144e0eaa43bf41",
       "firstId": 4191,
       "secondId": 4227,
       "firstWins": 2,
-      "secondWins": 0
+      "secondWins": 2
     },
     {
-      "ids": "4187,4191",
-      "key": "f86c89f789371805",
-      "imagePath": "/images/matchups/f86c89f789371805.png",
-      "firstId": 4187,
+      "ids": "3842,4191",
+      "key": "6e743a4854a3a74d",
+      "imagePath": "/images/matchups/6e743a4854a3a74d.png",
+      "contentHash": "76c28e7b08f9378b",
+      "firstId": 3842,
       "secondId": 4191,
       "firstWins": 1,
-      "secondWins": 0
+      "secondWins": 2
     },
     {
       "ids": "2629,2775",
       "key": "d60ea6fd6956c9c7",
       "imagePath": "/images/matchups/d60ea6fd6956c9c7.png",
+      "contentHash": "ce481b269d33a761",
       "firstId": 2629,
       "secondId": 2775,
       "firstWins": 20,
@@ -342,15 +369,17 @@
       "ids": "2629,3620",
       "key": "4f3731ca1ac27863",
       "imagePath": "/images/matchups/4f3731ca1ac27863.png",
+      "contentHash": "5793d0f9a43c8050",
       "firstId": 2629,
       "secondId": 3620,
-      "firstWins": 9,
+      "firstWins": 10,
       "secondWins": 30
     },
     {
       "ids": "3521,3620",
       "key": "c2d8ce5ac0efa0d2",
       "imagePath": "/images/matchups/c2d8ce5ac0efa0d2.png",
+      "contentHash": "279bd6e620e073b2",
       "firstId": 3521,
       "secondId": 3620,
       "firstWins": 17,
@@ -360,6 +389,7 @@
       "ids": "3376,3521",
       "key": "d2f12baec7c187ba",
       "imagePath": "/images/matchups/d2f12baec7c187ba.png",
+      "contentHash": "7cec66d637378479",
       "firstId": 3376,
       "secondId": 3521,
       "firstWins": 25,
@@ -369,6 +399,7 @@
       "ids": "2775,3620",
       "key": "4d5e53803a18af0b",
       "imagePath": "/images/matchups/4d5e53803a18af0b.png",
+      "contentHash": "63f3f457048a3d5f",
       "firstId": 2775,
       "secondId": 3620,
       "firstWins": 24,
@@ -378,6 +409,7 @@
       "ids": "3376,3620",
       "key": "218121e047c5dded",
       "imagePath": "/images/matchups/218121e047c5dded.png",
+      "contentHash": "0c0866e0cdffad8f",
       "firstId": 3376,
       "secondId": 3620,
       "firstWins": 16,
@@ -387,33 +419,37 @@
       "ids": "2629,3521",
       "key": "d5d6aadb4edbde08",
       "imagePath": "/images/matchups/d5d6aadb4edbde08.png",
+      "contentHash": "a91322673c1153bd",
       "firstId": 2629,
       "secondId": 3521,
       "firstWins": 18,
       "secondWins": 13
     },
     {
-      "ids": "2565,2892",
-      "key": "5b7027c7be7efd52",
-      "imagePath": "/images/matchups/5b7027c7be7efd52.png",
-      "firstId": 2565,
-      "secondId": 2892,
-      "firstWins": 15,
-      "secondWins": 15
-    },
-    {
       "ids": "3376,3485",
       "key": "37a5ad4e8f9c9dff",
       "imagePath": "/images/matchups/37a5ad4e8f9c9dff.png",
+      "contentHash": "4bcb41b72da06c82",
       "firstId": 3376,
       "secondId": 3485,
       "firstWins": 17,
       "secondWins": 13
     },
     {
+      "ids": "3376,3622",
+      "key": "9f0fb8ca69c422f0",
+      "imagePath": "/images/matchups/9f0fb8ca69c422f0.png",
+      "contentHash": "a6cc1c0666d96cdb",
+      "firstId": 3376,
+      "secondId": 3622,
+      "firstWins": 12,
+      "secondWins": 18
+    },
+    {
       "ids": "2775,3521",
       "key": "553165bbca0bf64c",
       "imagePath": "/images/matchups/553165bbca0bf64c.png",
+      "contentHash": "c62360532ec5c26f",
       "firstId": 2775,
       "secondId": 3521,
       "firstWins": 10,
@@ -423,17 +459,39 @@
       "ids": "3207,3255",
       "key": "e245f8865c5701d4",
       "imagePath": "/images/matchups/e245f8865c5701d4.png",
+      "contentHash": "34c19929b4c370a6",
       "firstId": 3207,
       "secondId": 3255,
       "firstWins": 10,
-      "secondWins": 18
+      "secondWins": 19
+    },
+    {
+      "ids": "2775,3376",
+      "key": "d97993ecaa3e2d96",
+      "imagePath": "/images/matchups/d97993ecaa3e2d96.png",
+      "contentHash": "2cd4cfc418b956e2",
+      "firstId": 2775,
+      "secondId": 3376,
+      "firstWins": 15,
+      "secondWins": 13
     },
     {
       "ids": "2629,3376",
       "key": "14c067ea891eac0c",
       "imagePath": "/images/matchups/14c067ea891eac0c.png",
+      "contentHash": "6df24caaed9262f2",
       "firstId": 2629,
       "secondId": 3376,
+      "firstWins": 17,
+      "secondWins": 10
+    },
+    {
+      "ids": "3265,3622",
+      "key": "3413932c01267ba4",
+      "imagePath": "/images/matchups/3413932c01267ba4.png",
+      "contentHash": "8b8eafe1a5ac90e1",
+      "firstId": 3265,
+      "secondId": 3622,
       "firstWins": 17,
       "secondWins": 10
     },
@@ -441,109 +499,111 @@
       "ids": "2565,2890",
       "key": "7701c70e06bc2dcc",
       "imagePath": "/images/matchups/7701c70e06bc2dcc.png",
+      "contentHash": "596eaa8f49aa3dbf",
       "firstId": 2565,
       "secondId": 2890,
       "firstWins": 12,
       "secondWins": 14
     },
     {
-      "ids": "2775,3376",
-      "key": "d97993ecaa3e2d96",
-      "imagePath": "/images/matchups/d97993ecaa3e2d96.png",
-      "firstId": 2775,
-      "secondId": 3376,
-      "firstWins": 14,
-      "secondWins": 12
-    },
-    {
-      "ids": "3265,3622",
-      "key": "3413932c01267ba4",
-      "imagePath": "/images/matchups/3413932c01267ba4.png",
-      "firstId": 3265,
-      "secondId": 3622,
-      "firstWins": 17,
-      "secondWins": 9
+      "ids": "3485,3521",
+      "key": "d8dc990fc2162793",
+      "imagePath": "/images/matchups/d8dc990fc2162793.png",
+      "contentHash": "4ac6c34a0bd32642",
+      "firstId": 3485,
+      "secondId": 3521,
+      "firstWins": 13,
+      "secondWins": 13
     },
     {
       "ids": "3594,3842",
       "key": "9e9e3a6cdb720e7c",
       "imagePath": "/images/matchups/9e9e3a6cdb720e7c.png",
+      "contentHash": "9c68591a114b0673",
       "firstId": 3594,
       "secondId": 3842,
       "firstWins": 10,
       "secondWins": 16
     },
     {
+      "ids": "2565,3337",
+      "key": "0cf0c09a78044663",
+      "imagePath": "/images/matchups/0cf0c09a78044663.png",
+      "contentHash": "6d6bb14e6e97d461",
+      "firstId": 2565,
+      "secondId": 3337,
+      "firstWins": 10,
+      "secondWins": 15
+    },
+    {
+      "ids": "3337,3620",
+      "key": "247697be764d9fe1",
+      "imagePath": "/images/matchups/247697be764d9fe1.png",
+      "contentHash": "1d2973900b43cb03",
+      "firstId": 3337,
+      "secondId": 3620,
+      "firstWins": 11,
+      "secondWins": 14
+    },
+    {
       "ids": "3371,3661",
       "key": "efcc5552a8802e1e",
       "imagePath": "/images/matchups/efcc5552a8802e1e.png",
+      "contentHash": "f880cdf4ff1b2f60",
       "firstId": 3371,
       "secondId": 3661,
       "firstWins": 8,
       "secondWins": 17
     },
     {
-      "ids": "3485,3521",
-      "key": "d8dc990fc2162793",
-      "imagePath": "/images/matchups/d8dc990fc2162793.png",
-      "firstId": 3485,
-      "secondId": 3521,
-      "firstWins": 12,
-      "secondWins": 13
+      "ids": "2565,2629",
+      "key": "9c671d7d46825b6b",
+      "imagePath": "/images/matchups/9c671d7d46825b6b.png",
+      "contentHash": "b99041a4a2ef6676",
+      "firstId": 2565,
+      "secondId": 2629,
+      "firstWins": 15,
+      "secondWins": 9
     },
     {
-      "ids": "2892,3255",
-      "key": "c0a66d75fbdaae7b",
-      "imagePath": "/images/matchups/c0a66d75fbdaae7b.png",
-      "firstId": 2892,
+      "ids": "2565,3255",
+      "key": "5b37841f0840565a",
+      "imagePath": "/images/matchups/5b37841f0840565a.png",
+      "contentHash": "bacc5b2e155e2efe",
+      "firstId": 2565,
       "secondId": 3255,
-      "firstWins": 12,
-      "secondWins": 12
+      "firstWins": 15,
+      "secondWins": 9
+    },
+    {
+      "ids": "2775,3622",
+      "key": "a2845ac815170e76",
+      "imagePath": "/images/matchups/a2845ac815170e76.png",
+      "contentHash": "26abc929ec7ad11d",
+      "firstId": 2775,
+      "secondId": 3622,
+      "firstWins": 10,
+      "secondWins": 14
     },
     {
       "ids": "3265,3376",
       "key": "140f567e24f0ecab",
       "imagePath": "/images/matchups/140f567e24f0ecab.png",
+      "contentHash": "924e197d9fd21779",
       "firstId": 3265,
       "secondId": 3376,
       "firstWins": 10,
       "secondWins": 14
     },
     {
-      "ids": "3337,3620",
-      "key": "247697be764d9fe1",
-      "imagePath": "/images/matchups/247697be764d9fe1.png",
-      "firstId": 3337,
-      "secondId": 3620,
-      "firstWins": 10,
-      "secondWins": 14
-    },
-    {
-      "ids": "3371,3622",
-      "key": "6267c9f898d5d294",
-      "imagePath": "/images/matchups/6267c9f898d5d294.png",
+      "ids": "3371,3594",
+      "key": "531fe44f45c780af",
+      "imagePath": "/images/matchups/531fe44f45c780af.png",
+      "contentHash": "b17260ec7aad7da7",
       "firstId": 3371,
-      "secondId": 3622,
-      "firstWins": 7,
-      "secondWins": 17
-    },
-    {
-      "ids": "3371,3842",
-      "key": "676242beb375094a",
-      "imagePath": "/images/matchups/676242beb375094a.png",
-      "firstId": 3371,
-      "secondId": 3842,
-      "firstWins": 5,
-      "secondWins": 19
-    },
-    {
-      "ids": "3376,3616",
-      "key": "93c779f486d54de4",
-      "imagePath": "/images/matchups/93c779f486d54de4.png",
-      "firstId": 3376,
-      "secondId": 3616,
-      "firstWins": 19,
-      "secondWins": 5
+      "secondId": 3594,
+      "firstWins": 15,
+      "secondWins": 9
     }
   ]
 }

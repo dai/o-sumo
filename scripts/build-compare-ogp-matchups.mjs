@@ -4,7 +4,7 @@
  * 目的:
  *   rikishi-matchups.json から通算対戦数上位 N 件を抽出し、各ペアの
  *   1200x630 OGP 画像を satori + @resvg/resvg-js で生成。出力は
- *   public/images/matchups/{key}.png。KV 投入用の manifest も同じく書き出す。
+ *   public/images/matchups/{key}.png。配信用の manifest も同じく書き出す。
  *
  * 使い方:
  *   node scripts/build-compare-ogp-matchups.mjs            # default Top 30
@@ -13,7 +13,7 @@
  * 注意:
  *   - satori 0.63 は Taffy レイアウトの WASM をパッケージ内に同梱して Node で読む。
  *     Cloudflare Workers では動的 WASM が制限されるため、本番の画像生成は
- *     この build-time スクリプトに置き、Functions は KV リダイレクトだけを行う。
+ *     この build-time スクリプトに置き、Functions は manifest に従ってリダイレクトだけを行う。
  *     Workers 上で再生成する場合は satori/standalone と init(layout.wasm) が必要。
  *   - フォントは scripts/fonts/ShipporiMincho-Regular.woff2 から読み込む。
  */
@@ -22,6 +22,8 @@ import { createElement as h } from 'react';
 import satori from 'satori';
 import { Resvg } from '@resvg/resvg-js';
 import { decompress as woffDecompress } from 'wawoff2';
+import sharp from 'sharp';
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -143,7 +145,7 @@ function buildSatoriTree(pair) {
         },
       },
       pair.matchup
-        ? `通算対戦成績: ${firstName} ${firstWins}勝 ― ${secondWins}勝 ${secondName}`
+        ? `通算対戦成績: ${firstName} ${firstWins}勝 / ${secondWins}勝 ${secondName}`
         : '初顔合わせ',
     ),
   );
@@ -296,13 +298,18 @@ async function main() {
           },
         ],
       });
-      const png = new Resvg(svg).render().asPng();
+      const rendered = new Resvg(svg).render().asPng();
+      const indexed = await sharp(rendered)
+        .png({ palette: true, colours: 256, quality: 100, dither: 0, effort: 10 })
+        .toBuffer();
+      const png = indexed.length < rendered.length ? indexed : rendered;
       fs.writeFileSync(outPath, png);
       const sizeKb = Math.round((png.byteLength / 1024) * 10) / 10;
       manifest.push({
         ids: `${m.rikishi1Id},${m.rikishi2Id}`,
         key,
         imagePath: `/images/matchups/${key}.png`,
+        contentHash: createHash('sha256').update(png).digest('hex').slice(0, 16),
         firstId: m.rikishi1Id,
         secondId: m.rikishi2Id,
         firstWins: m.rikishi1Wins,
@@ -317,9 +324,19 @@ async function main() {
     }
   }
 
+  if (success !== top.length) {
+    throw new Error(`Incomplete matchup render: ${success}/${top.length}; keeping previous manifest and obsolete files`);
+  }
+  const generatedFiles = new Set(manifest.map((entry) => path.basename(entry.imagePath)));
+  for (const name of fs.readdirSync(OUT_DIR)) {
+    if (/^[0-9a-f]{16}\.png$/.test(name) && !generatedFiles.has(name)) {
+      fs.unlinkSync(path.join(OUT_DIR, name));
+    }
+  }
+
   const manifestBody = {
     generatedAt: new Date().toISOString(),
-    imageVersion: '1',
+    imageVersion: '3',
     topN: TOP_N,
     count: success,
     skipped,
