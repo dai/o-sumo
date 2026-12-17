@@ -970,6 +970,43 @@ class OfficialBashoScheduleTest(unittest.TestCase):
 
         self.assertEqual(start_date, date(2026, 7, 12))
 
+    def test_extracts_january_2027_start_date_across_era_years(self) -> None:
+        html = """
+        <h3>令和9年 本場所日程</h3>
+        <p>場所 会場 前売り開始日 番付発表 初日 千秋楽</p>
+        <p>一月場所 国技館 令和8年 12/5(土) 令和8年 12/21(月) 令和9年 1/10(日) 令和9年 1/24(日)</p>
+        <p>三月場所 エディオンアリーナ大阪(大阪府立体育会館) 令和9年 2/6(土) 令和9年 3/1(月) 令和9年 3/14(日) 令和9年 3/28(日)</p>
+        <h3>令和10年 本場所日程</h3>
+        <p>場所 会場 前売り開始日 番付発表 初日 千秋楽</p>
+        <p>一月場所 国技館 令和9年 12/4(土) 令和9年 12/24(金) 令和10年 1/9(日) 令和10年 1/23(日)</p>
+        """
+
+        start_date = MODULE.extract_official_basho_start_date(html, "令和九年", "一月場所")
+
+        self.assertEqual(start_date, date(2027, 1, 10))
+
+    def test_ignores_january_row_of_another_era_year(self) -> None:
+        html = """
+        <p>場所 会場 前売り開始日 番付発表 初日 千秋楽</p>
+        <p>一月場所 国技館 令和9年 12/4(土) 令和9年 12/24(金) 令和10年 1/9(日) 令和10年 1/23(日)</p>
+        """
+
+        start_date = MODULE.extract_official_basho_start_date(html, "令和九年", "一月場所")
+
+        self.assertIsNone(start_date)
+
+    def test_returns_none_when_target_row_is_absent_or_incomplete(self) -> None:
+        html = """
+        <p>場所 会場 前売り開始日 番付発表 初日 千秋楽</p>
+        <p>一月場所（東京） 三月場所（大阪）</p>
+        <p>三月場所 エディオンアリーナ大阪 令和9年 2/6(土) 令和9年 3/1(月) 令和9年 3/14(日) 令和9年 3/28(日)</p>
+        <p>一月場所 国技館 令和8年 12/5(土) 令和8年 12/21(月)</p>
+        """
+
+        start_date = MODULE.extract_official_basho_start_date(html, "令和九年", "一月場所")
+
+        self.assertIsNone(start_date)
+
     def test_load_start_date_falls_back_when_schedule_fetch_fails(self) -> None:
         with mock.patch.object(MODULE, "urlopen", side_effect=OSError("offline")):
             start_date = MODULE.load_official_basho_start_date("令和八年", "七月場所")

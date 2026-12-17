@@ -299,27 +299,52 @@ def load_banzuke_context() -> dict:
     return _BASHO_BANZUKE_CONTEXT
 
 
+SCHEDULE_MARKER = "場所 会場 前売り開始日 番付発表 初日 千秋楽"
+SCHEDULE_ROW_BOUNDARY = re.compile(r"[一二三四五六七八九十]+月場所")
+SCHEDULE_DATE = re.compile(r"令和\s*([0-9〇一二三四五六七八九十]+)年\s*(\d{1,2})/(\d{1,2})")
+
+
 def extract_official_basho_start_date(html: str, year_jp: str, basho_name: str) -> date | None:
+    """Return the opening day of one basho row in the official annual schedule.
+
+    Each row lists the ticket sale date, the banzuke announcement date, the
+    first day and the final day. The first two may belong to the previous era
+    year, so every occurrence of the basho name is read as its own row window
+    and the third date is accepted only when its era year matches ``year_jp``.
+    """
     era_year = extract_era_year_number(year_jp)
     text = re.sub(r"<[^>]+>", " ", html)
     text = html_lib.unescape(text).replace("\u3000", " ")
     text = re.sub(r"\s+", " ", text).strip()
-    schedule_marker = "場所 会場 前売り開始日 番付発表 初日 千秋楽"
-    marker_index = text.find(schedule_marker)
+    marker_index = text.find(SCHEDULE_MARKER)
     if marker_index >= 0:
         text = text[marker_index:]
-    row_pattern = re.compile(
-        rf"{re.escape(basho_name)}.*?"
-        rf"令和(?:{era_year}|[〇一二三四五六七八九十]+)年\s*\d{{1,2}}/\d{{1,2}}\([^)]+\)\s*"
-        rf"令和(?:{era_year}|[〇一二三四五六七八九十]+)年\s*\d{{1,2}}/\d{{1,2}}\([^)]+\)\s*"
-        rf"令和(?:{era_year}|[〇一二三四五六七八九十]+)年\s*(\d{{1,2}})/(\d{{1,2}})\([^)]+\)",
-    )
-    match = row_pattern.search(text)
-    if not match:
-        return None
-    month = int(match.group(1))
-    day = int(match.group(2))
-    return date(era_year + 2018, month, day)
+
+    for name_match in re.finditer(re.escape(basho_name), text):
+        window_start = name_match.end()
+        boundary = SCHEDULE_ROW_BOUNDARY.search(text, window_start)
+        window = text[window_start : boundary.start() if boundary else len(text)]
+        dates: list[date] = []
+        for date_match in SCHEDULE_DATE.finditer(window):
+            try:
+                dates.append(
+                    date(
+                        2018 + parse_japanese_number(date_match.group(1)),
+                        int(date_match.group(2)),
+                        int(date_match.group(3)),
+                    )
+                )
+            except ValueError:
+                continue
+        if len(dates) < 3:
+            continue
+        ticket_sale_date, banzuke_date, start_date = dates[:3]
+        if start_date.year != era_year + 2018:
+            continue
+        if not ticket_sale_date <= banzuke_date <= start_date:
+            continue
+        return start_date
+    return None
 
 
 def load_official_basho_start_date(year_jp: str, basho_name: str) -> date | None:

@@ -63,21 +63,153 @@ def official_schedule() -> MODULE.OfficialSchedule:
     return MODULE.parse_official_schedule(html, "202609")
 
 
-def write_authoritative_sources(root: pathlib.Path, *, route_text: str = "", sitemap_source: bool = True) -> None:
+def default_path_dates(month: str) -> list[str]:
+    if month == "202607":
+        return [date(2026, 7, 11 + day).strftime("%Y%m%d") for day in range(1, 16)]
+    return [f"{month}{day:02d}" for day in range(1, 16)]
+
+
+def index_entry(month: str, *, path_dates: list[str] | None = None) -> dict:
+    dates = path_dates or default_path_dates(month)
+
+    def days() -> list[dict]:
+        return [
+            {
+                "day": day,
+                "isoDate": date(int(dates[day - 1][:4]), int(dates[day - 1][4:6]), int(dates[day - 1][6:])).isoformat(),
+                "pathDate": dates[day - 1],
+                "label": f"{day}日目",
+                "dayHead": f"{day}日目",
+                "status": "published",
+                "statusMessage": None,
+            }
+            for day in range(1, 16)
+        ]
+
+    return {
+        "monthKey": month,
+        "year": "令和八年",
+        "bashoName": "七月場所",
+        "updatedAt": "2026-07-26T18:44:23+09:00",
+        "resultUpdatedAt": "2026-07-26T18:44:23+09:00",
+        "scheduleUpdatedAt": "2026-07-26T18:44:23+09:00",
+        "resultDays": days(),
+        "scheduleDays": days(),
+    }
+
+
+def write_authoritative_sources(
+    root: pathlib.Path,
+    *,
+    months: tuple[str, ...] = ("202607", "202605"),
+    current: str = "202607",
+    route_text: str = "",
+    sitemap_source: bool = True,
+    index_entries: list[dict] | None = None,
+    redirects: str = "",
+    snapshot_files: bool = True,
+    snapshot_basho_name: str = "七月場所",
+) -> None:
     (root / "app/lib").mkdir(parents=True, exist_ok=True)
-    (root / "public").mkdir(parents=True, exist_ok=True)
+    (root / "public/api/v1").mkdir(parents=True, exist_ok=True)
     (root / ".github/workflows").mkdir(parents=True, exist_ok=True)
+
+    identifiers = {
+        month: {
+            "torikumi": f"MONTH{month}_TORIKUMI_DATA",
+            "banzuke": f"MONTH{month}_BANZUKE_DATA",
+            "constants": [
+                f"MONTH{month}_BASHO_NAME",
+                f"MONTH{month}_YEAR",
+                f"MONTH{month}_UPDATED_AT",
+                f"MONTH{month}_MAKUUCHI_DATA",
+                f"MONTH{month}_JURYO_DATA",
+            ],
+        }
+        for month in months
+    }
+    (root / "app/lib/archive-months.ts").write_text(
+        "export const PAST_ARCHIVE_MONTH_KEYS = ["
+        + ", ".join(f"'{month}'" for month in months)
+        + "] as const;\n",
+        encoding="utf-8",
+    )
+
+    imports = "".join(
+        f"import {{ {identifiers[month]['torikumi']} }} from './month{month}-data';\n"
+        f"import {{\n  " + ",\n  ".join(identifiers[month]["constants"]) + f",\n}} from './month{month}-banzuke-data';\n"
+        for month in months
+    )
+
+    consts = "".join(
+        f"const {identifiers[month]['banzuke']}: ArchiveBanzukeData = {{\n"
+        f"  bashoName: {identifiers[month]['constants'][0]},\n"
+        f"  year: {identifiers[month]['constants'][1]},\n"
+        f"  updatedAt: {identifiers[month]['constants'][2]},\n"
+        f"  makuuchi: {identifiers[month]['constants'][3]},\n"
+        f"  juryo: {identifiers[month]['constants'][4]},\n"
+        f"}};\n\n"
+        for month in months
+    )
+
+    def branches(key: str) -> str:
+        return "".join(
+            f"  if (monthKey === '{month}') {{\n    return {identifiers[month][key]};\n  }}\n"
+            for month in months
+        )
+
+    (root / "app/lib/archive-basho-data.ts").write_text(
+        imports
+        + "\n"
+        + consts
+        + "export function getTorikumiArchiveByMonthKey(monthKey: string) {\n"
+        + branches("torikumi")
+        + "  throw new Error('unknown');\n}\n"
+        + "\nexport function getBanzukeDataByMonthKey(monthKey: string) {\n"
+        + branches("banzuke")
+        + "  throw new Error('unknown');\n}\n",
+        encoding="utf-8",
+    )
+
+    if snapshot_files:
+        for month in months:
+            constants = identifiers[month]["constants"]
+            (root / f"app/lib/month{month}-data.ts").write_text(
+                f"export const {identifiers[month]['torikumi']} = "
+                f"{{ \"bashoName\": \"{snapshot_basho_name}\", \"year\": \"令和八年\" }};\n",
+                encoding="utf-8",
+            )
+            (root / f"app/lib/month{month}-banzuke-data.ts").write_text(
+                f"export const {constants[0]} = '{snapshot_basho_name}';\n"
+                f"export const {constants[1]} = '令和八年';\n"
+                f"export const {constants[2]} = '2026-07-26T18:44:23+09:00';\n"
+                f"export const {constants[3]}: RankGroup[] = [];\n"
+                f"export const {constants[4]}: RankGroup[] = [];\n",
+                encoding="utf-8",
+            )
+
+    entries = index_entries if index_entries is not None else [index_entry(month) for month in months]
+    (root / "app/lib/archive-route-index.generated.ts").write_text(
+        "export const ARCHIVE_ROUTE_INDEX: ArchiveRouteIndexEntry[] = "
+        + json.dumps(entries, ensure_ascii=False, indent=2)
+        + ";\n",
+        encoding="utf-8",
+    )
     (root / "app/lib/archives-data.ts").write_text(
-        "const item = { id: '202607', resultPath: '/202607-torikumi', schedulePath: '/202607-yotei', banzukePath: '/202607-banzuke' };",
+        "import { ARCHIVE_ROUTE_INDEX } from './archive-route-index.generated';\n",
         encoding="utf-8",
     )
     (root / "app/lib/torikumi-routes.ts").write_text(route_text, encoding="utf-8")
-    (root / "public/_redirects").write_text("", encoding="utf-8")
+    (root / "public/_redirects").write_text(redirects, encoding="utf-8")
     if sitemap_source:
         (root / "app/lib/sitemap.ts").write_text(
-            "export function getSitemapEntries() { return days.filter((day) => day.status === 'published'); }",
+            "export function getSitemapEntries() { return days.filter((day) => day.status === 'published'); }\n",
             encoding="utf-8",
         )
+
+    banzuke, torikumi = current_payload(month=current)
+    (root / "public/api/v1/banzuke.json").write_text(json.dumps(banzuke, ensure_ascii=False), encoding="utf-8")
+    (root / "public/api/v1/torikumi.json").write_text(json.dumps(torikumi, ensure_ascii=False), encoding="utf-8")
     for workflow in MODULE.WORKFLOW_FILES:
         (root / workflow).write_text("on:\n  workflow_dispatch:\n", encoding="utf-8")
 
@@ -209,6 +341,19 @@ class PreflightParsingTests(unittest.TestCase):
 
 
 class PreflightGateTests(unittest.TestCase):
+    def build(self, **kwargs) -> pathlib.Path:
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        root = pathlib.Path(directory.name)
+        write_authoritative_sources(root, **kwargs)
+        return root
+
+    def evaluate(self, root: pathlib.Path):
+        return MODULE.evaluate_source_contracts(root, "202607", "202609", official_schedule())
+
+    def gate(self, gates, name: str):
+        return next(gate for gate in gates if gate.name == name)
+
     def test_current_payload_contract_passes_and_duplicate_day_fails(self):
         banzuke, torikumi = current_payload()
         gates = MODULE.evaluate_local_contracts(banzuke, torikumi, "202607")
@@ -234,36 +379,67 @@ class PreflightGateTests(unittest.TestCase):
                 entries[0]["isoDate"], entries[1]["isoDate"] = entries[1]["isoDate"], entries[0]["isoDate"]
             with self.subTest(case=case):
                 gates = MODULE.evaluate_local_contracts(banzuke, mutated, "202607")
-                self.assertFalse(next(gate for gate in gates if gate.name == "local result day contract").ok)
+                self.assertFalse(self.gate(gates, "local result day contract").ok)
 
-    def test_outgoing_archive_requires_current_month_and_all_current_hubs(self):
-        schedule = official_schedule()
-        for archive_text in (
-            "const item = { id: '202605', resultPath: '/202605-torikumi', schedulePath: '/202605-yotei', banzukePath: '/202605-banzuke' };",
-            "const item = { id: '202607', resultPath: '/202605-torikumi', schedulePath: '/202607-yotei', banzukePath: '/202607-banzuke' };",
-        ):
-            with tempfile.TemporaryDirectory() as directory:
-                root = pathlib.Path(directory)
-                write_authoritative_sources(root)
-                (root / "app/lib/archives-data.ts").write_text(archive_text, encoding="utf-8")
-                gates = MODULE.evaluate_source_contracts(root, "202607", "202609", schedule)
-                archive_gate = next(gate for gate in gates if gate.name == "outgoing archive uniqueness")
-                self.assertFalse(archive_gate.ok)
+    def test_outgoing_archive_passes_for_registered_current_month(self):
+        # The default fixture is the in-between state: 202607 is still the
+        # current data and is already registered as a past archive.
+        gates = self.evaluate(self.build())
+        self.assertTrue(all(gate.ok for gate in gates), gates)
 
-    def test_outgoing_archive_paths_must_belong_to_current_month_record(self):
-        with tempfile.TemporaryDirectory() as directory:
-            root = pathlib.Path(directory)
-            write_authoritative_sources(root)
-            (root / "app/lib/archives-data.ts").write_text(
-                "const items = ["
-                "{ id: '202607', resultPath: '/202605-torikumi', schedulePath: '/202605-yotei', banzukePath: '/202605-banzuke' },"
-                "{ id: '202605', resultPath: '/202607-torikumi', schedulePath: '/202607-yotei', banzukePath: '/202607-banzuke' }"
-                "];",
-                encoding="utf-8",
-            )
-            gates = MODULE.evaluate_source_contracts(root, "202607", "202609", official_schedule())
-            archive_gate = next(gate for gate in gates if gate.name == "outgoing archive uniqueness")
-            self.assertFalse(archive_gate.ok)
+    def test_outgoing_archive_requires_current_month_in_month_list(self):
+        gates = self.evaluate(self.build(months=("202605",)))
+        archive_gate = self.gate(gates, "outgoing archive uniqueness")
+        self.assertFalse(archive_gate.ok)
+        self.assertIn("current month not registered", archive_gate.actual)
+
+    def test_outgoing_archive_rejects_duplicate_month(self):
+        gates = self.evaluate(self.build(months=("202607", "202607")))
+        self.assertFalse(self.gate(gates, "outgoing archive uniqueness").ok)
+
+    def test_outgoing_archive_requires_regenerated_index(self):
+        gates = self.evaluate(self.build(index_entries=[index_entry("202605")]))
+        self.assertFalse(self.gate(gates, "outgoing archive uniqueness").ok)
+
+    def test_outgoing_archive_requires_snapshot_branches_and_files(self):
+        missing_files = self.evaluate(self.build(snapshot_files=False))
+        self.assertFalse(self.gate(missing_files, "outgoing archive uniqueness").ok)
+
+        root = self.build()
+        path = root / "app/lib/archive-basho-data.ts"
+        path.write_text(
+            path.read_text(encoding="utf-8").replace("monthKey === '202607'", "monthKey === '202699'"),
+            encoding="utf-8",
+        )
+        missing_branch = self.evaluate(root)
+        self.assertFalse(self.gate(missing_branch, "outgoing archive uniqueness").ok)
+
+    def test_outgoing_archive_rejects_snapshot_of_another_basho(self):
+        gates = self.evaluate(self.build(snapshot_basho_name="九月場所"))
+        self.assertFalse(self.gate(gates, "outgoing archive uniqueness").ok)
+
+    def test_outgoing_archive_rejects_live_data_module_instead_of_snapshot(self):
+        # Pointing the archive branch at the live data module passes an identity
+        # check today and silently serves the next basho after the switch.
+        root = self.build()
+        path = root / "app/lib/archive-basho-data.ts"
+        text = path.read_text(encoding="utf-8")
+        text = text.replace(
+            "import { MONTH202607_TORIKUMI_DATA } from './month202607-data';",
+            "import { MONTH202607_TORIKUMI_DATA } from './month202607-data';\n"
+            "import { torikumiArchive } from './torikumi-data';",
+        )
+        text = text.replace("    return MONTH202607_TORIKUMI_DATA;", "    return torikumiArchive;")
+        path.write_text(text, encoding="utf-8")
+        (root / "app/lib/torikumi-data.ts").write_text(
+            'export const torikumiArchive = { "bashoName": "七月場所", "year": "令和八年" };\n',
+            encoding="utf-8",
+        )
+
+        gates = self.evaluate(root)
+        archive_gate = self.gate(gates, "outgoing archive uniqueness")
+        self.assertFalse(archive_gate.ok)
+        self.assertIn("live data module", archive_gate.actual)
 
     def test_target_paths_use_official_schedule_days(self):
         paths = MODULE._target_paths(official_schedule())
@@ -271,96 +447,59 @@ class PreflightGateTests(unittest.TestCase):
         self.assertIn("/20260927-yotei/", paths)
         self.assertNotIn("/20260901-torikumi/", paths)
 
-    def test_target_route_and_sitemap_collisions_cover_every_official_day(self):
-        schedule = official_schedule()
-        daily_collision = " ".join(f"'/{day.strftime('%Y%m%d')}-torikumi/'" for day in schedule.days)
-        with tempfile.TemporaryDirectory() as directory:
-            root = pathlib.Path(directory)
-            write_authoritative_sources(root, route_text=f"const paths = [{daily_collision}];")
-            gates = MODULE.evaluate_source_contracts(root, "202607", "202609", schedule)
-            self.assertFalse(next(g for g in gates if g.name == "simulated target route uniqueness").ok)
-            self.assertFalse(next(g for g in gates if g.name == "simulated target sitemap uniqueness").ok)
+    def test_target_reference_in_redirects_fails_route_and_absence_gates(self):
+        gates = self.evaluate(self.build(redirects="/202609-banzuke /202609-banzuke/ 200\n"))
+        self.assertFalse(self.gate(gates, "simulated target route uniqueness").ok)
+        self.assertFalse(self.gate(gates, "target absent from current route/sitemap/redirect sources").ok)
+        self.assertTrue(self.gate(gates, "simulated target sitemap uniqueness").ok)
+
+    def test_target_reference_in_archive_months_fails_absence_gate(self):
+        root = self.build()
+        path = root / "app/lib/archive-months.ts"
+        path.write_text(
+            path.read_text(encoding="utf-8").replace("'202605'", "'202605', '202609'"),
+            encoding="utf-8",
+        )
+        gates = self.evaluate(root)
+        self.assertFalse(self.gate(gates, "target absent from current route/sitemap/redirect sources").ok)
+
+    def test_target_day_collision_in_index_fails_route_and_sitemap_gates(self):
+        dates = default_path_dates("202605")
+        dates[0] = "20260913"
+        gates = self.evaluate(self.build(index_entries=[index_entry("202607"), index_entry("202605", path_dates=dates)]))
+        self.assertFalse(self.gate(gates, "simulated target route uniqueness").ok)
+        self.assertFalse(self.gate(gates, "simulated target sitemap uniqueness").ok)
+
+    def test_duplicate_index_path_dates_fail_sitemap_gate(self):
+        dates = default_path_dates("202605")
+        dates[0] = "20260712"
+        gates = self.evaluate(self.build(index_entries=[index_entry("202607"), index_entry("202605", path_dates=dates)]))
+        self.assertFalse(self.gate(gates, "simulated target sitemap uniqueness").ok)
+        self.assertTrue(self.gate(gates, "simulated target route uniqueness").ok)
 
     def test_missing_authoritative_sitemap_source_fails_closed(self):
-        with tempfile.TemporaryDirectory() as directory:
-            root = pathlib.Path(directory)
-            write_authoritative_sources(root, sitemap_source=False)
-            gates = MODULE.evaluate_source_contracts(root, "202607", "202609", official_schedule())
-            self.assertFalse(next(g for g in gates if g.name == "simulated target sitemap uniqueness").ok)
-
-    def test_duplicate_archive_id_fails_the_archive_gate(self):
-        with tempfile.TemporaryDirectory() as directory:
-            root = pathlib.Path(directory)
-            (root / "app/lib").mkdir(parents=True)
-            (root / "public").mkdir()
-            (root / ".github/workflows").mkdir(parents=True)
-            (root / "app/lib/archives-data.ts").write_text(
-                "const items = [{ id: '202607', resultPath: '/202607-torikumi', schedulePath: '/202607-yotei', banzukePath: '/202607-banzuke' }, { id: '202607', resultPath: '/202605-torikumi', schedulePath: '/202605-yotei', banzukePath: '/202605-banzuke' }];",
-                encoding="utf-8",
-            )
-            (root / "public/_redirects").write_text("", encoding="utf-8")
-            for workflow in MODULE.WORKFLOW_FILES:
-                path = root / workflow
-                path.parent.mkdir(parents=True, exist_ok=True)
-                path.write_text("on:\n  workflow_dispatch:\n", encoding="utf-8")
-            archive_gate = next(gate for gate in MODULE.evaluate_source_contracts(root, "202607", "202609", official_schedule()) if gate.name == "outgoing archive uniqueness")
-            self.assertFalse(archive_gate.ok)
+        gates = self.evaluate(self.build(sitemap_source=False))
+        self.assertFalse(self.gate(gates, "simulated target sitemap uniqueness").ok)
 
     def test_target_routes_are_unique_and_absent_from_current_sources(self):
-        with tempfile.TemporaryDirectory() as directory:
-            root = pathlib.Path(directory)
-            (root / "app/lib").mkdir(parents=True)
-            (root / "public").mkdir()
-            (root / ".github/workflows").mkdir(parents=True)
-            (root / "app/lib/archives-data.ts").write_text("const item = { id: '202607', resultPath: '/202607-torikumi', schedulePath: '/202607-yotei', banzukePath: '/202607-banzuke' };", encoding="utf-8")
-            (root / "app/lib/torikumi-routes.ts").write_text("const paths = ['202607-banzuke'];", encoding="utf-8")
-            (root / "public/_redirects").write_text("/202607-banzuke /202607-banzuke/ 301", encoding="utf-8")
-            (root / "public/sitemap.xml").write_text("<loc>https://osada.us/202607-banzuke/</loc>", encoding="utf-8")
-            (root / ".github/workflows/daily-data-update.yml").write_text("on:\n  workflow_dispatch:\n", encoding="utf-8")
-            (root / ".github/workflows/realtime-torikumi-direct-update.yml").write_text("on:\n  workflow_dispatch:\n", encoding="utf-8")
+        root = self.build(
+            route_text="export const JULY2026_RESULT_PATH = '/202607-torikumi';\n",
+            redirects="/202605-banzuke /202605-banzuke/ 200\n",
+        )
+        gates = self.evaluate(root)
+        self.assertTrue(all(gate.ok for gate in gates), gates)
 
-            (root / "app/lib/sitemap.ts").write_text("export function getSitemapEntries() { return days.filter((day) => day.status === 'published'); }", encoding="utf-8")
-            gates = MODULE.evaluate_source_contracts(root, "202607", "202609", official_schedule())
-            self.assertTrue(all(gate.ok for gate in gates), gates)
-
-            (root / "public/_redirects").write_text("/202609-banzuke /202609-banzuke/ 301", encoding="utf-8")
-            blocked = MODULE.evaluate_source_contracts(root, "202607", "202609", official_schedule())
-            self.assertTrue(any(not gate.ok for gate in blocked))
-
-    def test_route_and_sitemap_collision_is_reported_against_existing_sources(self):
-        with tempfile.TemporaryDirectory() as directory:
-            root = pathlib.Path(directory)
-            (root / "app/lib").mkdir(parents=True)
-            (root / "public").mkdir()
-            (root / ".github/workflows").mkdir(parents=True)
-            (root / "app/lib/archives-data.ts").write_text("const item = { id: '202607', resultPath: '/202607-torikumi', schedulePath: '/202607-yotei', banzukePath: '/202607-banzuke' };", encoding="utf-8")
-            (root / "app/lib/torikumi-routes.ts").write_text("const paths = ['/202609-banzuke/'];", encoding="utf-8")
-            (root / "public/_redirects").write_text("", encoding="utf-8")
-            (root / "public/sitemap.xml").write_text("<loc>https://osada.us/20260901-torikumi/</loc>", encoding="utf-8")
-            for workflow in MODULE.WORKFLOW_FILES:
-                path = root / workflow
-                path.parent.mkdir(parents=True, exist_ok=True)
-                path.write_text("on:\n  workflow_dispatch:\n", encoding="utf-8")
-
-            gates = MODULE.evaluate_source_contracts(root, "202607", "202609", official_schedule())
-            route_gate = next(gate for gate in gates if gate.name == "simulated target route uniqueness")
-            sitemap_gate = next(gate for gate in gates if gate.name == "simulated target sitemap uniqueness")
-            self.assertFalse(route_gate.ok)
-            self.assertFalse(sitemap_gate.ok)
+        (root / "app/lib/torikumi-routes.ts").write_text("const paths = ['/202609-banzuke/'];\n", encoding="utf-8")
+        blocked = self.evaluate(root)
+        self.assertFalse(self.gate(blocked, "simulated target route uniqueness").ok)
+        self.assertFalse(self.gate(blocked, "target absent from current route/sitemap/redirect sources").ok)
 
     def test_workflow_dispatch_is_required_and_schedule_is_forbidden(self):
-        with tempfile.TemporaryDirectory() as directory:
-            root = pathlib.Path(directory)
-            (root / "app/lib").mkdir(parents=True)
-            (root / "public").mkdir()
-            (root / "app/lib/archives-data.ts").write_text("const item = { id: '202607', resultPath: '/202607-torikumi', schedulePath: '/202607-yotei', banzukePath: '/202607-banzuke' };", encoding="utf-8")
-            (root / "public/_redirects").write_text("", encoding="utf-8")
-            (root / ".github/workflows").mkdir(parents=True)
-            (root / MODULE.WORKFLOW_FILES[0]).write_text("on:\n  schedule:\n    - cron: '0 0 * * *'\n", encoding="utf-8")
-            (root / MODULE.WORKFLOW_FILES[1]).write_text("on:\n", encoding="utf-8")
-            gates = MODULE.evaluate_source_contracts(root, "202607", "202609", official_schedule())
-            workflow_gate = next(gate for gate in gates if gate.name == "data workflows manual-only")
-            self.assertFalse(workflow_gate.ok)
+        root = self.build()
+        (root / MODULE.WORKFLOW_FILES[0]).write_text("on:\n  schedule:\n    - cron: '0 0 * * *'\n", encoding="utf-8")
+        (root / MODULE.WORKFLOW_FILES[1]).write_text("on:\n", encoding="utf-8")
+        gates = self.evaluate(root)
+        self.assertFalse(self.gate(gates, "data workflows manual-only").ok)
 
     def test_main_prints_gate_format_and_final_status_exit(self):
         result = MODULE.PreflightResult((MODULE.Gate("example", "yes", "no", "fixture", False),), "BLOCKED")
@@ -393,6 +532,9 @@ class PreflightGateTests(unittest.TestCase):
             pathlib.Path("public/api/v1/banzuke.json"),
             pathlib.Path("public/api/v1/torikumi.json"),
             pathlib.Path("app/lib/archives-data.ts"),
+            pathlib.Path("app/lib/archive-basho-data.ts"),
+            pathlib.Path("app/lib/archive-months.ts"),
+            pathlib.Path("app/lib/archive-route-index.generated.ts"),
             pathlib.Path("app/lib/torikumi-routes.ts"),
             pathlib.Path("public/_redirects"),
         ]
