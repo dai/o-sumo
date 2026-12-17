@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "latestGood": {
-    "updatedAt": "2026-12-17T00:27:50.400193+00:00",
+    "updatedAt": "2026-12-17T10:12:31.363741+00:00",
     "sources": [
       {
         "id": "sumo-association",
@@ -12,10 +12,56 @@
       {
         "id": "dmenu-docomo",
         "label": "dmenuスポーツ",
-        "ok": false
+        "ok": true,
+        "count": 5
       }
     ],
     "items": [
+      {
+        "id": "dmenu-docomo-20261217015",
+        "title": "豊昇龍　苦しんだ１年を総括「自信に、いい勉強になった」　横綱昇進初優勝へ決意「あとは宿題をやるだけ」",
+        "url": "https://topics.smt.docomo.ne.jp/article/dailysports/sports/20261217015",
+        "publishedAt": "2026-12-17",
+        "publishedAtRaw": "デイリースポーツ　12月17日 5時00分",
+        "sourceId": "dmenu-docomo",
+        "sourceLabel": "dmenuスポーツ"
+      },
+      {
+        "id": "dmenu-docomo-20261217016",
+        "title": "阿炎　亡き師匠に活躍誓った　先代錣山親方３度目命日「変わらず僕の中にいる」３９歳まで現役目標「追いつけるように」",
+        "url": "https://topics.smt.docomo.ne.jp/article/dailysports/sports/20261217016",
+        "publishedAt": "2026-12-17",
+        "publishedAtRaw": "デイリースポーツ　12月17日 5時00分",
+        "sourceId": "dmenu-docomo",
+        "sourceLabel": "dmenuスポーツ"
+      },
+      {
+        "id": "dmenu-docomo-kyodo_nor-2026121601001503",
+        "title": "不振の豊昇龍「宿題がある」　横綱初制覇への決意示す",
+        "url": "https://topics.smt.docomo.ne.jp/article/kyodo_nor/sports/kyodo_nor-2026121601001503",
+        "publishedAt": "2026-12-16",
+        "publishedAtRaw": "共同通信　12月16日 18時24分",
+        "sourceId": "dmenu-docomo",
+        "sourceLabel": "dmenuスポーツ"
+      },
+      {
+        "id": "dmenu-docomo-hochi-20261216-OHT1T51225",
+        "title": "幕内・出羽ノ龍　１年で十両昇進→十両優勝→幕内昇進の飛躍の年を振り返り「充実した１年でした」　来年の目標は「やっぱり三役」",
+        "url": "https://topics.smt.docomo.ne.jp/article/hochi/sports/hochi-20261216-OHT1T51225",
+        "publishedAt": "2026-12-16",
+        "publishedAtRaw": "スポーツ報知　12月16日 17時57分",
+        "sourceId": "dmenu-docomo",
+        "sourceLabel": "dmenuスポーツ"
+      },
+      {
+        "id": "dmenu-docomo-hochi-20261216-OHT1T51218",
+        "title": "沖縄出身の十両・嘉陽が２年ぶりの沖縄巡業を心待ち「盛り上がってくれればいいな」「エンダー、沖縄そばを食べたい」　来年６月のバンコク公演参加へ意欲",
+        "url": "https://topics.smt.docomo.ne.jp/article/hochi/sports/hochi-20261216-OHT1T51218",
+        "publishedAt": "2026-12-16",
+        "publishedAtRaw": "スポーツ報知　12月16日 17時32分",
+        "sourceId": "dmenu-docomo",
+        "sourceLabel": "dmenuスポーツ"
+      },
       {
         "id": "sumo-association-769",
         "title": "日本大相撲トーナメント　第五十一回大会",
@@ -46,8 +92,8 @@
     ],
     "lastFailureStreak": 0
   },
-  "lastAttemptAt": "2026-12-17T00:27:50.410030+00:00",
-  "lastSuccessAt": "2026-12-17T00:27:50.400193+00:00",
+  "lastAttemptAt": "2026-12-17T10:12:31.373135+00:00",
+  "lastSuccessAt": "2026-12-17T10:12:31.363741+00:00",
   "consecutiveFailures": 0,
   "processedRuns": {
     "35048162526": {
@@ -1297,9 +1343,13 @@
     "49941483368": {
       "attemptedAt": "2026-12-17T00:27:50.410030+00:00",
       "outcome": "success"
+    },
+    "50028749761": {
+      "attemptedAt": "2026-12-17T10:12:31.373135+00:00",
+      "outcome": "success"
     }
   },
-  "lastRunId": "49941483368",
+  "lastRunId": "50028749761",
   "lastPublishedDate": "2026-12-16",
   "lastPublishedSha": "f10e6e0bd75549cb8dd7027dae25451b4d4f829e",
   "initializedAt": "2026-09-16T02:29:25.410449+00:00"
