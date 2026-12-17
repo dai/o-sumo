@@ -1,5 +1,6 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { listPastArchiveDocuments, toArchiveRouteIndex } from '../app/lib/archive-document';
 
 export interface ArchiveArtifactPaths {
@@ -30,10 +31,15 @@ export function writeArchiveArtifacts({ publicDir, indexPath }: ArchiveArtifactP
   return files;
 }
 
+/** Repository root for a script URL. `URL.pathname` is `/C:/...` on Windows, which is not a usable path. */
+export function resolveRepoRoot(moduleUrl: string): string {
+  return fileURLToPath(new URL('..', moduleUrl));
+}
+
 const isDirectRun = process.argv[1]?.endsWith('build_archive_json.ts') === true;
 
 if (isDirectRun) {
-  const root = resolve(new URL('..', import.meta.url).pathname);
+  const root = resolveRepoRoot(import.meta.url);
   writeArchiveArtifacts({
     publicDir: resolve(root, 'public'),
     indexPath: resolve(root, 'app/lib/archive-route-index.generated.ts'),

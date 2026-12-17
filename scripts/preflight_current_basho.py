@@ -32,6 +32,8 @@ WORKFLOW_FILES = (
 SOURCE_FILES = (
     "app/lib/archives-data.ts",
     "app/lib/archive-basho-data.ts",
+    "app/lib/archive-months.ts",
+    "app/lib/archive-route-index.generated.ts",
     "app/lib/torikumi-routes.ts",
     "public/_redirects",
     "app/lib/sitemap.ts",
@@ -347,97 +349,276 @@ def _read_text(root: Path, relative: str) -> str:
     return path.read_text(encoding="utf-8") if path.is_file() else ""
 
 
-def _discover_route_paths(root: Path, *, include_redirects: bool = True) -> list[str]:
-    paths: list[str] = []
-    relatives = ("app/lib/archives-data.ts", "app/lib/archive-basho-data.ts", "app/lib/torikumi-routes.ts")
-    if include_redirects:
-        relatives += ("public/_redirects",)
-    for relative in relatives:
-        text = _read_text(root, relative)
-        for value in re.findall(r"['\"](/?20\d{4}(?:\d{2})?-(?:banzuke|torikumi|yotei)/?)['\"]", text):
-            paths.append(value.rstrip("/") or "/")
-        for value in re.findall(r"^\s*(/20\d{4}(?:\d{2})?-(?:banzuke|torikumi|yotei)/?)\s+", text, flags=re.M):
-            paths.append(value.rstrip("/") or "/")
+def _hub_paths(month_key: str) -> set[str]:
+    return {f"/{month_key}-banzuke", f"/{month_key}-torikumi", f"/{month_key}-yotei"}
+
+
+def _read_archive_month_keys(root: Path) -> list[str] | None:
+    text = _read_text(root, "app/lib/archive-months.ts")
+    match = re.search(r"PAST_ARCHIVE_MONTH_KEYS\s*(?::[^=]+)?=\s*\[([^\]]*)\]", text)
+    if not match:
+        return None
+    return re.findall(r"['\"](\d{6})['\"]", match.group(1))
+
+
+def _read_archive_route_index(root: Path) -> list[dict[str, Any]] | None:
+    text = _read_text(root, "app/lib/archive-route-index.generated.ts")
+    match = re.search(r"ARCHIVE_ROUTE_INDEX\s*(?::[^=]+)?=\s*\[", text)
+    if not match:
+        return None
+    start = match.end() - 1
+    end = text.rfind("]")
+    if end < start:
+        return None
+    try:
+        entries = json.loads(text[start : end + 1])
+    except json.JSONDecodeError:
+        return None
+    if not isinstance(entries, list) or any(not isinstance(entry, dict) for entry in entries):
+        return None
+    return entries
+
+
+def _archive_snapshot_identifiers(root: Path, month_key: str) -> tuple[str | None, str | None]:
+    text = _read_text(root, "app/lib/archive-basho-data.ts")
+    branch_pattern = re.compile(
+        rf"monthKey\s*===\s*['\"]{re.escape(month_key)}['\"]\s*\)\s*\{{\s*return\s+([A-Za-z_][A-Za-z0-9_]*)\s*;"
+    )
+    identifiers: list[str | None] = []
+    for function_name in ("getTorikumiArchiveByMonthKey", "getBanzukeDataByMonthKey"):
+        body = re.search(rf"export function {function_name}\([^)]*\)[^{{]*\{{(.*?)\n\}}", text, flags=re.S)
+        branch = branch_pattern.search(body.group(1)) if body else None
+        identifiers.append(branch.group(1) if branch else None)
+    return identifiers[0], identifiers[1]
+
+
+def _imported_file(root: Path, source_text: str, identifier: str) -> tuple[bool, Path | None]:
+    match = re.search(
+        rf"import\s*\{{[^}}]*\b{re.escape(identifier)}\b[^}}]*\}}\s*from\s*['\"]\./([^'\"]+)['\"]",
+        source_text,
+    )
+    if not match:
+        return False, None
+    name = match.group(1)
+    path = root / "app/lib" / (name if name.endswith(".ts") else f"{name}.ts")
+    return True, path if path.is_file() else None
+
+
+LIVE_DATA_MODULES = {"torikumi-data.ts", "sumo-data.ts"}
+
+
+def _snapshot_files(root: Path, source_text: str, identifier: str) -> tuple[str, list[Path]]:
+    """Resolve a returned identifier to the snapshot files behind it.
+
+    Returns ``(status, files)``. The banzuke branch returns a local constant
+    assembled from imported snapshot constants, so a local constant is followed
+    to the files its values are imported from. The status is ``"unresolved"``
+    when the identifier is neither imported nor such a constant, ``"missing"``
+    when an import points at a file that does not exist, ``"live"`` when it
+    resolves to a module the generator rewrites on every switch, and ``"ok"``
+    otherwise.
+    """
+    imported, path = _imported_file(root, source_text, identifier)
+    if imported:
+        if path is None:
+            return "missing", []
+        if path.name in LIVE_DATA_MODULES:
+            return "live", []
+        return "ok", [path]
+    const = re.search(rf"const\s+{re.escape(identifier)}\b[^=]*=\s*\{{(.*?)\n\}};", source_text, flags=re.S)
+    if not const:
+        return "unresolved", []
+    files: list[Path] = []
+    missing = False
+    for value in re.findall(r":\s*([A-Za-z_][A-Za-z0-9_]*)\s*,?\s*$", const.group(1), flags=re.M):
+        value_imported, path = _imported_file(root, source_text, value)
+        if not value_imported:
+            return "unresolved", []
+        if path is None:
+            missing = True
+        elif path.name in LIVE_DATA_MODULES:
+            return "live", []
+        else:
+            files.append(path)
+    return ("missing" if missing else "ok"), files
+
+
+def _contains_token(path: Path, token: str) -> bool:
+    if not token or not path.is_file():
+        return False
+    return bool(re.search(rf"['\"]{re.escape(token)}['\"]", path.read_text(encoding="utf-8")))
+
+
+def _current_day_paths(root: Path) -> set[str]:
+    try:
+        torikumi = json.loads((root / "public/api/v1/torikumi.json").read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return set()
+    paths: set[str] = set()
+    for key, mode in (("resultDays", "torikumi"), ("scheduleDays", "yotei")):
+        for entry in torikumi.get(key, []) or []:
+            if isinstance(entry, dict) and entry.get("status") == "published":
+                paths.add(f"/{entry.get('pathDate')}-{mode}")
     return paths
 
 
-def _discover_authoritative_sitemap_paths(root: Path) -> list[str]:
+def _index_paths(index: list[dict[str, Any]], current_month: str) -> tuple[set[str], set[str]]:
+    hubs: set[str] = set()
+    days: set[str] = set()
+    for entry in index:
+        month_key = str(entry.get("monthKey", ""))
+        if month_key == current_month:
+            continue
+        hubs |= _hub_paths(month_key)
+        for key, mode in (("resultDays", "torikumi"), ("scheduleDays", "yotei")):
+            for day in entry.get(key, []) or []:
+                if isinstance(day, dict) and day.get("status") == "published":
+                    days.add(f"/{day.get('pathDate')}-{mode}")
+    return hubs, days
+
+
+def _literal_route_paths(root: Path) -> set[str]:
+    paths: set[str] = set()
+    for relative in ("app/lib/archives-data.ts", "app/lib/torikumi-routes.ts"):
+        text = _read_text(root, relative)
+        for value in re.findall(r"['\"](/?20\d{4}(?:\d{2})?-(?:banzuke|torikumi|yotei)/?)['\"]", text):
+            paths.add(value.rstrip("/") or "/")
+    return paths
+
+
+def _redirect_paths(root: Path) -> set[str]:
+    text = _read_text(root, "public/_redirects")
+    return {
+        value.rstrip("/") or "/"
+        for value in re.findall(r"^\s*(/20\d{4}(?:\d{2})?-(?:banzuke|torikumi|yotei)/?)\s+", text, flags=re.M)
+    }
+
+
+def _assert_sitemap_source(root: Path) -> None:
     sitemap_source = _read_text(root, "app/lib/sitemap.ts")
-    archive_source = _read_text(root, "app/lib/archives-data.ts")
-    route_source = _read_text(root, "app/lib/torikumi-routes.ts")
     if not sitemap_source or "getSitemapEntries" not in sitemap_source or "status === 'published'" not in sitemap_source:
         raise ValueError("tracked sitemap model is missing or unparseable")
-    if not archive_source or not route_source:
-        raise ValueError("tracked archive route model is missing or unparseable")
-    paths: list[str] = []
-    paths.extend(_discover_route_paths(root, include_redirects=False))
-    imported_files = re.findall(r"from\s+['\"](\./[^'\"]+)['\"]", archive_source)
-    for imported in imported_files:
-        imported_path = root / "app/lib" / (imported[2:] if imported.startswith("./") else imported)
-        if imported_path.suffix == "":
-            imported_path = imported_path.with_suffix(".ts")
-        source = imported_path.read_text(encoding="utf-8") if imported_path.is_file() else ""
-        if not source:
-            raise ValueError(f"tracked archive data source is missing: {imported_path.name}")
-        for match in re.finditer(r"[\"']?pathDate[\"']?\s*:\s*[\"'](20\d{6})[\"']", source):
-            nearby = source[max(0, match.start() - 240):match.end() + 240]
-            if re.search(r"[\"']?status[\"']?\s*:\s*[\"']published[\"']", nearby):
-                paths.extend(f"/{match.group(1)}-{mode}/" for mode in ("torikumi", "yotei"))
-    if not paths:
-        raise ValueError("tracked sitemap model has no paths")
-    return list(dict.fromkeys(path.rstrip("/") or "/" for path in paths))
 
 
-def _archive_records(archive_text: str) -> list[dict[str, Any]]:
-    records: list[dict[str, Any]] = []
-    for match in re.finditer(r"\{[^{}]*\bid\s*:\s*['\"](\d{6})['\"][^{}]*\}", archive_text, flags=re.S):
-        record = match.group(0)
-        paths = re.findall(r"(?:resultPath|schedulePath|banzukePath):\s*['\"]([^'\"]+)", record)
-        records.append({"id": match.group(1), "paths": paths})
-    return records
+def _sitemap_model(root: Path, current_month: str, index: list[dict[str, Any]]) -> tuple[set[str], list[str]]:
+    """Return the sitemap paths the tracked model produces, plus duplicates.
+
+    The current month is excluded from the index side on purpose: during a
+    switch the outgoing basho is registered as a past archive while it is
+    still the current data, and that overlap is the expected in-between state.
+    """
+    index_hubs, index_days = _index_paths(index, current_month)
+    current_days = _current_day_paths(root)
+    model_paths = index_hubs | index_days | _hub_paths(current_month) | current_days
+
+    duplicates: set[str] = set()
+    index_keys = [str(entry.get("monthKey", "")) for entry in index]
+    duplicates.update(key for key in index_keys if index_keys.count(key) > 1)
+    for key, mode in (("resultDays", "torikumi"), ("scheduleDays", "yotei")):
+        path_dates = [
+            str(day.get("pathDate", ""))
+            for entry in index
+            for day in entry.get(key, []) or []
+            if isinstance(day, dict)
+        ]
+        duplicates.update(f"/{value}-{mode}" for value in path_dates if path_dates.count(value) > 1)
+    duplicates.update(index_days & current_days)
+    return model_paths, sorted(duplicates)
+
+
+def _evaluate_outgoing_archive(root: Path, current_month: str) -> Gate:
+    month_keys = _read_archive_month_keys(root)
+    index = _read_archive_route_index(root)
+    source_text = _read_text(root, "app/lib/archive-basho-data.ts")
+    torikumi_identifier, banzuke_identifier = _archive_snapshot_identifiers(root, current_month)
+    expected_name = expected_year = ""
+    try:
+        torikumi = json.loads((root / "public/api/v1/torikumi.json").read_text(encoding="utf-8"))
+        expected_name = str(torikumi.get("bashoName", ""))
+        expected_year = str(torikumi.get("year", ""))
+    except (OSError, json.JSONDecodeError):
+        pass
+
+    problems: list[str] = []
+    if month_keys is None:
+        problems.append("months unreadable")
+    elif current_month not in month_keys:
+        problems.append("current month not registered")
+    elif month_keys.count(current_month) != 1 or len(set(month_keys)) != len(month_keys):
+        problems.append("months not unique")
+    index_keys = [str(entry.get("monthKey", "")) for entry in index] if index is not None else None
+    if index is None:
+        problems.append("index unreadable")
+    else:
+        if month_keys is not None and sorted(index_keys) != sorted(month_keys):
+            problems.append("index out of sync with months")
+        current_entries = [entry for entry in index if str(entry.get("monthKey", "")) == current_month]
+        if len(current_entries) != 1:
+            problems.append("index current entry missing")
+        else:
+            for key in ("resultDays", "scheduleDays"):
+                days = current_entries[0].get(key)
+                if (
+                    not isinstance(days, list)
+                    or len(days) != 15
+                    or any(
+                        not isinstance(day, dict) or not str(day.get("pathDate", "")).startswith(current_month)
+                        for day in days
+                    )
+                ):
+                    problems.append(f"index {key} invalid")
+    for label, identifier in (("torikumi", torikumi_identifier), ("banzuke", banzuke_identifier)):
+        if identifier is None:
+            problems.append(f"{label} branch missing")
+            continue
+        status, snapshots = _snapshot_files(root, source_text, identifier)
+        if status == "unresolved":
+            problems.append(f"{label} snapshot import missing")
+        elif status == "missing":
+            problems.append(f"{label} snapshot file missing")
+        elif status == "live":
+            problems.append(f"{label} branch returns live data module")
+        elif not snapshots or any(
+            not _contains_token(snapshot, expected_name) or not _contains_token(snapshot, expected_year)
+            for snapshot in snapshots
+        ):
+            problems.append(f"{label} snapshot identity mismatch")
+    actual = (
+        f"months={','.join(month_keys) if month_keys else 'none'} "
+        f"index={','.join(index_keys) if index_keys else 'none'} "
+        f"problems={','.join(problems) or 'none'}"
+    )
+    return _gate(
+        "outgoing archive uniqueness",
+        "unique months, synced index, registered snapshots",
+        actual,
+        "archive-months.ts + archive-basho-data.ts + archive-route-index.generated.ts",
+        not problems,
+    )
 
 
 def evaluate_source_contracts(root: Path, current_month: str, target_month: str, schedule: OfficialSchedule) -> list[Gate]:
-    archive_text = _read_text(root, "app/lib/archives-data.ts")
-    archive_records = _archive_records(archive_text)
-    archive_ids = [record["id"] for record in archive_records]
-    archive_paths = [path for record in archive_records for path in record["paths"]]
-    expected_archive_paths = {
-        f"/{current_month}-torikumi",
-        f"/{current_month}-yotei",
-        f"/{current_month}-banzuke",
-    }
-    archive_ok = (
-        bool(archive_ids)
-        and archive_ids.count(current_month) == 1
-        and len(archive_ids) == len(set(archive_ids))
-        and len(archive_paths) == len(set(archive_paths))
-        and len((current_records := [record for record in archive_records if record["id"] == current_month])) == 1
-        and set(current_records[0]["paths"]) == expected_archive_paths
-        and len(current_records[0]["paths"]) == len(expected_archive_paths)
-    )
-    source = "app/lib/archives-data.ts"
-    gates = [_gate("outgoing archive uniqueness", "unique archive ids and paths", f"ids={len(archive_ids)} paths={len(archive_paths)}", source, archive_ok)]
+    gates = [_evaluate_outgoing_archive(root, current_month)]
     target_paths = _target_paths(schedule)
     target_normalized = {path.rstrip("/") or "/" for path in target_paths}
-    route_paths = _discover_route_paths(root)
+    index = _read_archive_route_index(root) or []
+    model_paths, duplicates = _sitemap_model(root, current_month, index)
     try:
-        sitemap_paths = _discover_authoritative_sitemap_paths(root)
+        _assert_sitemap_source(root)
         sitemap_source_ok = True
+        sitemap_source_error = ""
     except (OSError, ValueError) as exc:
-        sitemap_paths = []
         sitemap_source_ok = False
         sitemap_source_error = repr(exc)
-    route_collisions = sorted(target_normalized & set(route_paths))
-    sitemap_collisions = sorted(target_normalized & set(sitemap_paths))
-    sitemap_duplicates = sorted({path for path in sitemap_paths if sitemap_paths.count(path) > 1})
-    route_actual = f"collision={','.join(route_collisions) or 'none'}"
+    route_paths = model_paths | _literal_route_paths(root) | _redirect_paths(root)
+    route_collisions = sorted(target_normalized & route_paths)
+    sitemap_collisions = sorted(target_normalized & model_paths)
+    gates.append(_gate("simulated target route uniqueness", "no collision with current route config", f"collision={','.join(route_collisions) or 'none'}", "route model + virtual target", not route_collisions))
     sitemap_actual = (
-        f"collision={','.join(sitemap_collisions) or 'none'} duplicate={','.join(sitemap_duplicates) or 'none'}"
+        f"collision={','.join(sitemap_collisions) or 'none'} duplicate={','.join(duplicates) or 'none'}"
         if sitemap_source_ok else f"source unavailable={sitemap_source_error}"
     )
-    gates.append(_gate("simulated target route uniqueness", "no collision with current route config", route_actual, "route model + virtual target", not route_collisions))
-    gates.append(_gate("simulated target sitemap uniqueness", "no collision or duplicate in current sitemap", sitemap_actual, "tracked sitemap model + virtual target", sitemap_source_ok and not sitemap_collisions and not sitemap_duplicates))
+    gates.append(_gate("simulated target sitemap uniqueness", "no collision or duplicate in current sitemap", sitemap_actual, "tracked sitemap model + virtual target", sitemap_source_ok and not sitemap_collisions and not duplicates))
     target_token = re.compile(rf"(?:{re.escape(target_month)}(?:\d{{2}})?|/{re.escape(target_month)}-)")
     references: list[str] = []
     for relative in SOURCE_FILES:
