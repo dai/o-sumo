@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "latestGood": {
-    "updatedAt": "2026-12-18T00:28:59.234235+00:00",
+    "updatedAt": "2026-12-18T10:12:54.692615+00:00",
     "sources": [
       {
         "id": "sumo-association",
@@ -18,6 +18,33 @@
     ],
     "items": [
       {
+        "id": "dmenu-docomo-hochi-20261218-OHT1T51082",
+        "title": "新十両・碇潟改め大碇が荒汐部屋に出稽古　十両・竜鳳らと２６番取る気合の稽古　念願の昇進パーティーを心待ち「自分が主役というか、僕のパーティー」",
+        "url": "https://topics.smt.docomo.ne.jp/article/hochi/sports/hochi-20261218-OHT1T51082",
+        "publishedAt": "2026-12-18",
+        "publishedAtRaw": "スポーツ報知　12月18日 13時16分",
+        "sourceId": "dmenu-docomo",
+        "sourceLabel": "dmenuスポーツ"
+      },
+      {
+        "id": "dmenu-docomo-nikkangendai-1270628",
+        "title": "元関脇安美錦・安治川親方〈5〉おかみさんと築いた「ウチの部屋の新しい形」 大関安青錦については…【吉田賢vs親方 がっぷり対談】",
+        "url": "https://topics.smt.docomo.ne.jp/article/nikkangendai/sports/nikkangendai-1270628",
+        "publishedAt": "2026-12-18",
+        "publishedAtRaw": "日刊ゲンダイDIGITAL　12月18日 11時04分",
+        "sourceId": "dmenu-docomo",
+        "sourceLabel": "dmenuスポーツ"
+      },
+      {
+        "id": "dmenu-docomo-chuspo-1354784",
+        "title": "WWE入りした元アマ横綱の花田秀虎、「成長できるしワクワクする」大相撲と迷った選択の理由明かす　未決定のリングネームは「和」をイメージ「しこ名みたいなものもいいなと」",
+        "url": "https://topics.smt.docomo.ne.jp/article/chuspo/sports/chuspo-1354784",
+        "publishedAt": "2026-12-17",
+        "publishedAtRaw": "中日スポーツ　12月17日 21時32分",
+        "sourceId": "dmenu-docomo",
+        "sourceLabel": "dmenuスポーツ"
+      },
+      {
         "id": "dmenu-docomo-20261217015",
         "title": "豊昇龍　苦しんだ１年を総括「自信に、いい勉強になった」　横綱昇進初優勝へ決意「あとは宿題をやるだけ」",
         "url": "https://topics.smt.docomo.ne.jp/article/dailysports/sports/20261217015",
@@ -32,33 +59,6 @@
         "url": "https://topics.smt.docomo.ne.jp/article/dailysports/sports/20261217016",
         "publishedAt": "2026-12-17",
         "publishedAtRaw": "デイリースポーツ　12月17日 5時00分",
-        "sourceId": "dmenu-docomo",
-        "sourceLabel": "dmenuスポーツ"
-      },
-      {
-        "id": "dmenu-docomo-kyodo_nor-2026121601001503",
-        "title": "不振の豊昇龍「宿題がある」　横綱初制覇への決意示す",
-        "url": "https://topics.smt.docomo.ne.jp/article/kyodo_nor/sports/kyodo_nor-2026121601001503",
-        "publishedAt": "2026-12-16",
-        "publishedAtRaw": "共同通信　12月16日 18時24分",
-        "sourceId": "dmenu-docomo",
-        "sourceLabel": "dmenuスポーツ"
-      },
-      {
-        "id": "dmenu-docomo-hochi-20261216-OHT1T51225",
-        "title": "幕内・出羽ノ龍　１年で十両昇進→十両優勝→幕内昇進の飛躍の年を振り返り「充実した１年でした」　来年の目標は「やっぱり三役」",
-        "url": "https://topics.smt.docomo.ne.jp/article/hochi/sports/hochi-20261216-OHT1T51225",
-        "publishedAt": "2026-12-16",
-        "publishedAtRaw": "スポーツ報知　12月16日 17時57分",
-        "sourceId": "dmenu-docomo",
-        "sourceLabel": "dmenuスポーツ"
-      },
-      {
-        "id": "dmenu-docomo-hochi-20261216-OHT1T51218",
-        "title": "沖縄出身の十両・嘉陽が２年ぶりの沖縄巡業を心待ち「盛り上がってくれればいいな」「エンダー、沖縄そばを食べたい」　来年６月のバンコク公演参加へ意欲",
-        "url": "https://topics.smt.docomo.ne.jp/article/hochi/sports/hochi-20261216-OHT1T51218",
-        "publishedAt": "2026-12-16",
-        "publishedAtRaw": "スポーツ報知　12月16日 17時32分",
         "sourceId": "dmenu-docomo",
         "sourceLabel": "dmenuスポーツ"
       },
@@ -92,8 +92,8 @@
     ],
     "lastFailureStreak": 0
   },
-  "lastAttemptAt": "2026-12-18T00:28:59.243732+00:00",
-  "lastSuccessAt": "2026-12-18T00:28:59.234235+00:00",
+  "lastAttemptAt": "2026-12-18T10:12:54.703324+00:00",
+  "lastSuccessAt": "2026-12-18T10:12:54.692615+00:00",
   "consecutiveFailures": 0,
   "processedRuns": {
     "35048162526": {
@@ -1351,9 +1351,13 @@
     "50192629443": {
       "attemptedAt": "2026-12-18T00:28:59.243732+00:00",
       "outcome": "success"
+    },
+    "50273675931": {
+      "attemptedAt": "2026-12-18T10:12:54.703324+00:00",
+      "outcome": "success"
     }
   },
-  "lastRunId": "50192629443",
+  "lastRunId": "50273675931",
   "lastPublishedDate": "2026-12-17",
   "lastPublishedSha": "d7bb5689b4342ce0ab951d83dc1501a62905f128",
   "initializedAt": "2026-09-16T02:29:25.410449+00:00"
