@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "latestGood": {
-    "updatedAt": "2026-12-19T00:27:30.668588+00:00",
+    "updatedAt": "2026-12-19T10:11:29.213210+00:00",
     "sources": [
       {
         "id": "sumo-association",
@@ -18,8 +18,26 @@
     ],
     "items": [
       {
+        "id": "dmenu-docomo-20261219073",
+        "title": "大相撲　元横綱武蔵丸の小学生長男が「デカすぎでビビる」ハワイ出身の弟子２人に負けない食べっぷり→親方も苦笑い　武蔵川親方の優しさにじむシーンも",
+        "url": "https://topics.smt.docomo.ne.jp/article/dailysports/sports/20261219073",
+        "publishedAt": "2026-12-19",
+        "publishedAtRaw": "デイリースポーツ　12月19日 17時22分",
+        "sourceId": "dmenu-docomo",
+        "sourceLabel": "dmenuスポーツ"
+      },
+      {
+        "id": "dmenu-docomo-ans-766201",
+        "title": "配信で思わぬ発言「使えないから（笑）」　口元隠し“ピー音”処理…元横綱、今の力士に怪我が多い理由に持論",
+        "url": "https://topics.smt.docomo.ne.jp/article/ans/sports/ans-766201",
+        "publishedAt": "2026-12-19",
+        "publishedAtRaw": "THE ANSWER　12月19日 10時55分",
+        "sourceId": "dmenu-docomo",
+        "sourceLabel": "dmenuスポーツ"
+      },
+      {
         "id": "dmenu-docomo-tbs-3167989",
-        "title": "【大相撲】大の里は初日黒星から貴乃花以来の快挙、豊昇龍は3日連続金星配給からの勝ち越し　両横綱が苦難乗り越え見せた威厳",
+        "title": "【大相撲】大の里は初日黒星から貴乃花以来の快挙、豊昇龍は3日連続金星配給からの勝ち越し　両横綱が苦難乗り越え見せた覚悟",
         "url": "https://topics.smt.docomo.ne.jp/article/tbs/sports/tbs-3167989",
         "publishedAt": "2026-12-19",
         "publishedAtRaw": "TBS NEWS DIG　12月19日 6時00分",
@@ -41,24 +59,6 @@
         "url": "https://topics.smt.docomo.ne.jp/article/nikkangendai/sports/nikkangendai-1270628",
         "publishedAt": "2026-12-18",
         "publishedAtRaw": "日刊ゲンダイDIGITAL　12月18日 11時04分",
-        "sourceId": "dmenu-docomo",
-        "sourceLabel": "dmenuスポーツ"
-      },
-      {
-        "id": "dmenu-docomo-chuspo-1354784",
-        "title": "WWE入りした元アマ横綱の花田秀虎、「成長できるしワクワクする」大相撲と迷った選択の理由明かす　未決定のリングネームは「和」をイメージ「しこ名みたいなものもいいなと」",
-        "url": "https://topics.smt.docomo.ne.jp/article/chuspo/sports/chuspo-1354784",
-        "publishedAt": "2026-12-17",
-        "publishedAtRaw": "中日スポーツ　12月17日 21時32分",
-        "sourceId": "dmenu-docomo",
-        "sourceLabel": "dmenuスポーツ"
-      },
-      {
-        "id": "dmenu-docomo-20261217015",
-        "title": "豊昇龍　苦しんだ１年を総括「自信に、いい勉強になった」　横綱昇進初優勝へ決意「あとは宿題をやるだけ」",
-        "url": "https://topics.smt.docomo.ne.jp/article/dailysports/sports/20261217015",
-        "publishedAt": "2026-12-17",
-        "publishedAtRaw": "デイリースポーツ　12月17日 5時00分",
         "sourceId": "dmenu-docomo",
         "sourceLabel": "dmenuスポーツ"
       },
@@ -92,8 +92,8 @@
     ],
     "lastFailureStreak": 0
   },
-  "lastAttemptAt": "2026-12-19T00:27:30.677973+00:00",
-  "lastSuccessAt": "2026-12-19T00:27:30.668588+00:00",
+  "lastAttemptAt": "2026-12-19T10:11:29.223935+00:00",
+  "lastSuccessAt": "2026-12-19T10:11:29.213210+00:00",
   "consecutiveFailures": 0,
   "processedRuns": {
     "35048162526": {
@@ -1359,9 +1359,13 @@
     "50418132577": {
       "attemptedAt": "2026-12-19T00:27:30.677973+00:00",
       "outcome": "success"
+    },
+    "50474738813": {
+      "attemptedAt": "2026-12-19T10:11:29.223935+00:00",
+      "outcome": "success"
     }
   },
-  "lastRunId": "50418132577",
+  "lastRunId": "50474738813",
   "lastPublishedDate": "2026-12-18",
   "lastPublishedSha": "03db90f5f36af109f34f54fd6b370df0daa408bf",
   "initializedAt": "2026-09-16T02:29:25.410449+00:00"
