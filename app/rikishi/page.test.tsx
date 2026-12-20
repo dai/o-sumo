@@ -59,14 +59,14 @@ const profileDetail = {
   updatedAt: '2026-04-27T08:15:00+09:00',
 };
 
-function mockFetch() {
+function mockFetch(detail = profileDetail) {
   const fetchMock = vi.fn((input: RequestInfo | URL) => {
     const url = String(input);
     if (url === '/api/v1/rikishi.json') {
       return Promise.resolve(new Response(JSON.stringify(rikishiIndex), { status: 200 }));
     }
     if (url === '/api/v1/rikishi/3842.json') {
-      return Promise.resolve(new Response(JSON.stringify(profileDetail), { status: 200 }));
+      return Promise.resolve(new Response(JSON.stringify(detail), { status: 200 }));
     }
     if (url === '/api/v1/rikishi/9999.json') {
       return Promise.resolve(new Response(JSON.stringify({
@@ -137,6 +137,19 @@ describe('Rikishi pages', () => {
     });
     expect(screen.getByRole('link', { name: /豊昇龍/ })).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: /欠損山/ })).not.toBeInTheDocument();
+  });
+
+  it('shows the name placeholder instead of the Association site-wide image', async () => {
+    mockFetch({ ...profileDetail, photoUrl: 'https://www.sumo.or.jp/img/common/fb_logo.gif' });
+    const { container } = render(
+      <MemoryRouter initialEntries={['/rikishi/3842']}>
+        <Routes><Route path="/rikishi/:id" element={<RikishiProfilePage />} /></Routes>
+      </MemoryRouter>,
+    );
+
+    expect(await screen.findByRole('heading', { level: 1, name: '豊昇龍' })).toBeInTheDocument();
+    expect(container.querySelector('.rikishi-profile-photo-placeholder')).toHaveTextContent('豊');
+    expect(container.querySelector('.rikishi-profile-photo')).not.toBeInTheDocument();
   });
 
   it('renders a known profile with source link and copyable API JSON path', async () => {

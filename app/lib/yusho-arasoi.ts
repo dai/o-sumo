@@ -413,11 +413,13 @@ export function computeYushoArasoi({
   targetDay,
   makuuchiBanzuke,
   visibleDayData,
+  resolveShikona = canonicalShikona,
 }: {
   archive: TorikumiDataSet;
   targetDay: number;
   makuuchiBanzuke?: RankGroup[];
   visibleDayData?: TorikumiArchiveDay['data'];
+  resolveShikona?: typeof canonicalShikona;
 }): YushoArasoiSummary | null {
   if (!shouldShowYushoArasoi(archive, targetDay)) {
     return null;
@@ -435,7 +437,7 @@ export function computeYushoArasoi({
     const existing = records.get(profileUrl);
     if (existing) return existing;
     const entry = {
-      name: canonicalShikona(profileUrl, fallbackName),
+      name: resolveShikona(profileUrl, fallbackName),
       wins: 0,
       losses: 0,
     };
@@ -463,12 +465,12 @@ export function computeYushoArasoi({
       if (match.isPlayoff) {
         if (match.winner === 'east') {
           playoffWinner = {
-            name: canonicalShikona(match.eastProfileUrl, match.eastName),
+            name: resolveShikona(match.eastProfileUrl, match.eastName),
             profileUrl: match.eastProfileUrl,
           };
         } else if (match.winner === 'west') {
           playoffWinner = {
-            name: canonicalShikona(match.westProfileUrl, match.westName),
+            name: resolveShikona(match.westProfileUrl, match.westName),
             profileUrl: match.westProfileUrl,
           };
         }
@@ -526,11 +528,11 @@ export function computeYushoArasoi({
     if (match.isPlayoff) continue;
     if (isAbsentMatch(match, currentAbsenteeIds)) continue;
     dayOpponentMap.set(match.eastProfileUrl, {
-      name: match.westName ? canonicalShikona(match.westProfileUrl, match.westName) : '',
+      name: match.westName ? resolveShikona(match.westProfileUrl, match.westName) : '',
       profileUrl: match.westProfileUrl,
     });
     dayOpponentMap.set(match.westProfileUrl, {
-      name: match.eastName ? canonicalShikona(match.eastProfileUrl, match.eastName) : '',
+      name: match.eastName ? resolveShikona(match.eastProfileUrl, match.eastName) : '',
       profileUrl: match.eastProfileUrl,
     });
   }
@@ -647,10 +649,10 @@ export function computeYushoArasoi({
     featuredBouts.push({
       boutNo: match.boutNo,
       isDirectMatchup: eastIn && westIn,
-      eastName: canonicalShikona(match.eastProfileUrl, match.eastName),
+      eastName: resolveShikona(match.eastProfileUrl, match.eastName),
       eastProfileUrl: match.eastProfileUrl,
       eastRecord: eastRec ? { wins: eastRec.wins, losses: eastRec.losses } : undefined,
-      westName: canonicalShikona(match.westProfileUrl, match.westName),
+      westName: resolveShikona(match.westProfileUrl, match.westName),
       westProfileUrl: match.westProfileUrl,
       westRecord: westRec ? { wins: westRec.wins, losses: westRec.losses } : undefined,
       winner: match.winner ?? null,

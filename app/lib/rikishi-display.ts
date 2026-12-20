@@ -1,3 +1,4 @@
+import type { ArchiveBanzukeDocument } from './archive-types';
 import { getLoadedArchiveDocument } from './archive-client';
 import { torikumiMonthKey } from './torikumi-data';
 import { getDayPath } from './torikumi-routes';
@@ -60,4 +61,27 @@ export function canonicalEnglish(profileUrl: string, _fallbackName?: string, exp
     return toRomaji(yomi);
   }
   return explicitEnglish || '';
+}
+
+/** A past bout must never borrow names or readings from the current roster. */
+export function createBoutNameResolver(monthKey: string, banzuke?: ArchiveBanzukeDocument) {
+  if (monthKey === torikumiMonthKey) {
+    return {
+      shikona: canonicalShikona,
+      english: (profileUrl: string, name: string, _yomi: string, explicitEnglish: string) =>
+        canonicalEnglish(profileUrl, name, explicitEnglish),
+    };
+  }
+
+  const rankings = [...(banzuke?.makuuchi ?? []), ...(banzuke?.juryo ?? [])];
+  const historical = new Map(allRikishi(rankings).map((rikishi) => [rikishi.profileUrl, rikishi] as const));
+  return {
+    shikona: (profileUrl: string, name: string) => historical.get(profileUrl)?.name || name,
+    english: (profileUrl: string, name: string, yomi: string, explicitEnglish: string) => {
+      if (explicitEnglish.trim()) return explicitEnglish;
+      const reading = yomi.trim() || historical.get(profileUrl)?.yomi?.trim()
+        || (/^[ぁ-ゖァ-ヶー]+$/.test(name.trim()) ? name : '');
+      return reading ? toRomaji(reading) : '';
+    },
+  };
 }

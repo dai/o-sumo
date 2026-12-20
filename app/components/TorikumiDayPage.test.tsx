@@ -12,6 +12,9 @@ import * as torikumiRoutes from '../lib/torikumi-routes';
 import { formatUpdatedAt } from '../lib/updated-at';
 import { extractRikishiIdFromProfileUrl } from '../lib/rikishi-profile';
 import { toCanonicalUrl } from '../lib/site-url';
+import { getLoadedArchiveDocument } from '../lib/archive-client';
+import * as archiveDocument from '../lib/use-archive-document';
+import { makuuchiData } from '../lib/sumo-data';
 
 function renderPage(day: TorikumiArchiveDay, mode: 'result' | 'schedule' = 'result') {
   return render(
@@ -114,6 +117,56 @@ describe('TorikumiDayPage', () => {
 
     // 取り組みの総数が十両+幕内と一致し、行が1件以上あることを確認。
     expect(allMatches.length).toBeGreaterThan(0);
+  });
+
+  it.each(['result', 'schedule'] as const)('uses bout-time names and readings in archived %s rows', (mode) => {
+    const day = JULY2026_TORIKUMI_DATA.resultDays![0];
+    const group = makuuchiData[0];
+    const ranked = [...group.east, ...group.west][0];
+    const visitor = makuuchiData.flatMap((g) => [...g.east, ...g.west])
+      .find((wrestler) => wrestler.profileUrl !== ranked.profileUrl)!;
+    const current = getLoadedArchiveDocument(torikumiMonthKey)!;
+    vi.spyOn(archiveDocument, 'useArchiveDocument').mockReturnValue({
+      document: {
+        ...current,
+        monthKey: '202607',
+        banzuke: {
+          ...current.banzuke,
+          makuuchi: [{ ...group, east: [{ ...ranked, name: '旧四股名', yomi: 'きゅうしこな' }], west: [] }],
+          juryo: [],
+        },
+      },
+      error: undefined,
+      loading: false,
+      reload: vi.fn(),
+    });
+    const match = {
+      ...day.data.juryo.matches[0],
+      eastProfileUrl: ranked.profileUrl,
+      eastName: 'きゅうしこな',
+      eastYomi: '',
+      eastEnglish: '',
+      westProfileUrl: visitor.profileUrl,
+      westName: 'いかりがた',
+      westYomi: '',
+      westEnglish: '',
+      kimarite: '上手投げ',
+      winner: 'west' as const,
+    };
+    const resultDay = {
+      ...day,
+      data: {
+        makuuchi: { ...day.data.makuuchi, matches: [] },
+        juryo: { ...day.data.juryo, matches: [match], absentees: [] },
+      },
+    };
+    const { container } = renderPage(resultDay, mode);
+    const row = container.querySelector('.torikumi-row') as HTMLElement;
+    expect(within(row).getByRole('link', { name: /^旧四股名/ })).toBeInTheDocument();
+    expect(within(row).getByRole('link', { name: 'いかりがた' })).toBeInTheDocument();
+    expect(within(row).getByText('Kyushikona')).toBeInTheDocument();
+    expect(within(row).getByText('Ikarigata')).toBeInTheDocument();
+    if (mode === 'result') expect(within(row).getByText('上手投げ（いかりがた）')).toBeInTheDocument();
   });
 
   it('shows pending empty-state messaging for unpublished days', () => {
