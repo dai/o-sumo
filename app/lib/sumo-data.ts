@@ -28,26 +28,10 @@ export const makuuchiData: RankGroup[] = [
         "yomi": "おおのさと",
         "rank": "横綱",
         "side": "east",
-        "wins": 13,
-        "losses": 2,
+        "wins": 0,
+        "losses": 0,
         "draws": 0,
-        "results": [
-          "loss",
-          "win",
-          "win",
-          "win",
-          "win",
-          "win",
-          "win",
-          "win",
-          "win",
-          "loss",
-          "win",
-          "win",
-          "win",
-          "win",
-          "win"
-        ],
+        "results": [],
         "profileUrl": "https://www.sumo.or.jp/ResultRikishiData/profile/4227/",
         "memo": ""
       }
@@ -59,26 +43,10 @@ export const makuuchiData: RankGroup[] = [
         "yomi": "ほうしょうりゅう",
         "rank": "横綱",
         "side": "west",
-        "wins": 9,
-        "losses": 6,
+        "wins": 0,
+        "losses": 0,
         "draws": 0,
-        "results": [
-          "win",
-          "win",
-          "loss",
-          "loss",
-          "loss",
-          "win",
-          "win",
-          "loss",
-          "loss",
-          "win",
-          "win",
-          "win",
-          "win",
-          "win",
-          "loss"
-        ],
+        "results": [],
         "profileUrl": "https://www.sumo.or.jp/ResultRikishiData/profile/3842/",
         "memo": ""
       }
@@ -88,61 +56,29 @@ export const makuuchiData: RankGroup[] = [
     "title": "大関",
     "east": [
       {
-        "id": 4230,
-        "name": "安青錦",
-        "yomi": "あおにしき",
-        "rank": "大関",
-        "side": "east",
-        "wins": 7,
-        "losses": 8,
-        "draws": 0,
-        "results": [
-          "loss",
-          "win",
-          "win",
-          "loss",
-          "win",
-          "win",
-          "loss",
-          "loss",
-          "win",
-          "win",
-          "loss",
-          "loss",
-          "loss",
-          "loss",
-          "win"
-        ],
-        "profileUrl": "https://www.sumo.or.jp/ResultRikishiData/profile/4230/",
-        "memo": ""
-      },
-      {
         "id": 3622,
         "name": "霧島",
         "yomi": "きりしま",
         "rank": "大関",
         "side": "east",
-        "wins": 10,
-        "losses": 5,
+        "wins": 0,
+        "losses": 0,
         "draws": 0,
-        "results": [
-          "win",
-          "win",
-          "loss",
-          "win",
-          "win",
-          "win",
-          "win",
-          "win",
-          "win",
-          "loss",
-          "loss",
-          "loss",
-          "win",
-          "loss",
-          "win"
-        ],
+        "results": [],
         "profileUrl": "https://www.sumo.or.jp/ResultRikishiData/profile/3622/",
+        "memo": ""
+      },
+      {
+        "id": 4230,
+        "name": "安青錦",
+        "yomi": "あおにしき",
+        "rank": "大関",
+        "side": "east",
+        "wins": 0,
+        "losses": 0,
+        "draws": 0,
+        "results": [],
+        "profileUrl": "https://www.sumo.or.jp/ResultRikishiData/profile/4230/",
         "memo": ""
       }
     ],
@@ -153,26 +89,10 @@ export const makuuchiData: RankGroup[] = [
         "yomi": "ことざくら",
         "rank": "大関",
         "side": "west",
-        "wins": 8,
-        "losses": 7,
+        "wins": 0,
+        "losses": 0,
         "draws": 0,
-        "results": [
-          "loss",
-          "win",
-          "win",
-          "win",
-          "win",
-          "loss",
-          "win",
-          "loss",
-          "loss",
-          "loss",
-          "win",
-          "win",
-          "win",
-          "loss",
-          "loss"
-        ],
+        "results": [],
         "profileUrl": "https://www.sumo.or.jp/ResultRikishiData/profile/3661/",
         "memo": ""
       }
@@ -182,63 +102,31 @@ export const makuuchiData: RankGroup[] = [
     "title": "関脇",
     "east": [
       {
-        "id": 4191,
-        "name": "藤ノ川",
-        "yomi": "ふじのかわ",
+        "id": 4055,
+        "name": "熱海富士",
+        "yomi": "あたみふじ",
         "rank": "関脇",
         "side": "east",
-        "wins": 7,
-        "losses": 8,
+        "wins": 0,
+        "losses": 0,
         "draws": 0,
-        "results": [
-          "loss",
-          "loss",
-          "loss",
-          "win",
-          "loss",
-          "win",
-          "loss",
-          "win",
-          "win",
-          "win",
-          "loss",
-          "loss",
-          "win",
-          "win",
-          "loss"
-        ],
-        "profileUrl": "https://www.sumo.or.jp/ResultRikishiData/profile/4191/",
+        "results": [],
+        "profileUrl": "https://www.sumo.or.jp/ResultRikishiData/profile/4055/",
         "memo": ""
       }
     ],
     "west": [
       {
-        "id": 4055,
-        "name": "熱海富士",
-        "yomi": "あたみふじ",
+        "id": 3682,
+        "name": "朝乃山",
+        "yomi": "あさのやま",
         "rank": "関脇",
         "side": "west",
-        "wins": 11,
-        "losses": 4,
+        "wins": 0,
+        "losses": 0,
         "draws": 0,
-        "results": [
-          "win",
-          "win",
-          "win",
-          "win",
-          "win",
-          "loss",
-          "win",
-          "win",
-          "win",
-          "win",
-          "loss",
-          "win",
-          "loss",
-          "win",
-          "loss"
-        ],
-        "profileUrl": "https://www.sumo.or.jp/ResultRikishiData/profile/4055/",
+        "results": [],
+        "profileUrl": "https://www.sumo.or.jp/ResultRikishiData/profile/3682/",
         "memo": ""
       }
     ]
@@ -247,63 +135,31 @@ export const makuuchiData: RankGroup[] = [
     "title": "小結",
     "east": [
       {
-        "id": 3711,
-        "name": "美ノ海",
-        "yomi": "ちゅらのうみ",
+        "id": 4191,
+        "name": "藤ノ川",
+        "yomi": "ふじのかわ",
         "rank": "小結",
         "side": "east",
-        "wins": 4,
-        "losses": 11,
+        "wins": 0,
+        "losses": 0,
         "draws": 0,
-        "results": [
-          "loss",
-          "loss",
-          "win",
-          "loss",
-          "loss",
-          "loss",
-          "loss",
-          "loss",
-          "loss",
-          "loss",
-          "win",
-          "win",
-          "loss",
-          "loss",
-          "win"
-        ],
-        "profileUrl": "https://www.sumo.or.jp/ResultRikishiData/profile/3711/",
+        "results": [],
+        "profileUrl": "https://www.sumo.or.jp/ResultRikishiData/profile/4191/",
         "memo": ""
       }
     ],
     "west": [
       {
-        "id": 4279,
-        "name": "義ノ富士",
-        "yomi": "よしのふじ",
+        "id": 3371,
+        "name": "若元春",
+        "yomi": "わかもとはる",
         "rank": "小結",
         "side": "west",
-        "wins": 7,
-        "losses": 8,
+        "wins": 0,
+        "losses": 0,
         "draws": 0,
-        "results": [
-          "win",
-          "loss",
-          "win",
-          "loss",
-          "win",
-          "win",
-          "loss",
-          "loss",
-          "win",
-          "loss",
-          "win",
-          "loss",
-          "win",
-          "loss",
-          "loss"
-        ],
-        "profileUrl": "https://www.sumo.or.jp/ResultRikishiData/profile/4279/",
+        "results": [],
+        "profileUrl": "https://www.sumo.or.jp/ResultRikishiData/profile/3371/",
         "memo": ""
       }
     ]
@@ -312,63 +168,31 @@ export const makuuchiData: RankGroup[] = [
     "title": "前頭1",
     "east": [
       {
-        "id": 3682,
-        "name": "朝乃山",
-        "yomi": "あさのやま",
+        "id": 4336,
+        "name": "藤凌駕",
+        "yomi": "ふじりょうが",
         "rank": "前頭1",
         "side": "east",
-        "wins": 10,
-        "losses": 5,
+        "wins": 0,
+        "losses": 0,
         "draws": 0,
-        "results": [
-          "win",
-          "loss",
-          "loss",
-          "loss",
-          "loss",
-          "win",
-          "win",
-          "win",
-          "win",
-          "win",
-          "win",
-          "win",
-          "win",
-          "win",
-          "loss"
-        ],
-        "profileUrl": "https://www.sumo.or.jp/ResultRikishiData/profile/3682/",
+        "results": [],
+        "profileUrl": "https://www.sumo.or.jp/ResultRikishiData/profile/4336/",
         "memo": ""
       }
     ],
     "west": [
       {
-        "id": 4336,
-        "name": "藤凌駕",
-        "yomi": "ふじりょうが",
+        "id": 4279,
+        "name": "義ノ富士",
+        "yomi": "よしのふじ",
         "rank": "前頭1",
         "side": "west",
-        "wins": 9,
-        "losses": 6,
+        "wins": 0,
+        "losses": 0,
         "draws": 0,
-        "results": [
-          "win",
-          "loss",
-          "win",
-          "win",
-          "win",
-          "loss",
-          "loss",
-          "win",
-          "loss",
-          "loss",
-          "loss",
-          "win",
-          "win",
-          "win",
-          "win"
-        ],
-        "profileUrl": "https://www.sumo.or.jp/ResultRikishiData/profile/4336/",
+        "results": [],
+        "profileUrl": "https://www.sumo.or.jp/ResultRikishiData/profile/4279/",
         "memo": ""
       }
     ]
@@ -377,32 +201,16 @@ export const makuuchiData: RankGroup[] = [
     "title": "前頭2",
     "east": [
       {
-        "id": 3616,
-        "name": "宇良",
-        "yomi": "うら",
+        "id": 4112,
+        "name": "金峰山",
+        "yomi": "きんぼうざん",
         "rank": "前頭2",
         "side": "east",
-        "wins": 6,
-        "losses": 9,
+        "wins": 0,
+        "losses": 0,
         "draws": 0,
-        "results": [
-          "loss",
-          "loss",
-          "loss",
-          "win",
-          "loss",
-          "loss",
-          "loss",
-          "win",
-          "win",
-          "win",
-          "win",
-          "loss",
-          "loss",
-          "loss",
-          "win"
-        ],
-        "profileUrl": "https://www.sumo.or.jp/ResultRikishiData/profile/3616/",
+        "results": [],
+        "profileUrl": "https://www.sumo.or.jp/ResultRikishiData/profile/4112/",
         "memo": ""
       }
     ],
@@ -413,26 +221,10 @@ export const makuuchiData: RankGroup[] = [
         "yomi": "ふじせいうん",
         "rank": "前頭2",
         "side": "west",
-        "wins": 7,
-        "losses": 8,
+        "wins": 0,
+        "losses": 0,
         "draws": 0,
-        "results": [
-          "win",
-          "loss",
-          "loss",
-          "loss",
-          "win",
-          "win",
-          "win",
-          "loss",
-          "loss",
-          "win",
-          "loss",
-          "loss",
-          "win",
-          "loss",
-          "win"
-        ],
+        "results": [],
         "profileUrl": "https://www.sumo.or.jp/ResultRikishiData/profile/4093/",
         "memo": ""
       }
@@ -442,162 +234,16 @@ export const makuuchiData: RankGroup[] = [
     "title": "前頭3",
     "east": [
       {
-        "id": 2775,
-        "name": "高安",
-        "yomi": "たかやす",
+        "id": 3907,
+        "name": "狼雅",
+        "yomi": "ろうが",
         "rank": "前頭3",
         "side": "east",
-        "wins": 3,
-        "losses": 12,
+        "wins": 0,
+        "losses": 0,
         "draws": 0,
-        "results": [
-          "loss",
-          "win",
-          "loss",
-          "loss",
-          "loss",
-          "loss",
-          "win",
-          "loss",
-          "loss",
-          "loss",
-          "loss",
-          "loss",
-          "loss",
-          "win",
-          "loss"
-        ],
-        "profileUrl": "https://www.sumo.or.jp/ResultRikishiData/profile/2775/",
-        "memo": ""
-      }
-    ],
-    "west": [
-      {
-        "id": 4187,
-        "name": "伯乃富士",
-        "yomi": "はくのふじ",
-        "rank": "前頭3",
-        "side": "west",
-        "wins": 5,
-        "losses": 10,
-        "draws": 0,
-        "results": [
-          "loss",
-          "win",
-          "win",
-          "loss",
-          "loss",
-          "loss",
-          "loss",
-          "win",
-          "win",
-          "win",
-          "loss",
-          "loss",
-          "loss",
-          "loss",
-          "loss"
-        ],
-        "profileUrl": "https://www.sumo.or.jp/ResultRikishiData/profile/4187/",
-        "memo": ""
-      }
-    ]
-  },
-  {
-    "title": "前頭4",
-    "east": [
-      {
-        "id": 4171,
-        "name": "尊富士",
-        "yomi": "たけるふじ",
-        "rank": "前頭4",
-        "side": "east",
-        "wins": 5,
-        "losses": 10,
-        "draws": 0,
-        "results": [
-          "loss",
-          "win",
-          "win",
-          "loss",
-          "loss",
-          "loss",
-          "loss",
-          "loss",
-          "loss",
-          "loss",
-          "win",
-          "loss",
-          "win",
-          "win",
-          "loss"
-        ],
-        "profileUrl": "https://www.sumo.or.jp/ResultRikishiData/profile/4171/",
-        "memo": ""
-      }
-    ],
-    "west": [
-      {
-        "id": 3376,
-        "name": "大栄翔",
-        "yomi": "だいえいしょう",
-        "rank": "前頭4",
-        "side": "west",
-        "wins": 5,
-        "losses": 10,
-        "draws": 0,
-        "results": [
-          "win",
-          "loss",
-          "loss",
-          "win",
-          "loss",
-          "loss",
-          "loss",
-          "loss",
-          "loss",
-          "loss",
-          "loss",
-          "win",
-          "win",
-          "win",
-          "loss"
-        ],
-        "profileUrl": "https://www.sumo.or.jp/ResultRikishiData/profile/3376/",
-        "memo": ""
-      }
-    ]
-  },
-  {
-    "title": "前頭5",
-    "east": [
-      {
-        "id": 3705,
-        "name": "平戸海",
-        "yomi": "ひらどうみ",
-        "rank": "前頭5",
-        "side": "east",
-        "wins": 4,
-        "losses": 11,
-        "draws": 0,
-        "results": [
-          "win",
-          "loss",
-          "loss",
-          "loss",
-          "loss",
-          "win",
-          "loss",
-          "loss",
-          "loss",
-          "loss",
-          "loss",
-          "loss",
-          "win",
-          "win",
-          "loss"
-        ],
-        "profileUrl": "https://www.sumo.or.jp/ResultRikishiData/profile/3705/",
+        "results": [],
+        "profileUrl": "https://www.sumo.or.jp/ResultRikishiData/profile/3907/",
         "memo": ""
       }
     ],
@@ -606,388 +252,31 @@ export const makuuchiData: RankGroup[] = [
         "id": 4079,
         "name": "豪ノ山",
         "yomi": "ごうのやま",
-        "rank": "前頭5",
+        "rank": "前頭3",
         "side": "west",
-        "wins": 8,
-        "losses": 7,
+        "wins": 0,
+        "losses": 0,
         "draws": 0,
-        "results": [
-          "win",
-          "loss",
-          "loss",
-          "win",
-          "win",
-          "loss",
-          "loss",
-          "loss",
-          "win",
-          "loss",
-          "win",
-          "win",
-          "loss",
-          "win",
-          "win"
-        ],
+        "results": [],
         "profileUrl": "https://www.sumo.or.jp/ResultRikishiData/profile/4079/",
         "memo": ""
       }
     ]
   },
   {
-    "title": "前頭6",
+    "title": "前頭4",
     "east": [
       {
-        "id": 3840,
-        "name": "琴勝峰",
-        "yomi": "ことしょうほう",
-        "rank": "前頭6",
-        "side": "east",
-        "wins": 8,
-        "losses": 7,
-        "draws": 0,
-        "results": [
-          "loss",
-          "win",
-          "win",
-          "win",
-          "loss",
-          "win",
-          "loss",
-          "win",
-          "loss",
-          "loss",
-          "win",
-          "win",
-          "loss",
-          "loss",
-          "win"
-        ],
-        "profileUrl": "https://www.sumo.or.jp/ResultRikishiData/profile/3840/",
-        "memo": ""
-      }
-    ],
-    "west": [
-      {
-        "id": 4120,
-        "name": "琴栄峰",
-        "yomi": "ことえいほう",
-        "rank": "前頭6",
-        "side": "west",
-        "wins": 7,
-        "losses": 2,
-        "draws": 6,
-        "results": [
-          "loss",
-          "win",
-          "loss",
-          "draw",
-          "draw",
-          "draw",
-          "draw",
-          "draw",
-          "draw",
-          "win",
-          "win",
-          "win",
-          "win",
-          "win",
-          "win"
-        ],
-        "profileUrl": "https://www.sumo.or.jp/ResultRikishiData/profile/4120/",
-        "memo": ""
-      }
-    ]
-  },
-  {
-    "title": "前頭7",
-    "east": [
-      {
-        "id": 3371,
-        "name": "若元春",
-        "yomi": "わかもとはる",
-        "rank": "前頭7",
-        "side": "east",
-        "wins": 13,
-        "losses": 2,
-        "draws": 0,
-        "results": [
-          "win",
-          "loss",
-          "win",
-          "win",
-          "win",
-          "win",
-          "win",
-          "win",
-          "win",
-          "win",
-          "win",
-          "win",
-          "loss",
-          "win",
-          "win"
-        ],
-        "profileUrl": "https://www.sumo.or.jp/ResultRikishiData/profile/3371/",
-        "memo": ""
-      }
-    ],
-    "west": [
-      {
-        "id": 4112,
-        "name": "金峰山",
-        "yomi": "きんぼうざん",
-        "rank": "前頭7",
-        "side": "west",
-        "wins": 11,
-        "losses": 4,
-        "draws": 0,
-        "results": [
-          "win",
-          "win",
-          "win",
-          "loss",
-          "win",
-          "win",
-          "win",
-          "win",
-          "loss",
-          "win",
-          "win",
-          "win",
-          "loss",
-          "loss",
-          "win"
-        ],
-        "profileUrl": "https://www.sumo.or.jp/ResultRikishiData/profile/4112/",
-        "memo": ""
-      }
-    ]
-  },
-  {
-    "title": "前頭8",
-    "east": [
-      {
-        "id": 3907,
-        "name": "狼雅",
-        "yomi": "ろうが",
-        "rank": "前頭8",
-        "side": "east",
-        "wins": 10,
-        "losses": 5,
-        "draws": 0,
-        "results": [
-          "loss",
-          "win",
-          "loss",
-          "loss",
-          "win",
-          "win",
-          "win",
-          "win",
-          "win",
-          "win",
-          "win",
-          "loss",
-          "win",
-          "loss",
-          "win"
-        ],
-        "profileUrl": "https://www.sumo.or.jp/ResultRikishiData/profile/3907/",
-        "memo": ""
-      }
-    ],
-    "west": [
-      {
-        "id": 3742,
-        "name": "錦富士",
-        "yomi": "にしきふじ",
-        "rank": "前頭8",
-        "side": "west",
-        "wins": 8,
-        "losses": 7,
-        "draws": 0,
-        "results": [
-          "loss",
-          "loss",
-          "win",
-          "win",
-          "win",
-          "loss",
-          "win",
-          "win",
-          "win",
-          "win",
-          "loss",
-          "win",
-          "loss",
-          "loss",
-          "loss"
-        ],
-        "profileUrl": "https://www.sumo.or.jp/ResultRikishiData/profile/3742/",
-        "memo": ""
-      }
-    ]
-  },
-  {
-    "title": "前頭9",
-    "east": [
-      {
-        "id": 4108,
-        "name": "欧勝馬",
-        "yomi": "おうしょうま",
-        "rank": "前頭9",
-        "side": "east",
-        "wins": 7,
-        "losses": 8,
-        "draws": 0,
-        "results": [
-          "win",
-          "loss",
-          "win",
-          "win",
-          "win",
-          "loss",
-          "win",
-          "loss",
-          "loss",
-          "win",
-          "loss",
-          "win",
-          "loss",
-          "loss",
-          "loss"
-        ],
-        "profileUrl": "https://www.sumo.or.jp/ResultRikishiData/profile/4108/",
-        "memo": ""
-      }
-    ],
-    "west": [
-      {
-        "id": 4101,
-        "name": "朝紅龍",
-        "yomi": "あさこうりゅう",
-        "rank": "前頭9",
-        "side": "west",
-        "wins": 1,
-        "losses": 10,
-        "draws": 4,
-        "results": [
-          "win",
-          "loss",
-          "loss",
-          "loss",
-          "loss",
-          "loss",
-          "loss",
-          "loss",
-          "loss",
-          "loss",
-          "loss",
-          "draw",
-          "draw",
-          "draw",
-          "draw"
-        ],
-        "profileUrl": "https://www.sumo.or.jp/ResultRikishiData/profile/4101/",
-        "memo": ""
-      }
-    ]
-  },
-  {
-    "title": "前頭10",
-    "east": [
-      {
-        "id": 3990,
-        "name": "獅司",
-        "yomi": "しし",
-        "rank": "前頭10",
+        "id": 3616,
+        "name": "宇良",
+        "yomi": "うら",
+        "rank": "前頭4",
         "side": "east",
         "wins": 0,
-        "losses": 11,
-        "draws": 4,
-        "results": [
-          "loss",
-          "loss",
-          "loss",
-          "loss",
-          "loss",
-          "loss",
-          "loss",
-          "loss",
-          "loss",
-          "loss",
-          "loss",
-          "draw",
-          "draw",
-          "draw",
-          "draw"
-        ],
-        "profileUrl": "https://www.sumo.or.jp/ResultRikishiData/profile/3990/",
-        "memo": ""
-      }
-    ],
-    "west": [
-      {
-        "id": 3844,
-        "name": "王鵬",
-        "yomi": "おうほう",
-        "rank": "前頭10",
-        "side": "west",
-        "wins": 9,
-        "losses": 6,
+        "losses": 0,
         "draws": 0,
-        "results": [
-          "loss",
-          "win",
-          "win",
-          "win",
-          "loss",
-          "win",
-          "loss",
-          "win",
-          "loss",
-          "loss",
-          "win",
-          "win",
-          "loss",
-          "win",
-          "win"
-        ],
-        "profileUrl": "https://www.sumo.or.jp/ResultRikishiData/profile/3844/",
-        "memo": ""
-      }
-    ]
-  },
-  {
-    "title": "前頭11",
-    "east": [
-      {
-        "id": 3265,
-        "name": "隆の勝",
-        "yomi": "たかのしょう",
-        "rank": "前頭11",
-        "side": "east",
-        "wins": 10,
-        "losses": 5,
-        "draws": 0,
-        "results": [
-          "win",
-          "win",
-          "win",
-          "loss",
-          "win",
-          "win",
-          "loss",
-          "win",
-          "loss",
-          "loss",
-          "win",
-          "win",
-          "win",
-          "loss",
-          "win"
-        ],
-        "profileUrl": "https://www.sumo.or.jp/ResultRikishiData/profile/3265/",
+        "results": [],
+        "profileUrl": "https://www.sumo.or.jp/ResultRikishiData/profile/3616/",
         "memo": ""
       }
     ],
@@ -996,29 +285,244 @@ export const makuuchiData: RankGroup[] = [
         "id": 4175,
         "name": "朝白龍",
         "yomi": "あさはくりゅう",
+        "rank": "前頭4",
+        "side": "west",
+        "wins": 0,
+        "losses": 0,
+        "draws": 0,
+        "results": [],
+        "profileUrl": "https://www.sumo.or.jp/ResultRikishiData/profile/4175/",
+        "memo": ""
+      }
+    ]
+  },
+  {
+    "title": "前頭5",
+    "east": [
+      {
+        "id": 3840,
+        "name": "琴勝峰",
+        "yomi": "ことしょうほう",
+        "rank": "前頭5",
+        "side": "east",
+        "wins": 0,
+        "losses": 0,
+        "draws": 0,
+        "results": [],
+        "profileUrl": "https://www.sumo.or.jp/ResultRikishiData/profile/3840/",
+        "memo": ""
+      }
+    ],
+    "west": [
+      {
+        "id": 3711,
+        "name": "美ノ海",
+        "yomi": "ちゅらのうみ",
+        "rank": "前頭5",
+        "side": "west",
+        "wins": 0,
+        "losses": 0,
+        "draws": 0,
+        "results": [],
+        "profileUrl": "https://www.sumo.or.jp/ResultRikishiData/profile/3711/",
+        "memo": ""
+      }
+    ]
+  },
+  {
+    "title": "前頭6",
+    "east": [
+      {
+        "id": 3265,
+        "name": "隆の勝",
+        "yomi": "たかのしょう",
+        "rank": "前頭6",
+        "side": "east",
+        "wins": 0,
+        "losses": 0,
+        "draws": 0,
+        "results": [],
+        "profileUrl": "https://www.sumo.or.jp/ResultRikishiData/profile/3265/",
+        "memo": ""
+      }
+    ],
+    "west": [
+      {
+        "id": 4187,
+        "name": "伯乃富士",
+        "yomi": "はくのふじ",
+        "rank": "前頭6",
+        "side": "west",
+        "wins": 0,
+        "losses": 0,
+        "draws": 0,
+        "results": [],
+        "profileUrl": "https://www.sumo.or.jp/ResultRikishiData/profile/4187/",
+        "memo": ""
+      }
+    ]
+  },
+  {
+    "title": "前頭7",
+    "east": [
+      {
+        "id": 3844,
+        "name": "王鵬",
+        "yomi": "おうほう",
+        "rank": "前頭7",
+        "side": "east",
+        "wins": 0,
+        "losses": 0,
+        "draws": 0,
+        "results": [],
+        "profileUrl": "https://www.sumo.or.jp/ResultRikishiData/profile/3844/",
+        "memo": ""
+      }
+    ],
+    "west": [
+      {
+        "id": 3742,
+        "name": "錦富士",
+        "yomi": "にしきふじ",
+        "rank": "前頭7",
+        "side": "west",
+        "wins": 0,
+        "losses": 0,
+        "draws": 0,
+        "results": [],
+        "profileUrl": "https://www.sumo.or.jp/ResultRikishiData/profile/3742/",
+        "memo": ""
+      }
+    ]
+  },
+  {
+    "title": "前頭8",
+    "east": [
+      {
+        "id": 4120,
+        "name": "琴栄峰",
+        "yomi": "ことえいほう",
+        "rank": "前頭8",
+        "side": "east",
+        "wins": 0,
+        "losses": 0,
+        "draws": 0,
+        "results": [],
+        "profileUrl": "https://www.sumo.or.jp/ResultRikishiData/profile/4120/",
+        "memo": ""
+      }
+    ],
+    "west": [
+      {
+        "id": 4171,
+        "name": "尊富士",
+        "yomi": "たけるふじ",
+        "rank": "前頭8",
+        "side": "west",
+        "wins": 0,
+        "losses": 0,
+        "draws": 0,
+        "results": [],
+        "profileUrl": "https://www.sumo.or.jp/ResultRikishiData/profile/4171/",
+        "memo": ""
+      }
+    ]
+  },
+  {
+    "title": "前頭9",
+    "east": [
+      {
+        "id": 3753,
+        "name": "一山本",
+        "yomi": "いちやまもと",
+        "rank": "前頭9",
+        "side": "east",
+        "wins": 0,
+        "losses": 0,
+        "draws": 0,
+        "results": [],
+        "profileUrl": "https://www.sumo.or.jp/ResultRikishiData/profile/3753/",
+        "memo": ""
+      }
+    ],
+    "west": [
+      {
+        "id": 3376,
+        "name": "大栄翔",
+        "yomi": "だいえいしょう",
+        "rank": "前頭9",
+        "side": "west",
+        "wins": 0,
+        "losses": 0,
+        "draws": 0,
+        "results": [],
+        "profileUrl": "https://www.sumo.or.jp/ResultRikishiData/profile/3376/",
+        "memo": ""
+      }
+    ]
+  },
+  {
+    "title": "前頭10",
+    "east": [
+      {
+        "id": 2629,
+        "name": "玉鷲",
+        "yomi": "たまわし",
+        "rank": "前頭10",
+        "side": "east",
+        "wins": 0,
+        "losses": 0,
+        "draws": 0,
+        "results": [],
+        "profileUrl": "https://www.sumo.or.jp/ResultRikishiData/profile/2629/",
+        "memo": ""
+      }
+    ],
+    "west": [
+      {
+        "id": 4108,
+        "name": "欧勝馬",
+        "yomi": "おうしょうま",
+        "rank": "前頭10",
+        "side": "west",
+        "wins": 0,
+        "losses": 0,
+        "draws": 0,
+        "results": [],
+        "profileUrl": "https://www.sumo.or.jp/ResultRikishiData/profile/4108/",
+        "memo": ""
+      }
+    ]
+  },
+  {
+    "title": "前頭11",
+    "east": [
+      {
+        "id": 3705,
+        "name": "平戸海",
+        "yomi": "ひらどうみ",
+        "rank": "前頭11",
+        "side": "east",
+        "wins": 0,
+        "losses": 0,
+        "draws": 0,
+        "results": [],
+        "profileUrl": "https://www.sumo.or.jp/ResultRikishiData/profile/3705/",
+        "memo": ""
+      }
+    ],
+    "west": [
+      {
+        "id": 4243,
+        "name": "寿之富士",
+        "yomi": "としのふじ",
         "rank": "前頭11",
         "side": "west",
-        "wins": 11,
-        "losses": 4,
+        "wins": 0,
+        "losses": 0,
         "draws": 0,
-        "results": [
-          "win",
-          "win",
-          "loss",
-          "win",
-          "win",
-          "win",
-          "win",
-          "loss",
-          "win",
-          "loss",
-          "loss",
-          "win",
-          "win",
-          "win",
-          "win"
-        ],
-        "profileUrl": "https://www.sumo.or.jp/ResultRikishiData/profile/4175/",
+        "results": [],
+        "profileUrl": "https://www.sumo.or.jp/ResultRikishiData/profile/4243/",
         "memo": ""
       }
     ]
@@ -1027,63 +531,31 @@ export const makuuchiData: RankGroup[] = [
     "title": "前頭12",
     "east": [
       {
-        "id": 3753,
-        "name": "一山本",
-        "yomi": "いちやまもと",
+        "id": 2775,
+        "name": "高安",
+        "yomi": "たかやす",
         "rank": "前頭12",
         "side": "east",
-        "wins": 9,
-        "losses": 6,
+        "wins": 0,
+        "losses": 0,
         "draws": 0,
-        "results": [
-          "loss",
-          "win",
-          "loss",
-          "win",
-          "win",
-          "loss",
-          "win",
-          "win",
-          "win",
-          "win",
-          "loss",
-          "loss",
-          "win",
-          "win",
-          "loss"
-        ],
-        "profileUrl": "https://www.sumo.or.jp/ResultRikishiData/profile/3753/",
+        "results": [],
+        "profileUrl": "https://www.sumo.or.jp/ResultRikishiData/profile/2775/",
         "memo": ""
       }
     ],
     "west": [
       {
-        "id": 3485,
-        "name": "阿炎",
-        "yomi": "あび",
+        "id": 3939,
+        "name": "北の富士",
+        "yomi": "きたのふじ",
         "rank": "前頭12",
         "side": "west",
-        "wins": 6,
-        "losses": 9,
+        "wins": 0,
+        "losses": 0,
         "draws": 0,
-        "results": [
-          "win",
-          "loss",
-          "loss",
-          "loss",
-          "loss",
-          "loss",
-          "win",
-          "win",
-          "win",
-          "loss",
-          "win",
-          "win",
-          "loss",
-          "loss",
-          "loss"
-        ],
-        "profileUrl": "https://www.sumo.or.jp/ResultRikishiData/profile/3485/",
+        "results": [],
+        "profileUrl": "https://www.sumo.or.jp/ResultRikishiData/profile/3939/",
         "memo": ""
       }
     ]
@@ -1092,63 +564,31 @@ export const makuuchiData: RankGroup[] = [
     "title": "前頭13",
     "east": [
       {
-        "id": 4243,
-        "name": "寿之富士",
-        "yomi": "としのふじ",
+        "id": 3983,
+        "name": "出羽ノ龍",
+        "yomi": "でわのりゅう",
         "rank": "前頭13",
         "side": "east",
-        "wins": 8,
-        "losses": 7,
+        "wins": 0,
+        "losses": 0,
         "draws": 0,
-        "results": [
-          "loss",
-          "loss",
-          "loss",
-          "win",
-          "loss",
-          "win",
-          "loss",
-          "win",
-          "win",
-          "win",
-          "win",
-          "loss",
-          "win",
-          "win",
-          "loss"
-        ],
-        "profileUrl": "https://www.sumo.or.jp/ResultRikishiData/profile/4243/",
+        "results": [],
+        "profileUrl": "https://www.sumo.or.jp/ResultRikishiData/profile/3983/",
         "memo": ""
       }
     ],
     "west": [
       {
-        "id": 4285,
-        "name": "朝翠龍",
-        "yomi": "あさすいりゅう",
+        "id": 3761,
+        "name": "若隆景",
+        "yomi": "わかたかかげ",
         "rank": "前頭13",
         "side": "west",
-        "wins": 4,
-        "losses": 11,
+        "wins": 0,
+        "losses": 0,
         "draws": 0,
-        "results": [
-          "win",
-          "loss",
-          "win",
-          "loss",
-          "loss",
-          "win",
-          "loss",
-          "loss",
-          "loss",
-          "loss",
-          "loss",
-          "win",
-          "loss",
-          "loss",
-          "loss"
-        ],
-        "profileUrl": "https://www.sumo.or.jp/ResultRikishiData/profile/4285/",
+        "results": [],
+        "profileUrl": "https://www.sumo.or.jp/ResultRikishiData/profile/3761/",
         "memo": ""
       }
     ]
@@ -1157,63 +597,31 @@ export const makuuchiData: RankGroup[] = [
     "title": "前頭14",
     "east": [
       {
-        "id": 3933,
-        "name": "時疾風",
-        "yomi": "ときはやて",
+        "id": 3594,
+        "name": "翔猿",
+        "yomi": "とびざる",
         "rank": "前頭14",
         "side": "east",
-        "wins": 5,
-        "losses": 10,
+        "wins": 0,
+        "losses": 0,
         "draws": 0,
-        "results": [
-          "loss",
-          "loss",
-          "win",
-          "win",
-          "loss",
-          "loss",
-          "loss",
-          "loss",
-          "loss",
-          "win",
-          "win",
-          "loss",
-          "loss",
-          "loss",
-          "win"
-        ],
-        "profileUrl": "https://www.sumo.or.jp/ResultRikishiData/profile/3933/",
+        "results": [],
+        "profileUrl": "https://www.sumo.or.jp/ResultRikishiData/profile/3594/",
         "memo": ""
       }
     ],
     "west": [
       {
-        "id": 3983,
-        "name": "出羽ノ龍",
-        "yomi": "でわのりゅう",
+        "id": 4232,
+        "name": "旭海雄",
+        "yomi": "きょくかいゆう",
         "rank": "前頭14",
         "side": "west",
-        "wins": 8,
-        "losses": 7,
+        "wins": 0,
+        "losses": 0,
         "draws": 0,
-        "results": [
-          "win",
-          "win",
-          "win",
-          "loss",
-          "win",
-          "win",
-          "loss",
-          "win",
-          "win",
-          "win",
-          "loss",
-          "loss",
-          "loss",
-          "loss",
-          "loss"
-        ],
-        "profileUrl": "https://www.sumo.or.jp/ResultRikishiData/profile/3983/",
+        "results": [],
+        "profileUrl": "https://www.sumo.or.jp/ResultRikishiData/profile/4232/",
         "memo": ""
       }
     ]
@@ -1222,63 +630,31 @@ export const makuuchiData: RankGroup[] = [
     "title": "前頭15",
     "east": [
       {
-        "id": 2629,
-        "name": "玉鷲",
-        "yomi": "たまわし",
+        "id": 3485,
+        "name": "阿炎",
+        "yomi": "あび",
         "rank": "前頭15",
         "side": "east",
-        "wins": 10,
-        "losses": 5,
+        "wins": 0,
+        "losses": 0,
         "draws": 0,
-        "results": [
-          "loss",
-          "win",
-          "win",
-          "win",
-          "loss",
-          "loss",
-          "win",
-          "win",
-          "win",
-          "win",
-          "win",
-          "loss",
-          "loss",
-          "win",
-          "win"
-        ],
-        "profileUrl": "https://www.sumo.or.jp/ResultRikishiData/profile/2629/",
+        "results": [],
+        "profileUrl": "https://www.sumo.or.jp/ResultRikishiData/profile/3485/",
         "memo": ""
       }
     ],
     "west": [
       {
-        "id": 3939,
-        "name": "北の若",
-        "yomi": "きたのわか",
+        "id": 4158,
+        "name": "風賢央",
+        "yomi": "かぜけんおう",
         "rank": "前頭15",
         "side": "west",
-        "wins": 9,
-        "losses": 6,
+        "wins": 0,
+        "losses": 0,
         "draws": 0,
-        "results": [
-          "loss",
-          "win",
-          "loss",
-          "loss",
-          "loss",
-          "win",
-          "win",
-          "win",
-          "win",
-          "win",
-          "loss",
-          "loss",
-          "win",
-          "win",
-          "win"
-        ],
-        "profileUrl": "https://www.sumo.or.jp/ResultRikishiData/profile/3939/",
+        "results": [],
+        "profileUrl": "https://www.sumo.or.jp/ResultRikishiData/profile/4158/",
         "memo": ""
       }
     ]
@@ -1292,58 +668,26 @@ export const makuuchiData: RankGroup[] = [
         "yomi": "あらしふじ",
         "rank": "前頭16",
         "side": "east",
-        "wins": 7,
-        "losses": 8,
+        "wins": 0,
+        "losses": 0,
         "draws": 0,
-        "results": [
-          "win",
-          "win",
-          "loss",
-          "win",
-          "win",
-          "win",
-          "win",
-          "loss",
-          "loss",
-          "loss",
-          "loss",
-          "loss",
-          "win",
-          "loss",
-          "loss"
-        ],
+        "results": [],
         "profileUrl": "https://www.sumo.or.jp/ResultRikishiData/profile/4267/",
         "memo": ""
       }
     ],
     "west": [
       {
-        "id": 4232,
-        "name": "旭海雄",
-        "yomi": "きょくかいゆう",
+        "id": 3207,
+        "name": "千代翔馬",
+        "yomi": "ちよしょうま",
         "rank": "前頭16",
         "side": "west",
-        "wins": 8,
-        "losses": 7,
+        "wins": 0,
+        "losses": 0,
         "draws": 0,
-        "results": [
-          "win",
-          "loss",
-          "win",
-          "loss",
-          "win",
-          "loss",
-          "win",
-          "loss",
-          "win",
-          "win",
-          "loss",
-          "loss",
-          "loss",
-          "win",
-          "win"
-        ],
-        "profileUrl": "https://www.sumo.or.jp/ResultRikishiData/profile/4232/",
+        "results": [],
+        "profileUrl": "https://www.sumo.or.jp/ResultRikishiData/profile/3207/",
         "memo": ""
       }
     ]
@@ -1352,32 +696,16 @@ export const makuuchiData: RankGroup[] = [
     "title": "前頭17",
     "east": [
       {
-        "id": 4116,
-        "name": "大青山",
-        "yomi": "だいせいざん",
+        "id": 4358,
+        "name": "旭富士",
+        "yomi": "あさひふじ",
         "rank": "前頭17",
         "side": "east",
-        "wins": 3,
-        "losses": 12,
+        "wins": 0,
+        "losses": 0,
         "draws": 0,
-        "results": [
-          "loss",
-          "loss",
-          "loss",
-          "loss",
-          "win",
-          "loss",
-          "win",
-          "loss",
-          "loss",
-          "loss",
-          "win",
-          "loss",
-          "loss",
-          "loss",
-          "loss"
-        ],
-        "profileUrl": "https://www.sumo.or.jp/ResultRikishiData/profile/4116/",
+        "results": [],
+        "profileUrl": "https://www.sumo.or.jp/ResultRikishiData/profile/4358/",
         "memo": ""
       }
     ],
@@ -1390,63 +718,31 @@ export const juryo: RankGroup[] = [
     "title": "十両1",
     "east": [
       {
-        "id": 3207,
-        "name": "千代翔馬",
-        "yomi": "ちよしょうま",
+        "id": 3988,
+        "name": "生田目",
+        "yomi": "なばため",
         "rank": "十両1",
         "side": "east",
-        "wins": 8,
-        "losses": 7,
+        "wins": 0,
+        "losses": 0,
         "draws": 0,
-        "results": [
-          "loss",
-          "loss",
-          "loss",
-          "win",
-          "loss",
-          "win",
-          "win",
-          "win",
-          "loss",
-          "win",
-          "loss",
-          "win",
-          "win",
-          "win",
-          "loss"
-        ],
-        "profileUrl": "https://www.sumo.or.jp/ResultRikishiData/profile/3207/",
+        "results": [],
+        "profileUrl": "https://www.sumo.or.jp/ResultRikishiData/profile/3988/",
         "memo": ""
       }
     ],
     "west": [
       {
-        "id": 4231,
-        "name": "阿武剋",
-        "yomi": "おうのかつ",
+        "id": 3933,
+        "name": "時疾風",
+        "yomi": "ときはやて",
         "rank": "十両1",
         "side": "west",
-        "wins": 6,
-        "losses": 9,
+        "wins": 0,
+        "losses": 0,
         "draws": 0,
-        "results": [
-          "win",
-          "loss",
-          "loss",
-          "loss",
-          "loss",
-          "win",
-          "win",
-          "win",
-          "loss",
-          "win",
-          "loss",
-          "loss",
-          "loss",
-          "loss",
-          "win"
-        ],
-        "profileUrl": "https://www.sumo.or.jp/ResultRikishiData/profile/4231/",
+        "results": [],
+        "profileUrl": "https://www.sumo.or.jp/ResultRikishiData/profile/3933/",
         "memo": ""
       }
     ]
@@ -1455,63 +751,31 @@ export const juryo: RankGroup[] = [
     "title": "十両2",
     "east": [
       {
-        "id": 4158,
-        "name": "風賢央",
-        "yomi": "かぜけんおう",
+        "id": 4285,
+        "name": "朝翠龍",
+        "yomi": "あさすいりゅう",
         "rank": "十両2",
         "side": "east",
-        "wins": 10,
-        "losses": 5,
+        "wins": 0,
+        "losses": 0,
         "draws": 0,
-        "results": [
-          "loss",
-          "win",
-          "win",
-          "win",
-          "win",
-          "loss",
-          "win",
-          "win",
-          "loss",
-          "win",
-          "win",
-          "loss",
-          "win",
-          "win",
-          "loss"
-        ],
-        "profileUrl": "https://www.sumo.or.jp/ResultRikishiData/profile/4158/",
+        "results": [],
+        "profileUrl": "https://www.sumo.or.jp/ResultRikishiData/profile/4285/",
         "memo": ""
       }
     ],
     "west": [
       {
-        "id": 3594,
-        "name": "翔猿",
-        "yomi": "とびざる",
+        "id": 4101,
+        "name": "朝紅龍",
+        "yomi": "あさこうりゅう",
         "rank": "十両2",
         "side": "west",
-        "wins": 11,
-        "losses": 4,
+        "wins": 0,
+        "losses": 0,
         "draws": 0,
-        "results": [
-          "win",
-          "win",
-          "win",
-          "loss",
-          "win",
-          "win",
-          "loss",
-          "loss",
-          "win",
-          "win",
-          "win",
-          "win",
-          "loss",
-          "win",
-          "win"
-        ],
-        "profileUrl": "https://www.sumo.or.jp/ResultRikishiData/profile/3594/",
+        "results": [],
+        "profileUrl": "https://www.sumo.or.jp/ResultRikishiData/profile/4101/",
         "memo": ""
       }
     ]
@@ -1520,63 +784,31 @@ export const juryo: RankGroup[] = [
     "title": "十両3",
     "east": [
       {
-        "id": 3255,
-        "name": "輝",
-        "yomi": "かがやき",
+        "id": 3803,
+        "name": "炎鵬",
+        "yomi": "えんほう",
         "rank": "十両3",
         "side": "east",
-        "wins": 7,
-        "losses": 8,
+        "wins": 0,
+        "losses": 0,
         "draws": 0,
-        "results": [
-          "win",
-          "win",
-          "loss",
-          "win",
-          "win",
-          "loss",
-          "loss",
-          "loss",
-          "loss",
-          "loss",
-          "win",
-          "win",
-          "loss",
-          "win",
-          "loss"
-        ],
-        "profileUrl": "https://www.sumo.or.jp/ResultRikishiData/profile/3255/",
+        "results": [],
+        "profileUrl": "https://www.sumo.or.jp/ResultRikishiData/profile/3803/",
         "memo": ""
       }
     ],
     "west": [
       {
-        "id": 3521,
-        "name": "正代",
-        "yomi": "しょうだい",
+        "id": 3255,
+        "name": "輝",
+        "yomi": "かがやき",
         "rank": "十両3",
         "side": "west",
-        "wins": 5,
-        "losses": 10,
+        "wins": 0,
+        "losses": 0,
         "draws": 0,
-        "results": [
-          "loss",
-          "loss",
-          "loss",
-          "win",
-          "loss",
-          "loss",
-          "loss",
-          "loss",
-          "loss",
-          "win",
-          "win",
-          "loss",
-          "win",
-          "win",
-          "loss"
-        ],
-        "profileUrl": "https://www.sumo.or.jp/ResultRikishiData/profile/3521/",
+        "results": [],
+        "profileUrl": "https://www.sumo.or.jp/ResultRikishiData/profile/3255/",
         "memo": ""
       }
     ]
@@ -1585,63 +817,31 @@ export const juryo: RankGroup[] = [
     "title": "十両4",
     "east": [
       {
-        "id": 4287,
-        "name": "一意",
-        "yomi": "かずま",
+        "id": 4231,
+        "name": "阿武剋",
+        "yomi": "おうのかつ",
         "rank": "十両4",
         "side": "east",
-        "wins": 2,
-        "losses": 13,
+        "wins": 0,
+        "losses": 0,
         "draws": 0,
-        "results": [
-          "loss",
-          "loss",
-          "win",
-          "loss",
-          "loss",
-          "loss",
-          "loss",
-          "loss",
-          "loss",
-          "loss",
-          "loss",
-          "loss",
-          "loss",
-          "loss",
-          "win"
-        ],
-        "profileUrl": "https://www.sumo.or.jp/ResultRikishiData/profile/4287/",
+        "results": [],
+        "profileUrl": "https://www.sumo.or.jp/ResultRikishiData/profile/4231/",
         "memo": ""
       }
     ],
     "west": [
       {
-        "id": 4165,
-        "name": "嘉陽",
-        "yomi": "かよう",
+        "id": 3990,
+        "name": "獅司",
+        "yomi": "しし",
         "rank": "十両4",
         "side": "west",
-        "wins": 5,
-        "losses": 10,
+        "wins": 0,
+        "losses": 0,
         "draws": 0,
-        "results": [
-          "win",
-          "win",
-          "win",
-          "loss",
-          "loss",
-          "loss",
-          "loss",
-          "loss",
-          "win",
-          "loss",
-          "loss",
-          "loss",
-          "loss",
-          "loss",
-          "win"
-        ],
-        "profileUrl": "https://www.sumo.or.jp/ResultRikishiData/profile/4165/",
+        "results": [],
+        "profileUrl": "https://www.sumo.or.jp/ResultRikishiData/profile/3990/",
         "memo": ""
       }
     ]
@@ -1650,63 +850,31 @@ export const juryo: RankGroup[] = [
     "title": "十両5",
     "east": [
       {
-        "id": 2890,
-        "name": "竜電",
-        "yomi": "りゅうでん",
+        "id": 4121,
+        "name": "若ノ勝",
+        "yomi": "わかのしょう",
         "rank": "十両5",
         "side": "east",
-        "wins": 4,
-        "losses": 11,
+        "wins": 0,
+        "losses": 0,
         "draws": 0,
-        "results": [
-          "loss",
-          "loss",
-          "loss",
-          "win",
-          "win",
-          "loss",
-          "loss",
-          "loss",
-          "win",
-          "loss",
-          "loss",
-          "loss",
-          "loss",
-          "loss",
-          "win"
-        ],
-        "profileUrl": "https://www.sumo.or.jp/ResultRikishiData/profile/2890/",
+        "results": [],
+        "profileUrl": "https://www.sumo.or.jp/ResultRikishiData/profile/4121/",
         "memo": ""
       }
     ],
     "west": [
       {
-        "id": 3761,
-        "name": "若隆景",
-        "yomi": "わかたかかげ",
+        "id": 4142,
+        "name": "丹治",
+        "yomi": "たんじ",
         "rank": "十両5",
         "side": "west",
-        "wins": 14,
-        "losses": 1,
+        "wins": 0,
+        "losses": 0,
         "draws": 0,
-        "results": [
-          "win",
-          "win",
-          "win",
-          "win",
-          "win",
-          "win",
-          "win",
-          "win",
-          "win",
-          "loss",
-          "win",
-          "win",
-          "win",
-          "win",
-          "win"
-        ],
-        "profileUrl": "https://www.sumo.or.jp/ResultRikishiData/profile/3761/",
+        "results": [],
+        "profileUrl": "https://www.sumo.or.jp/ResultRikishiData/profile/4142/",
         "memo": ""
       }
     ]
@@ -1715,63 +883,31 @@ export const juryo: RankGroup[] = [
     "title": "十両6",
     "east": [
       {
-        "id": 3553,
-        "name": "湘南乃海",
-        "yomi": "しょうなんのうみ",
+        "id": 4116,
+        "name": "大青山",
+        "yomi": "だいせいざん",
         "rank": "十両6",
         "side": "east",
-        "wins": 6,
-        "losses": 9,
+        "wins": 0,
+        "losses": 0,
         "draws": 0,
-        "results": [
-          "win",
-          "win",
-          "loss",
-          "loss",
-          "loss",
-          "win",
-          "win",
-          "loss",
-          "loss",
-          "loss",
-          "win",
-          "win",
-          "loss",
-          "loss",
-          "loss"
-        ],
-        "profileUrl": "https://www.sumo.or.jp/ResultRikishiData/profile/3553/",
+        "results": [],
+        "profileUrl": "https://www.sumo.or.jp/ResultRikishiData/profile/4116/",
         "memo": ""
       }
     ],
     "west": [
       {
-        "id": 3988,
-        "name": "生田目",
-        "yomi": "なばため",
+        "id": 3521,
+        "name": "正代",
+        "yomi": "しょうだい",
         "rank": "十両6",
         "side": "west",
-        "wins": 10,
-        "losses": 5,
+        "wins": 0,
+        "losses": 0,
         "draws": 0,
-        "results": [
-          "loss",
-          "loss",
-          "win",
-          "win",
-          "win",
-          "win",
-          "win",
-          "win",
-          "win",
-          "win",
-          "loss",
-          "win",
-          "loss",
-          "win",
-          "loss"
-        ],
-        "profileUrl": "https://www.sumo.or.jp/ResultRikishiData/profile/3988/",
+        "results": [],
+        "profileUrl": "https://www.sumo.or.jp/ResultRikishiData/profile/3521/",
         "memo": ""
       }
     ]
@@ -1780,63 +916,31 @@ export const juryo: RankGroup[] = [
     "title": "十両7",
     "east": [
       {
-        "id": 4142,
-        "name": "丹治",
-        "yomi": "たんじ",
+        "id": 3367,
+        "name": "玉正鳳",
+        "yomi": "たましょうほう",
         "rank": "十両7",
         "side": "east",
-        "wins": 8,
-        "losses": 7,
+        "wins": 0,
+        "losses": 0,
         "draws": 0,
-        "results": [
-          "loss",
-          "win",
-          "win",
-          "loss",
-          "win",
-          "win",
-          "loss",
-          "win",
-          "loss",
-          "loss",
-          "loss",
-          "win",
-          "win",
-          "loss",
-          "win"
-        ],
-        "profileUrl": "https://www.sumo.or.jp/ResultRikishiData/profile/4142/",
+        "results": [],
+        "profileUrl": "https://www.sumo.or.jp/ResultRikishiData/profile/3367/",
         "memo": ""
       }
     ],
     "west": [
       {
-        "id": 4095,
-        "name": "日翔志",
-        "yomi": "ひとし",
+        "id": 4165,
+        "name": "嘉陽",
+        "yomi": "かよう",
         "rank": "十両7",
         "side": "west",
-        "wins": 5,
-        "losses": 8,
-        "draws": 2,
-        "results": [
-          "win",
-          "loss",
-          "draw",
-          "draw",
-          "loss",
-          "loss",
-          "loss",
-          "win",
-          "win",
-          "loss",
-          "loss",
-          "loss",
-          "win",
-          "win",
-          "loss"
-        ],
-        "profileUrl": "https://www.sumo.or.jp/ResultRikishiData/profile/4095/",
+        "wins": 0,
+        "losses": 0,
+        "draws": 0,
+        "results": [],
+        "profileUrl": "https://www.sumo.or.jp/ResultRikishiData/profile/4165/",
         "memo": ""
       }
     ]
@@ -1850,26 +954,10 @@ export const juryo: RankGroup[] = [
         "yomi": "みどりふじ",
         "rank": "十両8",
         "side": "east",
-        "wins": 7,
-        "losses": 8,
+        "wins": 0,
+        "losses": 0,
         "draws": 0,
-        "results": [
-          "win",
-          "win",
-          "loss",
-          "loss",
-          "loss",
-          "win",
-          "loss",
-          "loss",
-          "loss",
-          "loss",
-          "loss",
-          "win",
-          "win",
-          "win",
-          "win"
-        ],
+        "results": [],
         "profileUrl": "https://www.sumo.or.jp/ResultRikishiData/profile/3743/",
         "memo": ""
       }
@@ -1881,26 +969,10 @@ export const juryo: RankGroup[] = [
         "yomi": "とうはくりゅう",
         "rank": "十両8",
         "side": "west",
-        "wins": 7,
-        "losses": 8,
+        "wins": 0,
+        "losses": 0,
         "draws": 0,
-        "results": [
-          "loss",
-          "loss",
-          "loss",
-          "win",
-          "loss",
-          "loss",
-          "win",
-          "win",
-          "win",
-          "loss",
-          "loss",
-          "win",
-          "win",
-          "loss",
-          "win"
-        ],
+        "results": [],
         "profileUrl": "https://www.sumo.or.jp/ResultRikishiData/profile/3969/",
         "memo": ""
       }
@@ -1910,292 +982,16 @@ export const juryo: RankGroup[] = [
     "title": "十両9",
     "east": [
       {
-        "id": 3620,
-        "name": "御嶽海",
-        "yomi": "みたけうみ",
+        "id": 3553,
+        "name": "湘南乃海",
+        "yomi": "しょうなんのうみ",
         "rank": "十両9",
         "side": "east",
-        "wins": 6,
-        "losses": 9,
-        "draws": 0,
-        "results": [
-          "win",
-          "loss",
-          "win",
-          "win",
-          "loss",
-          "loss",
-          "loss",
-          "loss",
-          "loss",
-          "loss",
-          "win",
-          "loss",
-          "loss",
-          "win",
-          "win"
-        ],
-        "profileUrl": "https://www.sumo.or.jp/ResultRikishiData/profile/3620/",
-        "memo": ""
-      }
-    ],
-    "west": [
-      {
-        "id": 4164,
-        "name": "白熊",
-        "yomi": "しろくま",
-        "rank": "十両9",
-        "side": "west",
         "wins": 0,
-        "losses": 1,
-        "draws": 14,
-        "results": [
-          "loss",
-          "draw",
-          "draw",
-          "draw",
-          "draw",
-          "draw",
-          "draw",
-          "draw",
-          "draw",
-          "draw",
-          "draw",
-          "draw",
-          "draw",
-          "draw",
-          "draw"
-        ],
-        "profileUrl": "https://www.sumo.or.jp/ResultRikishiData/profile/4164/",
-        "memo": ""
-      }
-    ]
-  },
-  {
-    "title": "十両10",
-    "east": [
-      {
-        "id": 3803,
-        "name": "炎鵬",
-        "yomi": "えんほう",
-        "rank": "十両10",
-        "side": "east",
-        "wins": 11,
-        "losses": 4,
+        "losses": 0,
         "draws": 0,
-        "results": [
-          "win",
-          "win",
-          "win",
-          "loss",
-          "win",
-          "win",
-          "win",
-          "loss",
-          "win",
-          "win",
-          "win",
-          "loss",
-          "win",
-          "loss",
-          "win"
-        ],
-        "profileUrl": "https://www.sumo.or.jp/ResultRikishiData/profile/3803/",
-        "memo": ""
-      }
-    ],
-    "west": [
-      {
-        "id": 4121,
-        "name": "若ノ勝",
-        "yomi": "わかのしょう",
-        "rank": "十両10",
-        "side": "west",
-        "wins": 10,
-        "losses": 5,
-        "draws": 0,
-        "results": [
-          "loss",
-          "loss",
-          "win",
-          "loss",
-          "win",
-          "win",
-          "win",
-          "win",
-          "win",
-          "win",
-          "win",
-          "win",
-          "win",
-          "loss",
-          "loss"
-        ],
-        "profileUrl": "https://www.sumo.or.jp/ResultRikishiData/profile/4121/",
-        "memo": ""
-      }
-    ]
-  },
-  {
-    "title": "十両11",
-    "east": [
-      {
-        "id": 3818,
-        "name": "友風",
-        "yomi": "ともかぜ",
-        "rank": "十両11",
-        "side": "east",
-        "wins": 6,
-        "losses": 9,
-        "draws": 0,
-        "results": [
-          "loss",
-          "loss",
-          "loss",
-          "win",
-          "loss",
-          "loss",
-          "loss",
-          "loss",
-          "win",
-          "win",
-          "win",
-          "win",
-          "loss",
-          "win",
-          "loss"
-        ],
-        "profileUrl": "https://www.sumo.or.jp/ResultRikishiData/profile/3818/",
-        "memo": ""
-      }
-    ],
-    "west": [
-      {
-        "id": 2565,
-        "name": "佐田の海",
-        "yomi": "さだのうみ",
-        "rank": "十両11",
-        "side": "west",
-        "wins": 5,
-        "losses": 10,
-        "draws": 0,
-        "results": [
-          "win",
-          "win",
-          "loss",
-          "loss",
-          "loss",
-          "loss",
-          "loss",
-          "loss",
-          "loss",
-          "win",
-          "win",
-          "loss",
-          "win",
-          "loss",
-          "loss"
-        ],
-        "profileUrl": "https://www.sumo.or.jp/ResultRikishiData/profile/2565/",
-        "memo": ""
-      }
-    ]
-  },
-  {
-    "title": "十両12",
-    "east": [
-      {
-        "id": 4358,
-        "name": "旭富士",
-        "yomi": "あさひふじ",
-        "rank": "十両12",
-        "side": "east",
-        "wins": 13,
-        "losses": 2,
-        "draws": 0,
-        "results": [
-          "loss",
-          "win",
-          "win",
-          "win",
-          "win",
-          "win",
-          "win",
-          "win",
-          "win",
-          "win",
-          "win",
-          "loss",
-          "win",
-          "win",
-          "win"
-        ],
-        "profileUrl": "https://www.sumo.or.jp/ResultRikishiData/profile/4358/",
-        "memo": ""
-      }
-    ],
-    "west": [
-      {
-        "id": 3367,
-        "name": "玉正鳳",
-        "yomi": "たましょうほう",
-        "rank": "十両12",
-        "side": "west",
-        "wins": 10,
-        "losses": 5,
-        "draws": 0,
-        "results": [
-          "win",
-          "win",
-          "win",
-          "win",
-          "win",
-          "win",
-          "win",
-          "win",
-          "win",
-          "loss",
-          "loss",
-          "loss",
-          "loss",
-          "loss",
-          "win"
-        ],
-        "profileUrl": "https://www.sumo.or.jp/ResultRikishiData/profile/3367/",
-        "memo": ""
-      }
-    ]
-  },
-  {
-    "title": "十両13",
-    "east": [
-      {
-        "id": 3337,
-        "name": "明生",
-        "yomi": "めいせい",
-        "rank": "十両13",
-        "side": "east",
-        "wins": 5,
-        "losses": 10,
-        "draws": 0,
-        "results": [
-          "loss",
-          "win",
-          "loss",
-          "loss",
-          "win",
-          "win",
-          "loss",
-          "loss",
-          "loss",
-          "loss",
-          "loss",
-          "win",
-          "win",
-          "loss",
-          "loss"
-        ],
-        "profileUrl": "https://www.sumo.or.jp/ResultRikishiData/profile/3337/",
+        "results": [],
+        "profileUrl": "https://www.sumo.or.jp/ResultRikishiData/profile/3553/",
         "memo": ""
       }
     ],
@@ -2204,29 +1000,145 @@ export const juryo: RankGroup[] = [
         "id": 3927,
         "name": "時不動",
         "yomi": "ときふどう",
+        "rank": "十両9",
+        "side": "west",
+        "wins": 0,
+        "losses": 0,
+        "draws": 0,
+        "results": [],
+        "profileUrl": "https://www.sumo.or.jp/ResultRikishiData/profile/3927/",
+        "memo": ""
+      }
+    ]
+  },
+  {
+    "title": "十両10",
+    "east": [
+      {
+        "id": 3620,
+        "name": "御嶽海",
+        "yomi": "みたけうみ",
+        "rank": "十両10",
+        "side": "east",
+        "wins": 0,
+        "losses": 0,
+        "draws": 0,
+        "results": [],
+        "profileUrl": "https://www.sumo.or.jp/ResultRikishiData/profile/3620/",
+        "memo": ""
+      }
+    ],
+    "west": [
+      {
+        "id": 2890,
+        "name": "竜電",
+        "yomi": "りゅうでん",
+        "rank": "十両10",
+        "side": "west",
+        "wins": 0,
+        "losses": 0,
+        "draws": 0,
+        "results": [],
+        "profileUrl": "https://www.sumo.or.jp/ResultRikishiData/profile/2890/",
+        "memo": ""
+      }
+    ]
+  },
+  {
+    "title": "十両11",
+    "east": [
+      {
+        "id": 4095,
+        "name": "日翔志",
+        "yomi": "ひとし",
+        "rank": "十両11",
+        "side": "east",
+        "wins": 0,
+        "losses": 0,
+        "draws": 0,
+        "results": [],
+        "profileUrl": "https://www.sumo.or.jp/ResultRikishiData/profile/4095/",
+        "memo": ""
+      }
+    ],
+    "west": [
+      {
+        "id": 3818,
+        "name": "友風",
+        "yomi": "ともかぜ",
+        "rank": "十両11",
+        "side": "west",
+        "wins": 0,
+        "losses": 0,
+        "draws": 0,
+        "results": [],
+        "profileUrl": "https://www.sumo.or.jp/ResultRikishiData/profile/3818/",
+        "memo": ""
+      }
+    ]
+  },
+  {
+    "title": "十両12",
+    "east": [
+      {
+        "id": 3984,
+        "name": "夢道鵬",
+        "yomi": "むどうほう",
+        "rank": "十両12",
+        "side": "east",
+        "wins": 0,
+        "losses": 0,
+        "draws": 0,
+        "results": [],
+        "profileUrl": "https://www.sumo.or.jp/ResultRikishiData/profile/3984/",
+        "memo": ""
+      }
+    ],
+    "west": [
+      {
+        "id": 4302,
+        "name": "大碇",
+        "yomi": "おおいかり",
+        "rank": "十両12",
+        "side": "west",
+        "wins": 0,
+        "losses": 0,
+        "draws": 0,
+        "results": [],
+        "profileUrl": "https://www.sumo.or.jp/ResultRikishiData/profile/4302/",
+        "memo": ""
+      }
+    ]
+  },
+  {
+    "title": "十両13",
+    "east": [
+      {
+        "id": 4287,
+        "name": "一意",
+        "yomi": "かずま",
+        "rank": "十両13",
+        "side": "east",
+        "wins": 0,
+        "losses": 0,
+        "draws": 0,
+        "results": [],
+        "profileUrl": "https://www.sumo.or.jp/ResultRikishiData/profile/4287/",
+        "memo": ""
+      }
+    ],
+    "west": [
+      {
+        "id": 2565,
+        "name": "佐田の海",
+        "yomi": "さだのうみ",
         "rank": "十両13",
         "side": "west",
-        "wins": 9,
-        "losses": 6,
+        "wins": 0,
+        "losses": 0,
         "draws": 0,
-        "results": [
-          "win",
-          "loss",
-          "win",
-          "win",
-          "loss",
-          "loss",
-          "win",
-          "loss",
-          "win",
-          "win",
-          "win",
-          "win",
-          "win",
-          "loss",
-          "loss"
-        ],
-        "profileUrl": "https://www.sumo.or.jp/ResultRikishiData/profile/3927/",
+        "results": [],
+        "profileUrl": "https://www.sumo.or.jp/ResultRikishiData/profile/2565/",
         "memo": ""
       }
     ]
@@ -2235,32 +1147,16 @@ export const juryo: RankGroup[] = [
     "title": "十両14",
     "east": [
       {
-        "id": 4124,
-        "name": "羽出山",
-        "yomi": "はつやま",
+        "id": 4123,
+        "name": "豪刃雄",
+        "yomi": "ごうじんゆう",
         "rank": "十両14",
         "side": "east",
-        "wins": 4,
-        "losses": 11,
+        "wins": 0,
+        "losses": 0,
         "draws": 0,
-        "results": [
-          "loss",
-          "loss",
-          "loss",
-          "loss",
-          "loss",
-          "loss",
-          "win",
-          "win",
-          "loss",
-          "win",
-          "loss",
-          "loss",
-          "loss",
-          "win",
-          "loss"
-        ],
-        "profileUrl": "https://www.sumo.or.jp/ResultRikishiData/profile/4124/",
+        "results": [],
+        "profileUrl": "https://www.sumo.or.jp/ResultRikishiData/profile/4123/",
         "memo": ""
       }
     ],
@@ -2271,26 +1167,10 @@ export const juryo: RankGroup[] = [
         "yomi": "りゅうほう",
         "rank": "十両14",
         "side": "west",
-        "wins": 6,
-        "losses": 9,
+        "wins": 0,
+        "losses": 0,
         "draws": 0,
-        "results": [
-          "win",
-          "win",
-          "loss",
-          "win",
-          "win",
-          "loss",
-          "loss",
-          "win",
-          "loss",
-          "win",
-          "loss",
-          "loss",
-          "loss",
-          "loss",
-          "loss"
-        ],
+        "results": [],
         "profileUrl": "https://www.sumo.or.jp/ResultRikishiData/profile/4356/",
         "memo": ""
       }

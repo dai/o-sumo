@@ -606,9 +606,9 @@ describe('onRequest SEO visible body injection and edge stripping', () => {
       expect(appended).toContain('/archives/');
       expect(appended).toContain('/rikishi/');
       expect(appended).toContain('/kimarite/');
-      expect(appended).toContain('/202611-banzuke/');
-      expect(appended).toContain('/202611-yotei/');
-      expect(appended).toContain('/202611-torikumi/');
+      expect(appended).toContain('/202701-banzuke/');
+      expect(appended).toContain('/202701-yotei/');
+      expect(appended).toContain('/202701-torikumi/');
     } finally {
       spy.restore();
     }

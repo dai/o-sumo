@@ -4,6 +4,8 @@ import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import RikishiPage from './page';
 import RikishiProfilePage from './RikishiProfilePage';
 import { responsiveRikishiImage } from '../lib/rikishi-avatar';
+import { NOVEMBER2026_TORIKUMI_DATA } from '../lib/november2026-data';
+import { torikumiData } from '../lib/torikumi-data';
 
 const rikishiIndex = {
   updatedAt: '2026-04-27T08:15:00+09:00',
@@ -222,30 +224,44 @@ describe('Rikishi pages', () => {
   });
 
   it('renders this basho’s bouts from torikumi data', async () => {
-    vi.useFakeTimers({ toFake: ['Date'] });
-    vi.setSystemTime(new Date('2026-11-10T03:00:00Z'));
-    mockFetch();
+    // 現行の一月場所は開幕前で取組が未発表のため、公開済み取組を持つ十一月場所
+    // スナップショットを一時的に現行データとして扱い、場所中の表示を検証する。
+    const original = {
+      resultDays: torikumiData.resultDays,
+      scheduleDays: torikumiData.scheduleDays,
+    };
+    try {
+      vi.useFakeTimers({ toFake: ['Date'] });
+      vi.setSystemTime(new Date('2026-11-10T03:00:00Z'));
+      torikumiData.resultDays = NOVEMBER2026_TORIKUMI_DATA.resultDays;
+      torikumiData.scheduleDays = NOVEMBER2026_TORIKUMI_DATA.scheduleDays;
+      mockFetch();
 
-    render(
-      <MemoryRouter initialEntries={['/rikishi/4227']}>
-        <Routes>
-          <Route path="/rikishi/:id" element={<RikishiProfilePage />} />
-        </Routes>
-      </MemoryRouter>,
-    );
+      render(
+        <MemoryRouter initialEntries={['/rikishi/4227']}>
+          <Routes>
+            <Route path="/rikishi/:id" element={<RikishiProfilePage />} />
+          </Routes>
+        </MemoryRouter>,
+      );
 
-    const region = await screen.findByRole('region', { name: '今場所の取組' });
-    expect(within(region).getByText('令和八年十一月場所')).toBeInTheDocument();
-    expect(within(region).getByText('今日の相手')).toBeInTheDocument();
-    expect(within(region).getAllByRole('link', { name: /朝乃山/ })[0]).toBeInTheDocument();
-    expect(within(region).getByText('これまでの結果')).toBeInTheDocument();
-    expect(within(region).getByRole('link', { name: /義ノ富士/ })).toBeInTheDocument();
-    expect(within(region).getByRole('link', { name: /藤凌駕/ })).toBeInTheDocument();
-    expect(within(region).getByText('突き落とし')).toBeInTheDocument();
-    expect(within(region).getByText('寄り切り')).toBeInTheDocument();
-    expect(within(region).getAllByText('寄り倒し')[0]).toBeInTheDocument();
-    expect(within(region).queryByText('未定')).not.toBeInTheDocument();
-    expect(screen.getByText('横綱 / Onosato')).toBeInTheDocument();
+      const region = await screen.findByRole('region', { name: '今場所の取組' });
+      expect(within(region).getByText('令和九年一月場所')).toBeInTheDocument();
+      expect(within(region).getByText('今日の相手')).toBeInTheDocument();
+      expect(within(region).getAllByRole('link', { name: /朝乃山/ })[0]).toBeInTheDocument();
+      expect(within(region).getByText('これまでの結果')).toBeInTheDocument();
+      expect(within(region).getByRole('link', { name: /義ノ富士/ })).toBeInTheDocument();
+      expect(within(region).getByRole('link', { name: /藤凌駕/ })).toBeInTheDocument();
+      expect(within(region).getByText('突き落とし')).toBeInTheDocument();
+      expect(within(region).getByText('寄り切り')).toBeInTheDocument();
+      expect(within(region).getAllByText('寄り倒し')[0]).toBeInTheDocument();
+      expect(within(region).queryByText('未定')).not.toBeInTheDocument();
+      expect(screen.getByText('横綱 / Onosato')).toBeInTheDocument();
+    } finally {
+      torikumiData.resultDays = original.resultDays;
+      torikumiData.scheduleDays = original.scheduleDays;
+      vi.useRealTimers();
+    }
   });
 
   it('lists same-rank rikishi from the public index', async () => {

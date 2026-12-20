@@ -60,10 +60,10 @@ describe('buildSeoNoscriptHtml', () => {
     expect(html).toContain('番付');
     expect(html).toContain('取組予定');
     expect(html).toContain('取組・星取表');
-    expect(html).toContain('/202611-banzuke/');
-    expect(html).toContain('/202611-yotei/');
-    expect(html).toContain('/202611-torikumi/');
-    expect(html).not.toMatch(/href="\/202611-(banzuke|yotei|torikumi)"(?!\/)/);
+    expect(html).toContain('/202701-banzuke/');
+    expect(html).toContain('/202701-yotei/');
+    expect(html).toContain('/202701-torikumi/');
+    expect(html).not.toMatch(/href="\/202701-(banzuke|yotei|torikumi)"(?!\/)/);
   });
 
   it('renders a kimarite list for /kimarite/', async () => {
@@ -160,11 +160,11 @@ describe('buildSeoNoscriptHtml', () => {
     expect(ctx.calls).toContain('/api/v1/archive/202603.json');
   });
 
-  it('renders the current November basho banzuke from live JSON', async () => {
+  it('renders the current January basho banzuke from live JSON', async () => {
     const currentBanzuke = {
       ...baseBanzuke,
-      bashoName: '十一月場所',
-      updatedAt: '2026-10-26T15:16:49+09:00',
+      bashoName: '一月場所',
+      updatedAt: '2026-12-21T07:54:35+09:00',
       makuuchi: [],
       juryo: [{
         title: '十両',
@@ -173,7 +173,7 @@ describe('buildSeoNoscriptHtml', () => {
       }],
     };
     const ctx = makeContext({ '/api/v1/banzuke.json': currentBanzuke });
-    const html = await buildSeoNoscriptHtml('/202611-banzuke/', '2026年11月場所 番付 | o-sumo', ctx);
+    const html = await buildSeoNoscriptHtml('/202701-banzuke/', '2027年1月場所 番付 | o-sumo', ctx);
     expect(html).toContain('十両');
     expect(html).toContain('竜鳳');
     expect(html).toContain('/rikishi/4356/');
@@ -209,10 +209,10 @@ describe('buildSeoNoscriptHtml', () => {
     expect(ctx.calls).toContain('/api/v1/archive/202609.json');
   });
 
-  it('fetches current banzuke JSON for a November day route', async () => {
+  it('fetches current banzuke JSON for a January day route', async () => {
     const ctx = makeContext({ '/api/v1/banzuke.json': baseBanzuke });
-    const html = await buildSeoNoscriptHtml('/20261108-yotei/', '2026年11月場所 初日 取組予定 | o-sumo', ctx);
-    expect(html).toContain('<h1>2026年11月場所 初日 取組予定 | o-sumo</h1>');
+    const html = await buildSeoNoscriptHtml('/20270110-yotei/', '2027年1月場所 初日 取組予定 | o-sumo', ctx);
+    expect(html).toContain('<h1>2027年1月場所 初日 取組予定 | o-sumo</h1>');
     expect(ctx.calls).toContain('/api/v1/banzuke.json');
   });
 

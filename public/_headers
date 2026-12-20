@@ -109,6 +109,16 @@
   Link: </202611-yotei/index.md>; rel="alternate"; type="text/markdown"; title="Markdown version"
   Vary: Accept
 
+/202701-banzuke/
+  Link: </202701-banzuke/index.md>; rel="alternate"; type="text/markdown"; title="Markdown version"
+  Vary: Accept
+/202701-torikumi/
+  Link: </202701-torikumi/index.md>; rel="alternate"; type="text/markdown"; title="Markdown version"
+  Vary: Accept
+/202701-yotei/
+  Link: </202701-yotei/index.md>; rel="alternate"; type="text/markdown"; title="Markdown version"
+  Vary: Accept
+
 # Markdown for Agents: served as text/markdown when requested
 /*.md
   Content-Type: text/markdown; charset=utf-8

@@ -3,6 +3,288 @@ import type { ArchiveRouteIndexEntry } from './archive-types';
 
 export const ARCHIVE_ROUTE_INDEX: ArchiveRouteIndexEntry[] = [
   {
+    "monthKey": "202611",
+    "year": "令和八年",
+    "bashoName": "十一月場所",
+    "updatedAt": "2026-11-22T19:03:41+09:00",
+    "resultUpdatedAt": "2026-11-22T17:42:40+09:00",
+    "scheduleUpdatedAt": "2026-11-22T19:03:41+09:00",
+    "resultDays": [
+      {
+        "day": 1,
+        "isoDate": "2026-11-08",
+        "pathDate": "20261108",
+        "label": "初日",
+        "dayHead": "初日： 2026年11月8日(日)",
+        "status": "published",
+        "statusMessage": null
+      },
+      {
+        "day": 2,
+        "isoDate": "2026-11-09",
+        "pathDate": "20261109",
+        "label": "二日目",
+        "dayHead": "二日目： 2026年11月9日(月)",
+        "status": "published",
+        "statusMessage": null
+      },
+      {
+        "day": 3,
+        "isoDate": "2026-11-10",
+        "pathDate": "20261110",
+        "label": "三日目",
+        "dayHead": "三日目： 2026年11月10日(火)",
+        "status": "published",
+        "statusMessage": null
+      },
+      {
+        "day": 4,
+        "isoDate": "2026-11-11",
+        "pathDate": "20261111",
+        "label": "四日目",
+        "dayHead": "四日目： 2026年11月11日(水)",
+        "status": "published",
+        "statusMessage": null
+      },
+      {
+        "day": 5,
+        "isoDate": "2026-11-12",
+        "pathDate": "20261112",
+        "label": "五日目",
+        "dayHead": "五日目： 2026年11月12日(木)",
+        "status": "published",
+        "statusMessage": null
+      },
+      {
+        "day": 6,
+        "isoDate": "2026-11-13",
+        "pathDate": "20261113",
+        "label": "六日目",
+        "dayHead": "六日目： 2026年11月13日(金)",
+        "status": "published",
+        "statusMessage": null
+      },
+      {
+        "day": 7,
+        "isoDate": "2026-11-14",
+        "pathDate": "20261114",
+        "label": "七日目",
+        "dayHead": "七日目： 2026年11月14日(土)",
+        "status": "published",
+        "statusMessage": null
+      },
+      {
+        "day": 8,
+        "isoDate": "2026-11-15",
+        "pathDate": "20261115",
+        "label": "中日",
+        "dayHead": "中日： 2026年11月15日(日)",
+        "status": "published",
+        "statusMessage": null
+      },
+      {
+        "day": 9,
+        "isoDate": "2026-11-16",
+        "pathDate": "20261116",
+        "label": "九日目",
+        "dayHead": "九日目： 2026年11月16日(月)",
+        "status": "published",
+        "statusMessage": null
+      },
+      {
+        "day": 10,
+        "isoDate": "2026-11-17",
+        "pathDate": "20261117",
+        "label": "十日目",
+        "dayHead": "十日目： 2026年11月17日(火)",
+        "status": "published",
+        "statusMessage": null
+      },
+      {
+        "day": 11,
+        "isoDate": "2026-11-18",
+        "pathDate": "20261118",
+        "label": "十一日目",
+        "dayHead": "十一日目： 2026年11月18日(水)",
+        "status": "published",
+        "statusMessage": null
+      },
+      {
+        "day": 12,
+        "isoDate": "2026-11-19",
+        "pathDate": "20261119",
+        "label": "十二日目",
+        "dayHead": "十二日目： 2026年11月19日(木)",
+        "status": "published",
+        "statusMessage": null
+      },
+      {
+        "day": 13,
+        "isoDate": "2026-11-20",
+        "pathDate": "20261120",
+        "label": "十三日目",
+        "dayHead": "十三日目： 2026年11月20日(金)",
+        "status": "published",
+        "statusMessage": null
+      },
+      {
+        "day": 14,
+        "isoDate": "2026-11-21",
+        "pathDate": "20261121",
+        "label": "十四日目",
+        "dayHead": "十四日目： 2026年11月21日(土)",
+        "status": "published",
+        "statusMessage": null
+      },
+      {
+        "day": 15,
+        "isoDate": "2026-11-22",
+        "pathDate": "20261122",
+        "label": "千秋楽",
+        "dayHead": "千秋楽： 2026年11月22日(日)",
+        "status": "published",
+        "statusMessage": null
+      }
+    ],
+    "scheduleDays": [
+      {
+        "day": 1,
+        "isoDate": "2026-11-08",
+        "pathDate": "20261108",
+        "label": "初日",
+        "dayHead": "初日： 2026年11月8日(日)",
+        "status": "published",
+        "statusMessage": null
+      },
+      {
+        "day": 2,
+        "isoDate": "2026-11-09",
+        "pathDate": "20261109",
+        "label": "二日目",
+        "dayHead": "二日目： 2026年11月9日(月)",
+        "status": "published",
+        "statusMessage": null
+      },
+      {
+        "day": 3,
+        "isoDate": "2026-11-10",
+        "pathDate": "20261110",
+        "label": "三日目",
+        "dayHead": "三日目： 2026年11月10日(火)",
+        "status": "published",
+        "statusMessage": null
+      },
+      {
+        "day": 4,
+        "isoDate": "2026-11-11",
+        "pathDate": "20261111",
+        "label": "四日目",
+        "dayHead": "四日目： 2026年11月11日(水)",
+        "status": "published",
+        "statusMessage": null
+      },
+      {
+        "day": 5,
+        "isoDate": "2026-11-12",
+        "pathDate": "20261112",
+        "label": "五日目",
+        "dayHead": "五日目： 2026年11月12日(木)",
+        "status": "published",
+        "statusMessage": null
+      },
+      {
+        "day": 6,
+        "isoDate": "2026-11-13",
+        "pathDate": "20261113",
+        "label": "六日目",
+        "dayHead": "六日目： 2026年11月13日(金)",
+        "status": "published",
+        "statusMessage": null
+      },
+      {
+        "day": 7,
+        "isoDate": "2026-11-14",
+        "pathDate": "20261114",
+        "label": "七日目",
+        "dayHead": "七日目： 2026年11月14日(土)",
+        "status": "published",
+        "statusMessage": null
+      },
+      {
+        "day": 8,
+        "isoDate": "2026-11-15",
+        "pathDate": "20261115",
+        "label": "中日",
+        "dayHead": "中日： 2026年11月15日(日)",
+        "status": "published",
+        "statusMessage": null
+      },
+      {
+        "day": 9,
+        "isoDate": "2026-11-16",
+        "pathDate": "20261116",
+        "label": "九日目",
+        "dayHead": "九日目： 2026年11月16日(月)",
+        "status": "published",
+        "statusMessage": null
+      },
+      {
+        "day": 10,
+        "isoDate": "2026-11-17",
+        "pathDate": "20261117",
+        "label": "十日目",
+        "dayHead": "十日目： 2026年11月17日(火)",
+        "status": "published",
+        "statusMessage": null
+      },
+      {
+        "day": 11,
+        "isoDate": "2026-11-18",
+        "pathDate": "20261118",
+        "label": "十一日目",
+        "dayHead": "十一日目： 2026年11月18日(水)",
+        "status": "published",
+        "statusMessage": null
+      },
+      {
+        "day": 12,
+        "isoDate": "2026-11-19",
+        "pathDate": "20261119",
+        "label": "十二日目",
+        "dayHead": "十二日目： 2026年11月19日(木)",
+        "status": "published",
+        "statusMessage": null
+      },
+      {
+        "day": 13,
+        "isoDate": "2026-11-20",
+        "pathDate": "20261120",
+        "label": "十三日目",
+        "dayHead": "十三日目： 2026年11月20日(金)",
+        "status": "published",
+        "statusMessage": null
+      },
+      {
+        "day": 14,
+        "isoDate": "2026-11-21",
+        "pathDate": "20261121",
+        "label": "十四日目",
+        "dayHead": "十四日目： 2026年11月21日(土)",
+        "status": "published",
+        "statusMessage": null
+      },
+      {
+        "day": 15,
+        "isoDate": "2026-11-22",
+        "pathDate": "20261122",
+        "label": "千秋楽",
+        "dayHead": "千秋楽： 2026年11月22日(日)",
+        "status": "published",
+        "statusMessage": null
+      }
+    ]
+  },
+  {
     "monthKey": "202609",
     "year": "令和八年",
     "bashoName": "九月場所",
