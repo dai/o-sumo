@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "latestGood": {
-    "updatedAt": "2026-12-19T10:11:29.213210+00:00",
+    "updatedAt": "2026-12-20T00:30:01.921185+00:00",
     "sources": [
       {
         "id": "sumo-association",
@@ -19,10 +19,19 @@
     "items": [
       {
         "id": "dmenu-docomo-20261219073",
-        "title": "大相撲　元横綱武蔵丸の小学生長男が「デカすぎでビビる」ハワイ出身の弟子２人に負けない食べっぷり→親方も苦笑い　武蔵川親方の優しさにじむシーンも",
+        "title": "大相撲　元横綱武蔵丸の小学生長男が「デカすぎでビビる」ハワイ出身の弟子２人に負けない食べっぷり→親方も苦笑い　優しさにじむシーンも",
         "url": "https://topics.smt.docomo.ne.jp/article/dailysports/sports/20261219073",
         "publishedAt": "2026-12-19",
         "publishedAtRaw": "デイリースポーツ　12月19日 17時22分",
+        "sourceId": "dmenu-docomo",
+        "sourceLabel": "dmenuスポーツ"
+      },
+      {
+        "id": "dmenu-docomo-jiji-2026121900411",
+        "title": "伊勢ケ浜部屋、勢力拡大の要因とは＝３０年ぶりに関取１０人―大相撲・クローズアップ",
+        "url": "https://topics.smt.docomo.ne.jp/article/jiji/sports/jiji-2026121900411",
+        "publishedAt": "2026-12-19",
+        "publishedAtRaw": "時事通信　12月19日 15時02分",
         "sourceId": "dmenu-docomo",
         "sourceLabel": "dmenuスポーツ"
       },
@@ -50,15 +59,6 @@
         "url": "https://topics.smt.docomo.ne.jp/article/hochi/sports/hochi-20261218-OHT1T51082",
         "publishedAt": "2026-12-18",
         "publishedAtRaw": "スポーツ報知　12月18日 13時16分",
-        "sourceId": "dmenu-docomo",
-        "sourceLabel": "dmenuスポーツ"
-      },
-      {
-        "id": "dmenu-docomo-nikkangendai-1270628",
-        "title": "元関脇安美錦・安治川親方〈5〉おかみさんと築いた「ウチの部屋の新しい形」 大関安青錦については…【吉田賢vs親方 がっぷり対談】",
-        "url": "https://topics.smt.docomo.ne.jp/article/nikkangendai/sports/nikkangendai-1270628",
-        "publishedAt": "2026-12-18",
-        "publishedAtRaw": "日刊ゲンダイDIGITAL　12月18日 11時04分",
         "sourceId": "dmenu-docomo",
         "sourceLabel": "dmenuスポーツ"
       },
@@ -92,8 +92,8 @@
     ],
     "lastFailureStreak": 0
   },
-  "lastAttemptAt": "2026-12-19T10:11:29.223935+00:00",
-  "lastSuccessAt": "2026-12-19T10:11:29.213210+00:00",
+  "lastAttemptAt": "2026-12-20T00:30:01.931598+00:00",
+  "lastSuccessAt": "2026-12-20T00:30:01.921185+00:00",
   "consecutiveFailures": 0,
   "processedRuns": {
     "35048162526": {
@@ -1363,9 +1363,13 @@
     "50474738813": {
       "attemptedAt": "2026-12-19T10:11:29.223935+00:00",
       "outcome": "success"
+    },
+    "50559566274": {
+      "attemptedAt": "2026-12-20T00:30:01.931598+00:00",
+      "outcome": "success"
     }
   },
-  "lastRunId": "50474738813",
+  "lastRunId": "50559566274",
   "lastPublishedDate": "2026-12-19",
   "lastPublishedSha": "69d2e8c863745bd491607ccfc97c7b36e245216b",
   "initializedAt": "2026-09-16T02:29:25.410449+00:00"
