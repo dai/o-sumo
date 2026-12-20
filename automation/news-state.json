@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "latestGood": {
-    "updatedAt": "2026-12-20T00:30:01.921185+00:00",
+    "updatedAt": "2026-12-20T10:11:38.609524+00:00",
     "sources": [
       {
         "id": "sumo-association",
@@ -17,6 +17,24 @@
       }
     ],
     "items": [
+      {
+        "id": "dmenu-docomo-tbs-3169086",
+        "title": "【大相撲】大病乗り越え復活Ｖの弟・若隆景と職人技で13勝の兄・若元春、史上初兄弟優勝はならずも九州場所で見た“大波3兄弟”の絆",
+        "url": "https://topics.smt.docomo.ne.jp/article/tbs/sports/tbs-3169086",
+        "publishedAt": "2026-12-20",
+        "publishedAtRaw": "TBS NEWS DIG　12月20日 17時30分",
+        "sourceId": "dmenu-docomo",
+        "sourceLabel": "dmenuスポーツ"
+      },
+      {
+        "id": "dmenu-docomo-yomiuri-20261220-GYT1T00142",
+        "title": "冬巡業が最終日、大の里「しっかり稽古できた」３場所連続優勝へ手応え…嘉陽も会場盛り上げ",
+        "url": "https://topics.smt.docomo.ne.jp/article/yomiuri/sports/yomiuri-20261220-GYT1T00142",
+        "publishedAt": "2026-12-20",
+        "publishedAtRaw": "読売新聞　12月20日 16時12分",
+        "sourceId": "dmenu-docomo",
+        "sourceLabel": "dmenuスポーツ"
+      },
       {
         "id": "dmenu-docomo-20261219073",
         "title": "大相撲　元横綱武蔵丸の小学生長男が「デカすぎでビビる」ハワイ出身の弟子２人に負けない食べっぷり→親方も苦笑い　優しさにじむシーンも",
@@ -41,24 +59,6 @@
         "url": "https://topics.smt.docomo.ne.jp/article/ans/sports/ans-766201",
         "publishedAt": "2026-12-19",
         "publishedAtRaw": "THE ANSWER　12月19日 10時55分",
-        "sourceId": "dmenu-docomo",
-        "sourceLabel": "dmenuスポーツ"
-      },
-      {
-        "id": "dmenu-docomo-tbs-3167989",
-        "title": "【大相撲】大の里は初日黒星から貴乃花以来の快挙、豊昇龍は3日連続金星配給からの勝ち越し　両横綱が苦難乗り越え見せた覚悟",
-        "url": "https://topics.smt.docomo.ne.jp/article/tbs/sports/tbs-3167989",
-        "publishedAt": "2026-12-19",
-        "publishedAtRaw": "TBS NEWS DIG　12月19日 6時00分",
-        "sourceId": "dmenu-docomo",
-        "sourceLabel": "dmenuスポーツ"
-      },
-      {
-        "id": "dmenu-docomo-hochi-20261218-OHT1T51082",
-        "title": "新十両・碇潟改め大碇が荒汐部屋に出稽古　十両・竜鳳らと２６番取る気合の稽古　念願の昇進パーティーを心待ち「自分が主役というか、僕のパーティー」",
-        "url": "https://topics.smt.docomo.ne.jp/article/hochi/sports/hochi-20261218-OHT1T51082",
-        "publishedAt": "2026-12-18",
-        "publishedAtRaw": "スポーツ報知　12月18日 13時16分",
         "sourceId": "dmenu-docomo",
         "sourceLabel": "dmenuスポーツ"
       },
@@ -92,8 +92,8 @@
     ],
     "lastFailureStreak": 0
   },
-  "lastAttemptAt": "2026-12-20T00:30:01.931598+00:00",
-  "lastSuccessAt": "2026-12-20T00:30:01.921185+00:00",
+  "lastAttemptAt": "2026-12-20T10:11:38.620646+00:00",
+  "lastSuccessAt": "2026-12-20T10:11:38.609524+00:00",
   "consecutiveFailures": 0,
   "processedRuns": {
     "35048162526": {
@@ -1367,9 +1367,13 @@
     "50559566274": {
       "attemptedAt": "2026-12-20T00:30:01.931598+00:00",
       "outcome": "success"
+    },
+    "50611769300": {
+      "attemptedAt": "2026-12-20T10:11:38.620646+00:00",
+      "outcome": "success"
     }
   },
-  "lastRunId": "50559566274",
+  "lastRunId": "50611769300",
   "lastPublishedDate": "2026-12-19",
   "lastPublishedSha": "69d2e8c863745bd491607ccfc97c7b36e245216b",
   "initializedAt": "2026-09-16T02:29:25.410449+00:00"
