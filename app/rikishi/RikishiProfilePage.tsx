@@ -24,6 +24,8 @@ import { KimariteRadar } from './KimariteRadar';
 import './page.css';
 
 const SAME_RANK_LIMIT = 8;
+// The Association supplies this site-wide OG image when no wrestler portrait exists.
+const ASSOCIATION_DEFAULT_PHOTO = /^https?:\/\/(?:www\.)?sumo\.or\.jp\/img\/common\/fb_logo\.gif(?:[?#]|$)/i;
 
 function textOrUnknown(value: string | undefined, unknownLabel: string): string {
   return value && value.trim() ? value : unknownLabel;
@@ -138,6 +140,8 @@ export default function RikishiProfilePage() {
     };
   }, [profile?.id, profile?.currentRank]);
 
+  const photoUrl = profile?.photoUrl?.trim();
+  const hasPortrait = Boolean(photoUrl && !ASSOCIATION_DEFAULT_PHOTO.test(photoUrl));
   const career = profile ? formatCareerRecord(profile) : null;
   usePageMetaOverride(profile ? {
     pathname: rikishiProfilePath(profile.id),
@@ -214,13 +218,13 @@ export default function RikishiProfilePage() {
         {status === 'ready' && profile ? (
           <article className="rikishi-profile-detail">
             <div className="rikishi-profile-hero">
-              {profile.photoUrl ? (
-                isLocalRikishiImagePath(profile.photoUrl) ? (
+              {photoUrl && hasPortrait ? (
+                isLocalRikishiImagePath(photoUrl) ? (
                   <RikishiPortrait id={profile.id} slot="profile" className="rikishi-profile-photo" />
                 ) : (
                   <img
                     className="rikishi-profile-photo"
-                    src={profile.photoUrl}
+                    src={photoUrl}
                     alt=""
                     aria-hidden="true"
                     width={128}

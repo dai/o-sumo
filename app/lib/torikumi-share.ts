@@ -55,10 +55,12 @@ export function collectMyRikishiShareEntries({
   sections,
   isSaved,
   absenteeIds,
+  resolveShikona = canonicalShikona,
 }: {
   sections: readonly MyRikishiFilterSection[];
   isSaved: MyRikishiMatcher;
   absenteeIds: ReadonlySet<number>;
+  resolveShikona?: typeof canonicalShikona;
 }): MyRikishiShareEntry[] {
   const entries: MyRikishiShareEntry[] = [];
 
@@ -83,11 +85,11 @@ export function collectMyRikishiShareEntries({
         division: section.division,
         boutNo: match.boutNo,
         shikona: useEast
-          ? canonicalShikona(match.eastProfileUrl, match.eastName)
-          : canonicalShikona(match.westProfileUrl, match.westName),
+          ? resolveShikona(match.eastProfileUrl, match.eastName)
+          : resolveShikona(match.westProfileUrl, match.westName),
         opponent: useEast
-          ? canonicalShikona(match.westProfileUrl, match.westName)
-          : canonicalShikona(match.eastProfileUrl, match.eastName),
+          ? resolveShikona(match.westProfileUrl, match.westName)
+          : resolveShikona(match.eastProfileUrl, match.eastName),
         outcome,
         kimarite: outcome ? match.kimarite : '',
       });

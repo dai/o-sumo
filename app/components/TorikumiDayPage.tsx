@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { canonicalEnglish, canonicalShikona, divisionAnchorId } from '../lib/rikishi-display';
+import { createBoutNameResolver, divisionAnchorId } from '../lib/rikishi-display';
 import SortToggle from './SortToggle';
 import { type SortOrder, sortMatches } from '../lib/sorting';
 import { type TorikumiArchiveDay, type TorikumiDataSet, type TorikumiDivisionDay, type TorikumiMatch } from '../lib/torikumi-data';
@@ -62,9 +62,7 @@ function sectionMeta(day: { makuuchi: TorikumiDivisionDay; juryo: TorikumiDivisi
   return division === '幕内' ? day.makuuchi : day.juryo;
 }
 
-function displayName(name: string, profileUrl: string): string {
-  return canonicalShikona(profileUrl, name);
-}
+type BoutNames = ReturnType<typeof createBoutNameResolver>;
 
 function formatDayLabel(dayItem: TorikumiArchiveDay, isJa: boolean): string {
   if (isJa) return dayItem.label;
@@ -97,7 +95,6 @@ function RikishiMatchName({ name, profileUrl, banzukePath, record }: { name: str
   const { t } = useTranslation('common');
   const { isSaved } = useMyRikishi();
   const id = extractRikishiIdFromProfileUrl(profileUrl);
-  const shikona = displayName(name, profileUrl);
   const recordText = formatRecord(record);
   const isMyRikishi = id !== null && isSaved(id);
 
@@ -108,24 +105,24 @@ function RikishiMatchName({ name, profileUrl, banzukePath, record }: { name: str
   ) : null;
 
   if (!id) {
-    return <div className="name">{shikona}{recordText}{badge}</div>;
+    return <div className="name">{name}{recordText}{badge}</div>;
   }
 
   return (
     <Link to={banzukeRikishiPath(banzukePath, id)} className="torikumi-rikishi-link">
-      <span className="name">{shikona}{recordText}{badge}</span>
+      <span className="name">{name}{recordText}{badge}</span>
     </Link>
   );
 }
 
-function kimariteContent(match: TorikumiMatch, pendingLabel: string): React.ReactNode {
+function kimariteContent(match: TorikumiMatch, pendingLabel: string, names: BoutNames): React.ReactNode {
   if (match.kimarite === '未定' && !match.winner) {
     return <span className="kimarite-pending" aria-label={pendingLabel}>—</span>;
   }
   if (!match.winner) return match.kimarite;
   const winnerName = match.winner === 'east'
-    ? canonicalShikona(match.eastProfileUrl, match.eastName)
-    : canonicalShikona(match.westProfileUrl, match.westName);
+    ? names.shikona(match.eastProfileUrl, match.eastName)
+    : names.shikona(match.westProfileUrl, match.westName);
   return `${match.kimarite}（${winnerName}）`;
 }
 
@@ -191,6 +188,7 @@ function renderUnifiedResultRows({
   t,
   banzukePath,
   recordMap,
+  names,
   absenteeIds,
   isSaved,
 }: {
@@ -199,6 +197,7 @@ function renderUnifiedResultRows({
   t: ReturnType<typeof useTranslation>['t'];
   banzukePath: string;
   recordMap: Map<string, { wins: number; losses: number; draws: number }>;
+  names: BoutNames;
   absenteeIds: Set<number>;
   isSaved: (id: number) => boolean;
 }) {
@@ -237,16 +236,16 @@ function renderUnifiedResultRows({
               >
                 <div className={`cell east rikishi-card ${match.winner === 'east' ? 'winner' : ''}`} role="cell">
                   {match.winner === 'east' ? <span className="winner-badge">{t('torikumi.day.winner')}</span> : null}
-                  <RikishiMatchName name={match.eastName} profileUrl={match.eastProfileUrl} banzukePath={banzukePath} record={recordMap.get(match.eastProfileUrl)} />
-                  <div className="english">{canonicalEnglish(match.eastProfileUrl, match.eastName, match.eastEnglish)}</div>
+                  <RikishiMatchName name={names.shikona(match.eastProfileUrl, match.eastName)} profileUrl={match.eastProfileUrl} banzukePath={banzukePath} record={recordMap.get(match.eastProfileUrl)} />
+                  <div className="english">{names.english(match.eastProfileUrl, match.eastName, match.eastYomi, match.eastEnglish)}</div>
                 </div>
                 <div className={`cell kimarite kimarite-value ${match.winner ? `winner-${match.winner}` : ''}`} role="cell">
-                  {kimariteContent(match, t('torikumi.day.kimaritePending'))}
+                  {kimariteContent(match, t('torikumi.day.kimaritePending'), names)}
                 </div>
                 <div className={`cell west rikishi-card ${match.winner === 'west' ? 'winner' : ''}`} role="cell">
                   {match.winner === 'west' ? <span className="winner-badge">{t('torikumi.day.winner')}</span> : null}
-                  <RikishiMatchName name={match.westName} profileUrl={match.westProfileUrl} banzukePath={banzukePath} record={recordMap.get(match.westProfileUrl)} />
-                  <div className="english">{canonicalEnglish(match.westProfileUrl, match.westName, match.westEnglish)}</div>
+                  <RikishiMatchName name={names.shikona(match.westProfileUrl, match.westName)} profileUrl={match.westProfileUrl} banzukePath={banzukePath} record={recordMap.get(match.westProfileUrl)} />
+                  <div className="english">{names.english(match.westProfileUrl, match.westName, match.westYomi, match.westEnglish)}</div>
                 </div>
               </div>
             );
@@ -286,6 +285,7 @@ function TorikumiTable({
   t,
   banzukePath,
   recordMap,
+  names,
   absenteeIds,
   myRikishiOnly,
   isSaved,
@@ -304,6 +304,7 @@ function TorikumiTable({
   t: ReturnType<typeof useTranslation>['t'];
   banzukePath: string;
   recordMap: Map<string, { wins: number; losses: number; draws: number }>;
+  names: BoutNames;
   absenteeIds: Set<number>;
   myRikishiOnly: boolean;
   isSaved: (id: number) => boolean;
@@ -327,7 +328,7 @@ function TorikumiTable({
             {t('torikumi.day.resultNotUpdated', { division: '十両' })}
           </div>
         ) : (
-          renderUnifiedResultRows({ sections, title, t, banzukePath, recordMap, absenteeIds, isSaved })
+          renderUnifiedResultRows({ sections, title, t, banzukePath, recordMap, names, absenteeIds, isSaved })
         )}
       </section>
     );
@@ -382,18 +383,18 @@ function TorikumiTable({
                       id={divisionAnchorId(division, match.boutNo)}
                     >
                       <div className={`cell east rikishi-card ${match.winner === 'east' ? 'winner' : ''}`} role="cell">
-                        <RikishiMatchName name={match.eastName} profileUrl={match.eastProfileUrl} banzukePath={banzukePath} record={recordMap.get(match.eastProfileUrl)} />
-                        <div className="english">{canonicalEnglish(match.eastProfileUrl, match.eastName, match.eastEnglish)}</div>
+                        <RikishiMatchName name={names.shikona(match.eastProfileUrl, match.eastName)} profileUrl={match.eastProfileUrl} banzukePath={banzukePath} record={recordMap.get(match.eastProfileUrl)} />
+                        <div className="english">{names.english(match.eastProfileUrl, match.eastName, match.eastYomi, match.eastEnglish)}</div>
                       </div>
                       <div className={`cell kimarite kimarite-value ${match.winner && match.kimarite === '不戦' ? `winner-${match.winner}` : ''}`} role="cell">
                         {match.winner ? (
-                          kimariteContent(match, t('torikumi.day.kimaritePending'))
+                          kimariteContent(match, t('torikumi.day.kimaritePending'), names)
                         ) : (
                           <MatchupPopup
                             eastId={extractRikishiIdFromProfileUrl(match.eastProfileUrl)}
                             westId={extractRikishiIdFromProfileUrl(match.westProfileUrl)}
-                            eastName={displayName(match.eastName, match.eastProfileUrl)}
-                            westName={displayName(match.westName, match.westProfileUrl)}
+                            eastName={names.shikona(match.eastProfileUrl, match.eastName)}
+                            westName={names.shikona(match.westProfileUrl, match.westName)}
                             matchupWinsMap={matchupWinsMap ?? new Map()}
                             bashoTitle={bashoTitle}
                             dayLabel={dayLabel}
@@ -403,8 +404,8 @@ function TorikumiTable({
                         )}
                       </div>
                       <div className={`cell west rikishi-card ${match.winner === 'west' ? 'winner' : ''}`} role="cell">
-                        <RikishiMatchName name={match.westName} profileUrl={match.westProfileUrl} banzukePath={banzukePath} record={recordMap.get(match.westProfileUrl)} />
-                        <div className="english">{canonicalEnglish(match.westProfileUrl, match.westName, match.westEnglish)}</div>
+                        <RikishiMatchName name={names.shikona(match.westProfileUrl, match.westName)} profileUrl={match.westProfileUrl} banzukePath={banzukePath} record={recordMap.get(match.westProfileUrl)} />
+                        <div className="english">{names.english(match.westProfileUrl, match.westName, match.westYomi, match.westEnglish)}</div>
                       </div>
                     </div>
                   );
@@ -601,6 +602,10 @@ export default function TorikumiDayPage({ day, mode }: { day: TorikumiArchiveDay
     () => (archiveState.document ? createRecordMap(archiveState.document.banzuke) : new Map()),
     [archiveState.document],
   );
+  const names = React.useMemo(
+    () => createBoutNameResolver(monthKey, archiveState.document?.banzuke),
+    [monthKey, archiveState.document],
+  );
   const yushoSummary = React.useMemo(() => {
     if (mode !== 'result') return null;
     const makuuchiBanzuke = archiveState.document?.banzuke.makuuchi
@@ -610,8 +615,9 @@ export default function TorikumiDayPage({ day, mode }: { day: TorikumiArchiveDay
       targetDay: day.day,
       makuuchiBanzuke,
       visibleDayData,
+      resolveShikona: names.shikona,
     });
-  }, [mode, archive, day.day, archiveState.document, monthKey, visibleDayData]);
+  }, [mode, archive, day.day, archiveState.document, monthKey, visibleDayData, names]);
 
   // マイ力士（推し）フィルター。マイ力士が未登録のときは絞り込めないため無効扱いにする。
   const hasMyRikishi = ids.length > 0;
@@ -633,9 +639,9 @@ export default function TorikumiDayPage({ day, mode }: { day: TorikumiArchiveDay
   // X シェア。表示中のマイ力士が関わる取組から投稿文を生成する。
   const shareEntries = React.useMemo(
     () => (filterEnabled
-      ? collectMyRikishiShareEntries({ sections, isSaved, absenteeIds })
+      ? collectMyRikishiShareEntries({ sections, isSaved, absenteeIds, resolveShikona: names.shikona })
       : []),
-    [sections, filterEnabled, isSaved, absenteeIds],
+    [sections, filterEnabled, isSaved, absenteeIds, names],
   );
   const shareLabels: MyRikishiShareLabels = {
     resultWin: t('torikumi.day.shareResultWin'),
@@ -823,6 +829,7 @@ export default function TorikumiDayPage({ day, mode }: { day: TorikumiArchiveDay
           t={t}
           banzukePath={banzukePath}
           recordMap={recordMap}
+          names={names}
           absenteeIds={absenteeIds}
           myRikishiOnly={filterEnabled}
           isSaved={isSaved}
