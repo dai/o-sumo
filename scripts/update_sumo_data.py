@@ -2247,6 +2247,9 @@ def write_rikishi_json(rikishi_list: list[dict], profiles: dict[int, dict]) -> N
             "sourceUrl": rikishi["profileUrl"],
             "updatedAt": updated_at,
         }
+        shikona_history = profile_data.get("shikonaHistory", [])
+        if isinstance(shikona_history, list) and len(shikona_history) >= 2:
+            profile_json["shikonaHistory"] = [str(name) for name in shikona_history]
         write_text_lf(
             profile_dir / f"{rikishi_id}.json",
             json.dumps(profile_json, ensure_ascii=False, indent=2),

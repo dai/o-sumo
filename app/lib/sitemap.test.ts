@@ -312,7 +312,7 @@ describe('sitemap lastmod', () => {
     const xml = renderSitemapXml([], [{ id: 4227 }, { id: 101 }], [], [], { buildDate: SITEMAP_BUILD_DATE });
     const urls = sitemapUrls(xml);
 
-    expect(urls.find((url) => url.loc === `${SITE_ORIGIN}/rikishi/4227/`)?.lastmod).toBe('2026-12-21T07:54:35+09:00');
+    expect(urls.find((url) => url.loc === `${SITE_ORIGIN}/rikishi/4227/`)?.lastmod).toBe('2026-12-21T18:55:15+09:00');
     expect(urls.find((url) => url.loc === `${SITE_ORIGIN}/rikishi/101/`)?.lastmod).toBe(SITEMAP_BUILD_DATE);
   });
 

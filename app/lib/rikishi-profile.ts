@@ -29,6 +29,7 @@ export interface RikishiProfileDetail {
     draws: number;
   };
   photoUrl: string;
+  shikonaHistory?: string[];
 }
 
 export interface RikishiProfile extends RikishiProfileDetail {
