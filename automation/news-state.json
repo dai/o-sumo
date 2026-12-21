@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "latestGood": {
-    "updatedAt": "2026-12-20T10:11:38.609524+00:00",
+    "updatedAt": "2026-12-21T00:35:18.206311+00:00",
     "sources": [
       {
         "id": "sumo-association",
@@ -18,47 +18,47 @@
     ],
     "items": [
       {
-        "id": "dmenu-docomo-tbs-3169086",
-        "title": "【大相撲】大病乗り越え復活Ｖの弟・若隆景と職人技で13勝の兄・若元春、史上初兄弟優勝はならずも九州場所で見た“大波3兄弟”の絆",
-        "url": "https://topics.smt.docomo.ne.jp/article/tbs/sports/tbs-3169086",
-        "publishedAt": "2026-12-20",
-        "publishedAtRaw": "TBS NEWS DIG　12月20日 17時30分",
+        "id": "dmenu-docomo-20261221047",
+        "title": "大相撲　旭富士が歴代１位のスピード新入幕！伊勢ケ浜部屋からは３場所連続、時津風部屋以来６５年ぶり快挙【初場所番付発表】",
+        "url": "https://topics.smt.docomo.ne.jp/article/dailysports/sports/20261221047",
+        "publishedAt": "2026-12-21",
+        "publishedAtRaw": "デイリースポーツ　12月21日 8時48分",
         "sourceId": "dmenu-docomo",
         "sourceLabel": "dmenuスポーツ"
       },
       {
-        "id": "dmenu-docomo-yomiuri-20261220-GYT1T00142",
-        "title": "冬巡業が最終日、大の里「しっかり稽古できた」３場所連続優勝へ手応え…嘉陽も会場盛り上げ",
-        "url": "https://topics.smt.docomo.ne.jp/article/yomiuri/sports/yomiuri-20261220-GYT1T00142",
-        "publishedAt": "2026-12-20",
-        "publishedAtRaw": "読売新聞　12月20日 16時12分",
+        "id": "dmenu-docomo-20261221046",
+        "title": "朝乃山が３２場所ぶり関脇復帰、照ノ富士以来２人目の大復活！西前頭筆頭で９勝の藤凌駕は新三役ならず、十両最下位番付で６勝９敗の竜鳳はラッキー残留【初場所番付発表】",
+        "url": "https://topics.smt.docomo.ne.jp/article/dailysports/sports/20261221046",
+        "publishedAt": "2026-12-21",
+        "publishedAtRaw": "デイリースポーツ　12月21日 8時42分",
         "sourceId": "dmenu-docomo",
         "sourceLabel": "dmenuスポーツ"
       },
       {
-        "id": "dmenu-docomo-20261219073",
-        "title": "大相撲　元横綱武蔵丸の小学生長男が「デカすぎでビビる」ハワイ出身の弟子２人に負けない食べっぷり→親方も苦笑い　優しさにじむシーンも",
-        "url": "https://topics.smt.docomo.ne.jp/article/dailysports/sports/20261219073",
-        "publishedAt": "2026-12-19",
-        "publishedAtRaw": "デイリースポーツ　12月19日 17時22分",
+        "id": "dmenu-docomo-20261221045",
+        "title": "大相撲で「北の富士」が５３年ぶり復活！北の若が横綱のしこ名継ぐ【初場所番付発表】",
+        "url": "https://topics.smt.docomo.ne.jp/article/dailysports/sports/20261221045",
+        "publishedAt": "2026-12-21",
+        "publishedAtRaw": "デイリースポーツ　12月21日 8時40分",
         "sourceId": "dmenu-docomo",
         "sourceLabel": "dmenuスポーツ"
       },
       {
-        "id": "dmenu-docomo-jiji-2026121900411",
-        "title": "伊勢ケ浜部屋、勢力拡大の要因とは＝３０年ぶりに関取１０人―大相撲・クローズアップ",
-        "url": "https://topics.smt.docomo.ne.jp/article/jiji/sports/jiji-2026121900411",
-        "publishedAt": "2026-12-19",
-        "publishedAtRaw": "時事通信　12月19日 15時02分",
+        "id": "dmenu-docomo-jiji-202612210094752180",
+        "title": "朝乃山、西関脇で三役復帰",
+        "url": "https://topics.smt.docomo.ne.jp/article/jiji/sports/jiji-202612210094752180",
+        "publishedAt": "2026-12-21",
+        "publishedAtRaw": "時事通信　12月21日 7時51分",
         "sourceId": "dmenu-docomo",
         "sourceLabel": "dmenuスポーツ"
       },
       {
-        "id": "dmenu-docomo-ans-766201",
-        "title": "配信で思わぬ発言「使えないから（笑）」　口元隠し“ピー音”処理…元横綱、今の力士に怪我が多い理由に持論",
-        "url": "https://topics.smt.docomo.ne.jp/article/ans/sports/ans-766201",
-        "publishedAt": "2026-12-19",
-        "publishedAtRaw": "THE ANSWER　12月19日 10時55分",
+        "id": "dmenu-docomo-jiji-2026122100180",
+        "title": "朝乃山、西関脇で三役復帰＝旭富士が最速新入幕―大相撲初場所",
+        "url": "https://topics.smt.docomo.ne.jp/article/jiji/sports/jiji-2026122100180",
+        "publishedAt": "2026-12-21",
+        "publishedAtRaw": "時事通信　12月21日 7時13分",
         "sourceId": "dmenu-docomo",
         "sourceLabel": "dmenuスポーツ"
       },
@@ -92,8 +92,8 @@
     ],
     "lastFailureStreak": 0
   },
-  "lastAttemptAt": "2026-12-20T10:11:38.620646+00:00",
-  "lastSuccessAt": "2026-12-20T10:11:38.609524+00:00",
+  "lastAttemptAt": "2026-12-21T00:35:18.217524+00:00",
+  "lastSuccessAt": "2026-12-21T00:35:18.206311+00:00",
   "consecutiveFailures": 0,
   "processedRuns": {
     "35048162526": {
@@ -1371,9 +1371,13 @@
     "50611769300": {
       "attemptedAt": "2026-12-20T10:11:38.620646+00:00",
       "outcome": "success"
+    },
+    "50701776751": {
+      "attemptedAt": "2026-12-21T00:35:18.217524+00:00",
+      "outcome": "success"
     }
   },
-  "lastRunId": "50611769300",
+  "lastRunId": "50701776751",
   "lastPublishedDate": "2026-12-20",
   "lastPublishedSha": "e5b266964a4f9924c6cbca038562292243120d5a",
   "initializedAt": "2026-09-16T02:29:25.410449+00:00"
