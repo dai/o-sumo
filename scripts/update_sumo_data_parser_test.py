@@ -1912,6 +1912,28 @@ class WriteApiJsonSkipTest(unittest.TestCase):
             self.assertEqual(after["scheduleDays"], [new_schedule_day])
 
 
+class WriteRikishiJsonTest(unittest.TestCase):
+    def test_writes_shikona_history_only_when_shikona_changed(self) -> None:
+        rikishi_list = [
+            {"id": 3622, "name": "霧島", "yomi": "きりしま", "currentRank": "大関",
+             "profileUrl": "https://www.sumo.or.jp/ResultRikishiData/profile/3622/"},
+            {"id": 4227, "name": "大の里", "yomi": "おおのさと", "currentRank": "横綱",
+             "profileUrl": "https://www.sumo.or.jp/ResultRikishiData/profile/4227/"},
+        ]
+        profiles = {
+            3622: {"shikonaHistory": ["霧馬山", "霧島"], "boutHistory": []},
+            4227: {"shikonaHistory": ["大の里"], "boutHistory": []},
+        }
+        with tempfile.TemporaryDirectory() as temp_dir:
+            api_dir = pathlib.Path(temp_dir) / "public" / "api" / "v1"
+            with mock.patch.object(MODULE, "API_DIR", api_dir):
+                MODULE.write_rikishi_json(rikishi_list, profiles)
+            changed = json.loads((api_dir / "rikishi" / "3622.json").read_text(encoding="utf-8"))
+            unchanged = json.loads((api_dir / "rikishi" / "4227.json").read_text(encoding="utf-8"))
+        self.assertEqual(changed["shikonaHistory"], ["霧馬山", "霧島"])
+        self.assertNotIn("shikonaHistory", unchanged)
+
+
 class ResolveCurrentBashoDayTest(unittest.TestCase):
     def test_uses_calendar_day_when_banzuke_metadata_is_stale(self) -> None:
         self.assertEqual(

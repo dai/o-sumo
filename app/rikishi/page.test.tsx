@@ -4,6 +4,7 @@ import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import RikishiPage from './page';
 import RikishiProfilePage from './RikishiProfilePage';
 import { responsiveRikishiImage } from '../lib/rikishi-avatar';
+import type { RikishiProfileDetail } from '../lib/rikishi-profile';
 import { NOVEMBER2026_TORIKUMI_DATA } from '../lib/november2026-data';
 import { torikumiData } from '../lib/torikumi-data';
 
@@ -41,7 +42,7 @@ const rikishiIndex = {
   ],
 };
 
-const profileDetail = {
+const profileDetail: RikishiProfileDetail = {
   id: 3842,
   name: '豊昇龍',
   yomi: 'ほうしょうりゅう',
@@ -61,7 +62,7 @@ const profileDetail = {
   updatedAt: '2026-04-27T08:15:00+09:00',
 };
 
-function mockFetch(detail = profileDetail) {
+function mockFetch(detail: RikishiProfileDetail = profileDetail) {
   const fetchMock = vi.fn((input: RequestInfo | URL) => {
     const url = String(input);
     if (url === '/api/v1/rikishi.json') {
@@ -198,6 +199,36 @@ describe('Rikishi pages', () => {
 
     expect(writeText).toHaveBeenCalledWith(`${window.location.origin}/api/v1/rikishi/3842.json`);
     expect(await screen.findByRole('button', { name: 'コピーしました' })).toBeInTheDocument();
+  });
+
+  it('shows the shikona history for rikishi who changed shikona', async () => {
+    mockFetch({ ...profileDetail, shikonaHistory: ['霧馬山', '霧島'] });
+
+    render(
+      <MemoryRouter initialEntries={['/rikishi/3842']}>
+        <Routes>
+          <Route path="/rikishi/:id" element={<RikishiProfilePage />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+
+    expect(await screen.findByText('しこ名履歴')).toBeInTheDocument();
+    expect(screen.getByText('霧馬山 → 霧島')).toBeInTheDocument();
+  });
+
+  it('hides the shikona history when the rikishi has no shikona change', async () => {
+    mockFetch();
+
+    render(
+      <MemoryRouter initialEntries={['/rikishi/3842']}>
+        <Routes>
+          <Route path="/rikishi/:id" element={<RikishiProfilePage />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+
+    await screen.findByRole('heading', { level: 1, name: '豊昇龍' });
+    expect(screen.queryByText('しこ名履歴')).not.toBeInTheDocument();
   });
 
   it('shows the career record with wins / losses / draws, win rate, and bouts', async () => {

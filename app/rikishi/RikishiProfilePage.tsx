@@ -284,6 +284,12 @@ export default function RikishiProfilePage() {
               <ProfileField label={t('rikishi.name')} value={profile.name} />
               <ProfileField label={t('rikishi.yomi')} value={profile.yomi} />
               <ProfileField label={t('rikishi.rank')} value={profile.currentRank} />
+              {profile.shikonaHistory && profile.shikonaHistory.length >= 2 ? (
+                <ProfileField
+                  label={t('rikishi.shikonaHistory')}
+                  value={profile.shikonaHistory.join(' → ')}
+                />
+              ) : null}
               <ProfileField label={t('rikishi.birthDate')} value={textOrUnknown(profile.birthDate, unknownLabel)} />
               <ProfileField label={t('rikishi.height')} value={numberOrUnknown(profile.height, 'cm', unknownLabel)} />
               <ProfileField label={t('rikishi.weight')} value={numberOrUnknown(profile.weight, 'kg', unknownLabel)} />
