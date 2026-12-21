@@ -6,7 +6,7 @@ import TorikumiDayPage from './TorikumiDayPage';
 import { MARCH2026_TORIKUMI_DATA } from '../lib/march2026-torikumi-data';
 import { MAY2026_TORIKUMI_DATA } from '../lib/may2026-data';
 import { JULY2026_TORIKUMI_DATA } from '../lib/july2026-data';
-import { torikumiArchive, type TorikumiArchiveDay, type TorikumiDataSet } from '../lib/torikumi-data';
+import { torikumiArchive, torikumiMonthKey, type TorikumiArchiveDay, type TorikumiDataSet } from '../lib/torikumi-data';
 import { NOVEMBER2026_TORIKUMI_DATA } from '../lib/november2026-data';
 import { getBanzukePathForDateKey, getDayPath, getHubPathForDateKey } from '../lib/torikumi-routes';
 import * as torikumiRoutes from '../lib/torikumi-routes';
