@@ -75,12 +75,12 @@ describe('July 2026 archive', () => {
     });
   });
 
-  it('keeps the current public JSON API on November data', () => {
+  it('keeps the current public JSON API on January data', () => {
     const banzukeJson = JSON.parse(readFileSync(resolve(process.cwd(), 'public/api/v1/banzuke.json'), 'utf8'));
     const torikumiJson = JSON.parse(readFileSync(resolve(process.cwd(), 'public/api/v1/torikumi.json'), 'utf8'));
 
-    expect(banzukeJson).toMatchObject({ bashoName: '十一月場所', year: '令和八年' });
-    expect(torikumiJson).toMatchObject({ bashoName: '十一月場所', year: '令和八年' });
-    expect(torikumiJson.scheduleDays[0].pathDate).toBe('20261108');
+    expect(banzukeJson).toMatchObject({ bashoName: '一月場所', year: '令和九年' });
+    expect(torikumiJson).toMatchObject({ bashoName: '一月場所', year: '令和九年' });
+    expect(torikumiJson.scheduleDays[0].pathDate).toBe('20270110');
   });
 });

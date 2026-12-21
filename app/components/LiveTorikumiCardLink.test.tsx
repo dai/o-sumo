@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter, useLocation } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { i18n } from '../lib/i18n';
-import { torikumiArchive, torikumiData } from '../lib/torikumi-data';
+import { NOVEMBER2026_TORIKUMI_DATA } from '../lib/november2026-data';
 import { SEPTEMBER2026_TORIKUMI_DATA } from '../lib/september2026-data';
 import LiveTorikumiCardLink from './LiveTorikumiCardLink';
 
@@ -31,8 +31,8 @@ describe('LiveTorikumiCardLink', () => {
         <LiveTorikumiCardLink
           to="/202611-torikumi/"
           primary
-          archive={torikumiArchive}
-          data={torikumiData}
+          archive={NOVEMBER2026_TORIKUMI_DATA}
+          data={NOVEMBER2026_TORIKUMI_DATA}
           label={
             <>
               本日の取組<span className="quick-nav-card__badge">速報</span>
@@ -65,8 +65,8 @@ describe('LiveTorikumiCardLink', () => {
         <LiveTorikumiCardLink
           to="/202611-torikumi/"
           primary
-          archive={torikumiArchive}
-          data={torikumiData}
+          archive={NOVEMBER2026_TORIKUMI_DATA}
+          data={NOVEMBER2026_TORIKUMI_DATA}
           label={
             <>
               本日の取組<span className="quick-nav-card__badge">速報</span>
@@ -92,8 +92,8 @@ describe('LiveTorikumiCardLink', () => {
         <LiveTorikumiCardLink
           to="/202611-torikumi/"
           primary
-          archive={torikumiArchive}
-          data={torikumiData}
+          archive={NOVEMBER2026_TORIKUMI_DATA}
+          data={NOVEMBER2026_TORIKUMI_DATA}
           label={
             <>
               本日の取組<span className="quick-nav-card__badge">速報</span>

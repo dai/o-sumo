@@ -1,8 +1,9 @@
 import { render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import YushoArasoiSection from './YushoArasoiSection';
-import { torikumiData, type TorikumiArchiveDay, type TorikumiDataSet } from '../lib/torikumi-data';
-import { makuuchiData } from '../lib/sumo-data';
+import type { TorikumiArchiveDay, TorikumiDataSet } from '../lib/torikumi-data';
+import { NOVEMBER2026_MAKUUCHI_DATA } from '../lib/november2026-banzuke-data';
+import { NOVEMBER2026_TORIKUMI_DATA } from '../lib/november2026-data';
 import { computeYushoArasoi, type YushoArasoiSummary } from '../lib/yusho-arasoi';
 
 const DAY12_WINNERS: Array<{ url: string; kimarite: string }> = [
@@ -13,7 +14,7 @@ const DAY12_WINNERS: Array<{ url: string; kimarite: string }> = [
 ];
 
 function buildDay12FinalSnapshot(): { archive: TorikumiDataSet; day13Data: TorikumiArchiveDay['data'] } {
-  const resultDays = (torikumiData.resultDays ?? []).map((d) => {
+  const resultDays = (NOVEMBER2026_TORIKUMI_DATA.resultDays ?? []).map((d) => {
     if (d.day !== 12) return d;
     return {
       ...d,
@@ -38,16 +39,16 @@ function buildDay12FinalSnapshot(): { archive: TorikumiDataSet; day13Data: Torik
       },
     };
   });
-  const day13 = (torikumiData.scheduleDays ?? []).find((d) => d.day === 13);
-  if (!day13) throw new Error('Day 13 schedule not found in torikumiData');
-  return { archive: { ...torikumiData, resultDays }, day13Data: day13.data };
+  const day13 = (NOVEMBER2026_TORIKUMI_DATA.scheduleDays ?? []).find((d) => d.day === 13);
+  if (!day13) throw new Error('Day 13 schedule not found in NOVEMBER2026_TORIKUMI_DATA');
+  return { archive: { ...NOVEMBER2026_TORIKUMI_DATA, resultDays }, day13Data: day13.data };
 }
 
 function day11Summary() {
   const summary = computeYushoArasoi({
-    archive: torikumiData,
+    archive: NOVEMBER2026_TORIKUMI_DATA,
     targetDay: 11,
-    makuuchiBanzuke: makuuchiData,
+    makuuchiBanzuke: NOVEMBER2026_MAKUUCHI_DATA,
   });
   if (!summary) throw new Error('day-11 summary is null');
   return summary;
@@ -122,7 +123,7 @@ describe('YushoArasoiSection', () => {
     const day13Summary = computeYushoArasoi({
       archive,
       targetDay: 13,
-      makuuchiBanzuke: makuuchiData,
+      makuuchiBanzuke: NOVEMBER2026_MAKUUCHI_DATA,
       visibleDayData: day13Data,
     });
     if (!day13Summary) throw new Error('day-13 summary is null');
@@ -149,7 +150,7 @@ describe('YushoArasoiSection', () => {
     const day12Summary = computeYushoArasoi({
       archive,
       targetDay: 12,
-      makuuchiBanzuke: makuuchiData,
+      makuuchiBanzuke: NOVEMBER2026_MAKUUCHI_DATA,
     });
     if (!day12Summary) throw new Error('day-12 summary is null');
     renderSection(day12Summary, '2026-11-19');

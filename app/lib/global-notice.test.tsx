@@ -81,21 +81,21 @@ function renderBanner() {
 }
 
 describe('global release notice', () => {
-  it('renders the 2027 official launch banner in Japanese by default', () => {
+  it('renders the January 2027 basho banner in Japanese by default', () => {
     renderBanner();
     expect(screen.getByRole('status')).toHaveTextContent(
-      'お世話になりました、当サイトは2027年に正式公開をいたします。よろしくお願いします🙇',
+      '20261221: 令和9年1月場所の番付を更新しました。',
     );
   });
 
-  it('renders the 2027 official launch banner in English when the locale is English', async () => {
+  it('renders the January 2027 basho banner in English when the locale is English', async () => {
     await act(async () => {
       await i18n.changeLanguage('en');
     });
     try {
       const view = renderBanner();
       expect(screen.getByRole('status')).toHaveTextContent(
-        'Thank you for your support. This site will officially launch in 2027. 🙇',
+        '20261221: Updated the banzuke for the January 2027 basho.',
       );
       view.unmount();
     } finally {

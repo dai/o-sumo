@@ -1,5 +1,5 @@
 /** Past basho published as `/api/v1/archive/{YYYYMM}.json`, newest first. */
-export const PAST_ARCHIVE_MONTH_KEYS = ['202609', '202607', '202605', '202603'] as const;
+export const PAST_ARCHIVE_MONTH_KEYS = ['202611', '202609', '202607', '202605', '202603'] as const;
 
 export type PastArchiveMonthKey = (typeof PAST_ARCHIVE_MONTH_KEYS)[number];
 

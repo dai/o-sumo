@@ -6,12 +6,22 @@ import TorikumiDayPage from './TorikumiDayPage';
 import { MARCH2026_TORIKUMI_DATA } from '../lib/march2026-torikumi-data';
 import { MAY2026_TORIKUMI_DATA } from '../lib/may2026-data';
 import { JULY2026_TORIKUMI_DATA } from '../lib/july2026-data';
-import { torikumiArchive, torikumiMonthKey, type TorikumiArchiveDay, type TorikumiDataSet } from '../lib/torikumi-data';
+import { torikumiArchive, type TorikumiArchiveDay, type TorikumiDataSet } from '../lib/torikumi-data';
+import { NOVEMBER2026_TORIKUMI_DATA } from '../lib/november2026-data';
 import { getBanzukePathForDateKey, getDayPath, getHubPathForDateKey } from '../lib/torikumi-routes';
 import * as torikumiRoutes from '../lib/torikumi-routes';
 import { formatUpdatedAt } from '../lib/updated-at';
 import { extractRikishiIdFromProfileUrl } from '../lib/rikishi-profile';
 import { toCanonicalUrl } from '../lib/site-url';
+
+/**
+ * 開幕前の現行一月場所には公開済み取組がないため、手動更新テストでは十一月場所の
+ * 公開済み初日データを一月場所の pathDate に載せ替えて現行場所データとして使う。
+ */
+function currentMonthDayFromSnapshot(): TorikumiArchiveDay {
+  const day = NOVEMBER2026_TORIKUMI_DATA.resultDays![0];
+  return { ...day, isoDate: '2027-01-10', pathDate: '20270110' };
+}
 
 function renderPage(day: TorikumiArchiveDay, mode: 'result' | 'schedule' = 'result') {
   return render(
@@ -29,7 +39,7 @@ afterEach(() => {
 
 describe('TorikumiDayPage', () => {
   it('renders archive navigation and footer contact links for result pages', () => {
-    const firstResultDay = torikumiArchive.resultDays[0];
+    const firstResultDay = NOVEMBER2026_TORIKUMI_DATA.resultDays![0];
     renderPage(firstResultDay, 'result');
 
     expect(screen.getByRole('heading', { level: 1, name: /取組結果/ })).toBeInTheDocument();
@@ -43,7 +53,7 @@ describe('TorikumiDayPage', () => {
   });
 
   it('exposes a breadcrumb back to home, the basho hub, and the current day', () => {
-    const firstResultDay = torikumiArchive.resultDays[0];
+    const firstResultDay = NOVEMBER2026_TORIKUMI_DATA.resultDays![0];
     renderPage(firstResultDay, 'result');
 
     const breadcrumb = screen.getByRole('navigation', { name: 'パンくず' });
@@ -178,26 +188,26 @@ describe('TorikumiDayPage', () => {
     };
 
     vi.spyOn(torikumiRoutes, 'getArchiveRouteConfigForDateKey').mockReturnValue({
-      monthKey: torikumiMonthKey,
+      monthKey: '202611',
       archive: {
-        ...torikumiArchive,
+        ...NOVEMBER2026_TORIKUMI_DATA,
         scheduleDays: [futureScheduleDay],
       },
-      resultPath: `/${torikumiMonthKey}-torikumi/`,
-      schedulePath: `/${torikumiMonthKey}-yotei/`,
-      banzukePath: `/${torikumiMonthKey}-banzuke/`,
+      resultPath: `/202611-torikumi/`,
+      schedulePath: `/202611-yotei/`,
+      banzukePath: `/202611-banzuke/`,
     });
 
     renderPage(pendingResultDay, 'result');
 
     expect(screen.getByText('結果未更新')).toBeInTheDocument();
-    expect(screen.getByText(`更新日: ${formatUpdatedAt(torikumiArchive.scheduleUpdatedAt)}`)).toBeInTheDocument();
+    expect(screen.getByText(`更新日: ${formatUpdatedAt(NOVEMBER2026_TORIKUMI_DATA.scheduleUpdatedAt)}`)).toBeInTheDocument();
     expect(screen.getAllByRole('row').length).toBeGreaterThan(1);
     expect(screen.queryByText('幕内の取組結果はまだ更新されていません。')).not.toBeInTheDocument();
   });
 
   it('shows absentees below update date when provided', () => {
-    const scheduleDay = torikumiArchive.scheduleDays[0];
+    const scheduleDay = NOVEMBER2026_TORIKUMI_DATA.scheduleDays![0];
     const dayWithAbsentees: TorikumiArchiveDay = {
       ...scheduleDay,
       data: {
@@ -215,7 +225,7 @@ describe('TorikumiDayPage', () => {
 
     renderPage(dayWithAbsentees, 'schedule');
 
-    expect(screen.getByText(`最終更新: ${formatUpdatedAt(torikumiArchive.scheduleUpdatedAt)}`)).toBeInTheDocument();
+    expect(screen.getByText(`最終更新: ${formatUpdatedAt(NOVEMBER2026_TORIKUMI_DATA.scheduleUpdatedAt)}`)).toBeInTheDocument();
     expect(screen.getByText('幕内 休場:')).toBeInTheDocument();
     expect(screen.getByText('十両 休場:')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: '大の里' })).toHaveAttribute('href', '/rikishi/1/');
@@ -252,16 +262,16 @@ describe('TorikumiDayPage', () => {
 
   it('shows absentees on result pages when provided', () => {
     const resultDayWithAbsentees: TorikumiArchiveDay = {
-      ...torikumiArchive.resultDays[0],
+      ...NOVEMBER2026_TORIKUMI_DATA.resultDays![0],
       status: 'published',
       data: {
-        ...torikumiArchive.resultDays[0].data,
+        ...NOVEMBER2026_TORIKUMI_DATA.resultDays![0].data,
         makuuchi: {
-          ...torikumiArchive.resultDays[0].data.makuuchi,
+          ...NOVEMBER2026_TORIKUMI_DATA.resultDays![0].data.makuuchi,
           absentees: [{ id: 1, name: '大の里', profileUrl: 'https://www.sumo.or.jp/ResultRikishiData/profile/1/' }],
         },
         juryo: {
-          ...torikumiArchive.resultDays[0].data.juryo,
+          ...NOVEMBER2026_TORIKUMI_DATA.resultDays![0].data.juryo,
           absentees: [{ id: 2, name: '青安錦', profileUrl: 'https://www.sumo.or.jp/ResultRikishiData/profile/2/' }],
         },
       },
@@ -415,7 +425,7 @@ describe('TorikumiDayPage', () => {
   });
 
   it('renders 15-day mokufuda navigation bar with active day indicator', () => {
-    const firstResultDay = torikumiArchive.resultDays[0];
+    const firstResultDay = NOVEMBER2026_TORIKUMI_DATA.resultDays![0];
     renderPage(firstResultDay, 'result');
 
     const dayBar = screen.getByRole('navigation', { name: '15日間取組日程' });
@@ -483,7 +493,7 @@ describe('TorikumiDayPage', () => {
   });
 
   it('disables the my-rikishi filter and links to the my-rikishi page when nothing is saved', () => {
-    const firstResultDay = torikumiArchive.resultDays[0];
+    const firstResultDay = NOVEMBER2026_TORIKUMI_DATA.resultDays![0];
     renderPage(firstResultDay, 'result');
 
     expect(screen.getByRole('button', { name: /マイ力士のみ/ })).toBeDisabled();
@@ -553,17 +563,18 @@ describe('TorikumiDayPage', () => {
   });
 
   it('renders the manual refresh button inside the day page', () => {
-    const firstResultDay = torikumiArchive.resultDays[0];
+    const firstResultDay = NOVEMBER2026_TORIKUMI_DATA.resultDays![0];
     renderPage(firstResultDay, 'result');
 
     expect(screen.getByRole('button', { name: '最新に更新' })).toBeInTheDocument();
   });
 
   it('dispatches the torikumi-updated event when refreshed data differs', async () => {
-    const firstResultDay = torikumiArchive.resultDays[0];
+    const firstResultDay = currentMonthDayFromSnapshot();
     const refreshed: TorikumiDataSet = {
-      ...torikumiArchive,
+      ...NOVEMBER2026_TORIKUMI_DATA,
       resultUpdatedAt: '2099-12-31T23:59:59+09:00',
+      resultDays: [firstResultDay, ...NOVEMBER2026_TORIKUMI_DATA.resultDays!.slice(1)],
     };
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
       ok: true,
@@ -588,7 +599,7 @@ describe('TorikumiDayPage', () => {
   });
 
   it('stays in the up-to-date state when refreshed data matches the dataset', async () => {
-    const firstResultDay = torikumiArchive.resultDays[0];
+    const firstResultDay = currentMonthDayFromSnapshot();
     const unchanged: TorikumiDataSet = { ...torikumiArchive };
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
       ok: true,
@@ -615,7 +626,7 @@ describe('TorikumiDayPage', () => {
   });
 
   it('renders the refreshed bouts after a manual refresh', async () => {
-    const firstResultDay = torikumiArchive.resultDays[0];
+    const firstResultDay = currentMonthDayFromSnapshot();
     const firstMatch = firstResultDay.data.makuuchi.matches[0];
     const refreshedDay: TorikumiArchiveDay = {
       ...firstResultDay,
@@ -631,9 +642,9 @@ describe('TorikumiDayPage', () => {
       },
     };
     const refreshed: TorikumiDataSet = {
-      ...torikumiArchive,
+      ...NOVEMBER2026_TORIKUMI_DATA,
       resultUpdatedAt: '2099-12-31T23:59:59+09:00',
-      resultDays: [refreshedDay, ...torikumiArchive.resultDays.slice(1)],
+      resultDays: [refreshedDay, ...NOVEMBER2026_TORIKUMI_DATA.resultDays!.slice(1)],
     };
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
       ok: true,
@@ -656,7 +667,7 @@ describe('TorikumiDayPage', () => {
   });
 
   it('surfaces an error state when the fetch rejects (AbortController or network failure)', async () => {
-    const firstResultDay = torikumiArchive.resultDays[0];
+    const firstResultDay = NOVEMBER2026_TORIKUMI_DATA.resultDays![0];
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new DOMException('The operation was aborted', 'AbortError')));
 
     try {
@@ -682,7 +693,7 @@ describe('TorikumiDayPage', () => {
     // するシナリオを再現。Promise.race の timeout (8 秒) が発火して error 状態に遷移する。
     // fake timer だと microtask scheduling の都合で fetchPromise (永久 pending) と
     // timeoutPromise の race を同期化できないため、real timer で 8 秒 + 3 秒を待つ。
-    const firstResultDay = torikumiArchive.resultDays[0];
+    const firstResultDay = NOVEMBER2026_TORIKUMI_DATA.resultDays![0];
     vi.stubGlobal('fetch', vi.fn().mockImplementation(() => new Promise(() => {})));
 
     try {
@@ -704,16 +715,16 @@ describe('TorikumiDayPage', () => {
     }
   }, 15000);
   it('shows the schedule update timestamp and data source', () => {
-    const scheduleDay = torikumiArchive.scheduleDays[0];
+    const scheduleDay = NOVEMBER2026_TORIKUMI_DATA.scheduleDays![0];
 
     renderPage(scheduleDay, 'schedule');
 
-    expect(screen.getByText(`最終更新: ${formatUpdatedAt(torikumiArchive.scheduleUpdatedAt)}`)).toBeInTheDocument();
+    expect(screen.getByText(`最終更新: ${formatUpdatedAt(NOVEMBER2026_TORIKUMI_DATA.scheduleUpdatedAt)}`)).toBeInTheDocument();
     expect(screen.getByText('取組予定は日本相撲協会の発表をもとに更新しています。')).toBeInTheDocument();
   });
 
   it('uses the schedule heading on a result route when no bout has a winner', () => {
-    const base = torikumiArchive.resultDays[0];
+    const base = NOVEMBER2026_TORIKUMI_DATA.resultDays![0];
     const clear = <T extends { matches: Array<{ winner?: 'east' | 'west' | null; kimarite: string }> }>(division: T): T => ({
       ...division,
       matches: division.matches.map((match) => ({ ...match, winner: null, kimarite: '未定' })),
@@ -733,11 +744,11 @@ describe('TorikumiDayPage', () => {
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('取組予定');
     expect(screen.getByRole('heading', { level: 1 })).not.toHaveTextContent('取組結果');
     expect(document.querySelector('.day-summary-card__title')).toHaveTextContent('初日の取組予定');
-    expect(screen.getByText(`更新日: ${formatUpdatedAt(torikumiArchive.scheduleUpdatedAt)}`)).toBeInTheDocument();
+    expect(screen.getByText(`更新日: ${formatUpdatedAt(NOVEMBER2026_TORIKUMI_DATA.scheduleUpdatedAt)}`)).toBeInTheDocument();
   });
 
   it('omits the undecided kimarite string when a bout has no winner', () => {
-    const base = torikumiArchive.resultDays[0];
+    const base = NOVEMBER2026_TORIKUMI_DATA.resultDays![0];
     const [first, ...rest] = base.data.makuuchi.matches;
     const day: TorikumiArchiveDay = {
       ...base,
@@ -758,7 +769,7 @@ describe('TorikumiDayPage', () => {
   });
 
   it('labels juryo absentees and omits the makuuchi label when only juryo is out', () => {
-    const day2 = torikumiArchive.resultDays.find((day) => day.pathDate === '20261109');
+    const day2 = NOVEMBER2026_TORIKUMI_DATA.resultDays!.find((day) => day.pathDate === '20261109');
     expect(day2).toBeDefined();
 
     renderPage(day2!, 'result');
@@ -771,7 +782,7 @@ describe('TorikumiDayPage', () => {
   });
 
   it('gives every result-table row an ARIA cell or header child', () => {
-    renderPage(torikumiArchive.resultDays[0], 'result');
+    renderPage(NOVEMBER2026_TORIKUMI_DATA.resultDays![0], 'result');
 
     const table = screen.getByRole('table');
     const rows = within(table).getAllByRole('row');
@@ -823,8 +834,8 @@ describe('TorikumiDayPage', () => {
   });
 
   it('renders the yusho-arasoi block on day 11+ result pages and hides it on day 10 or schedule pages', () => {
-    const day10 = torikumiArchive.resultDays.find((d) => d.day === 10);
-    const day11 = torikumiArchive.resultDays.find((d) => d.day === 11);
+    const day10 = NOVEMBER2026_TORIKUMI_DATA.resultDays!.find((d) => d.day === 10);
+    const day11 = NOVEMBER2026_TORIKUMI_DATA.resultDays!.find((d) => d.day === 11);
     expect(day10).toBeDefined();
     expect(day11).toBeDefined();
 

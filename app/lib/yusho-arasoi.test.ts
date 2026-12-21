@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { torikumiData, type TorikumiArchiveDay, type TorikumiDataSet } from './torikumi-data';
-import { makuuchiData } from './sumo-data';
+import type { TorikumiArchiveDay, TorikumiDataSet } from './torikumi-data';
+import { NOVEMBER2026_MAKUUCHI_DATA } from './november2026-banzuke-data';
+import { NOVEMBER2026_TORIKUMI_DATA } from './november2026-data';
 import {
   buildConditionRows,
   computeYushoArasoi,
@@ -12,10 +13,10 @@ import {
 } from './yusho-arasoi';
 
 function buildDay10SnapshotWithDay11Schedule(): TorikumiDataSet {
-  const daysUpTo10 = (torikumiData.resultDays ?? []).filter((d) => d.day <= 10);
-  const day11 = (torikumiData.resultDays ?? []).find((d) => d.day === 11);
+  const daysUpTo10 = (NOVEMBER2026_TORIKUMI_DATA.resultDays ?? []).filter((d) => d.day <= 10);
+  const day11 = (NOVEMBER2026_TORIKUMI_DATA.resultDays ?? []).find((d) => d.day === 11);
   if (!day11) {
-    throw new Error('Day 11 not found in torikumiData');
+    throw new Error('Day 11 not found in NOVEMBER2026_TORIKUMI_DATA');
   }
 
   // 11日目の取組結果を未確定状態（取組発表直後）に戻したスナップショットを作成
@@ -36,7 +37,7 @@ function buildDay10SnapshotWithDay11Schedule(): TorikumiDataSet {
   };
 
   return {
-    ...torikumiData,
+    ...NOVEMBER2026_TORIKUMI_DATA,
     resultDays: [...daysUpTo10, pendingDay11],
   };
 }
@@ -54,7 +55,7 @@ const DAY12_WINNERS: Array<{ url: string; kimarite: string }> = [
  * 適用し、十三日目の公開済み取組を可視データとして渡す。
  */
 function buildDay12FinalSnapshot(): { archive: TorikumiDataSet; day13Data: TorikumiArchiveDay['data'] } {
-  const resultDays = (torikumiData.resultDays ?? []).map((d) => {
+  const resultDays = (NOVEMBER2026_TORIKUMI_DATA.resultDays ?? []).map((d) => {
     if (d.day !== 12) return d;
     return {
       ...d,
@@ -79,11 +80,11 @@ function buildDay12FinalSnapshot(): { archive: TorikumiDataSet; day13Data: Torik
       },
     };
   });
-  const day13 = (torikumiData.scheduleDays ?? []).find((d) => d.day === 13);
+  const day13 = (NOVEMBER2026_TORIKUMI_DATA.scheduleDays ?? []).find((d) => d.day === 13);
   if (!day13) {
-    throw new Error('Day 13 schedule not found in torikumiData');
+    throw new Error('Day 13 schedule not found in NOVEMBER2026_TORIKUMI_DATA');
   }
-  return { archive: { ...torikumiData, resultDays }, day13Data: day13.data };
+  return { archive: { ...NOVEMBER2026_TORIKUMI_DATA, resultDays }, day13Data: day13.data };
 }
 
 function makeContender(
@@ -109,13 +110,13 @@ function makeContender(
 
 describe('shouldShowYushoArasoi', () => {
   it('returns false on day 10 and earlier in a 15-day basho', () => {
-    expect(shouldShowYushoArasoi(torikumiData, 1)).toBe(false);
-    expect(shouldShowYushoArasoi(torikumiData, 10)).toBe(false);
+    expect(shouldShowYushoArasoi(NOVEMBER2026_TORIKUMI_DATA, 1)).toBe(false);
+    expect(shouldShowYushoArasoi(NOVEMBER2026_TORIKUMI_DATA, 10)).toBe(false);
   });
 
   it('returns true on day 11 through day 15 when makuuchi bouts exist', () => {
-    expect(shouldShowYushoArasoi(torikumiData, 11)).toBe(true);
-    expect(shouldShowYushoArasoi(torikumiData, 15)).toBe(true);
+    expect(shouldShowYushoArasoi(NOVEMBER2026_TORIKUMI_DATA, 11)).toBe(true);
+    expect(shouldShowYushoArasoi(NOVEMBER2026_TORIKUMI_DATA, 15)).toBe(true);
   });
 });
 
@@ -125,7 +126,7 @@ describe('computeYushoArasoi', () => {
     const summary = computeYushoArasoi({
       archive: snapshot,
       targetDay: 11,
-      makuuchiBanzuke: makuuchiData,
+      makuuchiBanzuke: NOVEMBER2026_MAKUUCHI_DATA,
     });
 
     expect(summary).not.toBeNull();
@@ -201,9 +202,9 @@ describe('computeYushoArasoi', () => {
 
   it('automatically updates standings and conditions after day 11 results are published', () => {
     const summary = computeYushoArasoi({
-      archive: torikumiData,
+      archive: NOVEMBER2026_TORIKUMI_DATA,
       targetDay: 11,
-      makuuchiBanzuke: makuuchiData,
+      makuuchiBanzuke: NOVEMBER2026_MAKUUCHI_DATA,
     });
 
     expect(summary).not.toBeNull();
@@ -227,7 +228,7 @@ describe('computeYushoArasoi', () => {
     const summary = computeYushoArasoi({
       archive,
       targetDay: 13,
-      makuuchiBanzuke: makuuchiData,
+      makuuchiBanzuke: NOVEMBER2026_MAKUUCHI_DATA,
       visibleDayData: day13Data,
     });
 
@@ -359,7 +360,7 @@ describe('computeYushoArasoi', () => {
     const summary = computeYushoArasoi({
       archive,
       targetDay: 12,
-      makuuchiBanzuke: makuuchiData,
+      makuuchiBanzuke: NOVEMBER2026_MAKUUCHI_DATA,
     });
 
     expect(summary).not.toBeNull();
@@ -411,7 +412,7 @@ describe('computeYushoArasoi', () => {
     const summary = computeYushoArasoi({
       archive,
       targetDay: 13,
-      makuuchiBanzuke: makuuchiData,
+      makuuchiBanzuke: NOVEMBER2026_MAKUUCHI_DATA,
       visibleDayData: customDay13,
     });
 
@@ -433,7 +434,7 @@ describe('computeYushoArasoi', () => {
   });
 
   it('marks championship as decided when the leader cannot be caught', () => {
-    const baseDays = (torikumiData.resultDays ?? []).slice(0, 10);
+    const baseDays = (NOVEMBER2026_TORIKUMI_DATA.resultDays ?? []).slice(0, 10);
     // 13日目終了時点で東力士Aが13勝0敗、他全員が9勝4敗以下のモックを作成
     const extraDays = [11, 12, 13].map((day) => ({
       day,
@@ -479,14 +480,14 @@ describe('computeYushoArasoi', () => {
 
     // 13日目時点で 若元春 12勝1敗 vs 他最大11勝4敗（12 > 11 で優勝決定）
     const mockArchive: TorikumiDataSet = {
-      ...torikumiData,
+      ...NOVEMBER2026_TORIKUMI_DATA,
       resultDays: [...baseDays, ...extraDays],
     };
 
     const summary = computeYushoArasoi({
       archive: mockArchive,
       targetDay: 13,
-      makuuchiBanzuke: makuuchiData,
+      makuuchiBanzuke: NOVEMBER2026_MAKUUCHI_DATA,
     });
 
     expect(summary).not.toBeNull();
@@ -500,7 +501,7 @@ describe('computeYushoArasoi', () => {
   });
 
   it('recognizes senshuraku playoff winner as decided champion', () => {
-    const baseDays = (torikumiData.resultDays ?? []).slice(0, 10);
+    const baseDays = (NOVEMBER2026_TORIKUMI_DATA.resultDays ?? []).slice(0, 10);
     const senshuraku = {
       day: 15,
       isoDate: '2026-11-22',
@@ -545,14 +546,14 @@ describe('computeYushoArasoi', () => {
     };
 
     const mockArchive: TorikumiDataSet = {
-      ...torikumiData,
+      ...NOVEMBER2026_TORIKUMI_DATA,
       resultDays: [...baseDays, senshuraku],
     };
 
     const summary = computeYushoArasoi({
       archive: mockArchive,
       targetDay: 15,
-      makuuchiBanzuke: makuuchiData,
+      makuuchiBanzuke: NOVEMBER2026_MAKUUCHI_DATA,
     });
 
     expect(summary).not.toBeNull();

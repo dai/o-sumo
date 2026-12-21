@@ -53,8 +53,8 @@ describe('September 2026 archive', () => {
     });
   });
 
-  it('lists September, July, May, and March as newest-first archives', () => {
-    expect(PAST_BASHO.map((basho) => basho.id)).toEqual(['202609', '202607', '202605', '202603']);
+  it('lists November, September, July, May, and March as newest-first archives', () => {
+    expect(PAST_BASHO.map((basho) => basho.id)).toEqual(['202611', '202609', '202607', '202605', '202603']);
   });
 
   it('keeps routes, metadata, and sitemap URLs unique across all basho', () => {

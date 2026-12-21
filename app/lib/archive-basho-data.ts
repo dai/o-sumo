@@ -26,6 +26,14 @@ import {
 } from './july2026-banzuke-data';
 import { JULY2026_TORIKUMI_DATA } from './july2026-data';
 import {
+  NOVEMBER2026_BASHO_NAME,
+  NOVEMBER2026_JURYO_DATA,
+  NOVEMBER2026_MAKUUCHI_DATA,
+  NOVEMBER2026_UPDATED_AT,
+  NOVEMBER2026_YEAR,
+} from './november2026-banzuke-data';
+import { NOVEMBER2026_TORIKUMI_DATA } from './november2026-data';
+import {
   SEPTEMBER2026_BASHO_NAME,
   SEPTEMBER2026_JURYO_DATA,
   SEPTEMBER2026_MAKUUCHI_DATA,
@@ -74,6 +82,14 @@ const JULY2026_BANZUKE_DATA: ArchiveBanzukeData = {
   juryo: JULY2026_JURYO_DATA,
 };
 
+const NOVEMBER2026_BANZUKE_DATA: ArchiveBanzukeData = {
+  bashoName: NOVEMBER2026_BASHO_NAME,
+  year: NOVEMBER2026_YEAR,
+  updatedAt: NOVEMBER2026_UPDATED_AT,
+  makuuchi: NOVEMBER2026_MAKUUCHI_DATA,
+  juryo: NOVEMBER2026_JURYO_DATA,
+};
+
 const SEPTEMBER2026_BANZUKE_DATA: ArchiveBanzukeData = {
   bashoName: SEPTEMBER2026_BASHO_NAME,
   year: SEPTEMBER2026_YEAR,
@@ -85,6 +101,9 @@ const SEPTEMBER2026_BANZUKE_DATA: ArchiveBanzukeData = {
 export { CURRENT_BANZUKE_PATH, CURRENT_BASHO_ID, CURRENT_RESULT_PATH, CURRENT_SCHEDULE_PATH } from './current-basho';
 
 export function getTorikumiArchiveByMonthKey(monthKey: string): TorikumiDataSet {
+  if (monthKey === '202611') {
+    return NOVEMBER2026_TORIKUMI_DATA;
+  }
   if (monthKey === '202609') {
     return SEPTEMBER2026_TORIKUMI_DATA;
   }
@@ -104,6 +123,9 @@ export function getTorikumiArchiveByMonthKey(monthKey: string): TorikumiDataSet 
 }
 
 export function getBanzukeDataByMonthKey(monthKey: string): ArchiveBanzukeData {
+  if (monthKey === '202611') {
+    return NOVEMBER2026_BANZUKE_DATA;
+  }
   if (monthKey === '202609') {
     return SEPTEMBER2026_BANZUKE_DATA;
   }

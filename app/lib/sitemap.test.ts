@@ -303,8 +303,8 @@ describe('sitemap lastmod', () => {
     expect(urls.find((url) => url.loc === `${SITE_ORIGIN}/202603-banzuke/`)?.lastmod).toBe('2026-03-24');
     expect(urls.find((url) => url.loc === `${SITE_ORIGIN}/202603-torikumi/`)?.lastmod).toBe('2026-04-18');
     expect(urls.find((url) => url.loc === `${SITE_ORIGIN}/202603-yotei/`)?.lastmod).toBe('2026-04-18');
-    expect(urls.find((url) => url.loc === `${SITE_ORIGIN}/20261109-torikumi/`)?.lastmod).toBe(torikumiArchive.resultUpdatedAt);
-    expect(urls.find((url) => url.loc === `${SITE_ORIGIN}/20261109-yotei/`)?.lastmod).toBe(torikumiArchive.scheduleUpdatedAt);
+    expect(urls.find((url) => url.loc === `${SITE_ORIGIN}/20261109-torikumi/`)?.lastmod).toBe('2026-11-22T17:42:40+09:00');
+    expect(urls.find((url) => url.loc === `${SITE_ORIGIN}/20261109-yotei/`)?.lastmod).toBe('2026-11-22T19:03:41+09:00');
     expect(urls.find((url) => url.loc === `${SITE_ORIGIN}/${torikumiMonthKey}-banzuke/`)?.lastmod).toBe(torikumiArchive.resultUpdatedAt);
   });
 
@@ -312,7 +312,7 @@ describe('sitemap lastmod', () => {
     const xml = renderSitemapXml([], [{ id: 4227 }, { id: 101 }], [], [], { buildDate: SITEMAP_BUILD_DATE });
     const urls = sitemapUrls(xml);
 
-    expect(urls.find((url) => url.loc === `${SITE_ORIGIN}/rikishi/4227/`)?.lastmod).toBe('2026-12-14T16:47:21+09:00');
+    expect(urls.find((url) => url.loc === `${SITE_ORIGIN}/rikishi/4227/`)?.lastmod).toBe('2026-12-21T07:54:35+09:00');
     expect(urls.find((url) => url.loc === `${SITE_ORIGIN}/rikishi/101/`)?.lastmod).toBe(SITEMAP_BUILD_DATE);
   });
 

@@ -927,8 +927,8 @@ class LoadDivisionRikishiFallbackTest(unittest.TestCase):
         with mock.patch.object(MODULE, "load_banzuke_meta", return_value={"BanzukeTable": []}):
             rikishi = MODULE.load_division_rikishi(2)
 
-        self.assertIn(3761, rikishi)
-        self.assertEqual(rikishi[3761]["name"], "若隆景")
+        self.assertIn(3988, rikishi)
+        self.assertEqual(rikishi[3988]["name"], "生田目")
 
 
 class OfficialBashoScheduleTest(unittest.TestCase):
