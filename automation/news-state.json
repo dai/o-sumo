@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "latestGood": {
-    "updatedAt": "2026-12-21T00:35:18.206311+00:00",
+    "updatedAt": "2026-12-21T10:13:58.460109+00:00",
     "sources": [
       {
         "id": "sumo-association",
@@ -18,47 +18,47 @@
     ],
     "items": [
       {
-        "id": "dmenu-docomo-20261221047",
-        "title": "大相撲　旭富士が歴代１位のスピード新入幕！伊勢ケ浜部屋からは３場所連続、時津風部屋以来６５年ぶり快挙【初場所番付発表】",
-        "url": "https://topics.smt.docomo.ne.jp/article/dailysports/sports/20261221047",
+        "id": "dmenu-docomo-jiji-2026122100951",
+        "title": "元琴光喜の長男、鳴戸部屋へ＝田宮愛喜「愛される力士に」―大相撲",
+        "url": "https://topics.smt.docomo.ne.jp/article/jiji/sports/jiji-2026122100951",
         "publishedAt": "2026-12-21",
-        "publishedAtRaw": "デイリースポーツ　12月21日 8時48分",
+        "publishedAtRaw": "時事通信　12月21日 18時51分",
         "sourceId": "dmenu-docomo",
         "sourceLabel": "dmenuスポーツ"
       },
       {
-        "id": "dmenu-docomo-20261221046",
-        "title": "朝乃山が３２場所ぶり関脇復帰、照ノ富士以来２人目の大復活！西前頭筆頭で９勝の藤凌駕は新三役ならず、十両最下位番付で６勝９敗の竜鳳はラッキー残留【初場所番付発表】",
-        "url": "https://topics.smt.docomo.ne.jp/article/dailysports/sports/20261221046",
+        "id": "dmenu-docomo-jiji-202612210094757640",
+        "title": "元琴光喜の長男、鳴戸部屋へ",
+        "url": "https://topics.smt.docomo.ne.jp/article/jiji/sports/jiji-202612210094757640",
         "publishedAt": "2026-12-21",
-        "publishedAtRaw": "デイリースポーツ　12月21日 8時42分",
+        "publishedAtRaw": "時事通信　12月21日 18時48分",
         "sourceId": "dmenu-docomo",
         "sourceLabel": "dmenuスポーツ"
       },
       {
-        "id": "dmenu-docomo-20261221045",
-        "title": "大相撲で「北の富士」が５３年ぶり復活！北の若が横綱のしこ名継ぐ【初場所番付発表】",
-        "url": "https://topics.smt.docomo.ne.jp/article/dailysports/sports/20261221045",
+        "id": "dmenu-docomo-kyodo_nor-2026122101000976",
+        "title": "元琴光喜の長男、角界入り　鳴戸部屋へ、有望株の田宮",
+        "url": "https://topics.smt.docomo.ne.jp/article/kyodo_nor/sports/kyodo_nor-2026122101000976",
         "publishedAt": "2026-12-21",
-        "publishedAtRaw": "デイリースポーツ　12月21日 8時40分",
+        "publishedAtRaw": "共同通信　12月21日 18時35分",
         "sourceId": "dmenu-docomo",
         "sourceLabel": "dmenuスポーツ"
       },
       {
-        "id": "dmenu-docomo-jiji-202612210094752180",
-        "title": "朝乃山、西関脇で三役復帰",
-        "url": "https://topics.smt.docomo.ne.jp/article/jiji/sports/jiji-202612210094752180",
+        "id": "dmenu-docomo-hochi-20261221-OHT1T51207",
+        "title": "元大関・琴光喜の長男・田宮愛喜が鳴戸部屋に入門「ずっと親方の元で力士になりたいと」鳴戸親方も感激「生まれたときから知っています」「責任を持って育てたい」",
+        "url": "https://topics.smt.docomo.ne.jp/article/hochi/sports/hochi-20261221-OHT1T51207",
         "publishedAt": "2026-12-21",
-        "publishedAtRaw": "時事通信　12月21日 7時51分",
+        "publishedAtRaw": "スポーツ報知　12月21日 18時18分",
         "sourceId": "dmenu-docomo",
         "sourceLabel": "dmenuスポーツ"
       },
       {
-        "id": "dmenu-docomo-jiji-2026122100180",
-        "title": "朝乃山、西関脇で三役復帰＝旭富士が最速新入幕―大相撲初場所",
-        "url": "https://topics.smt.docomo.ne.jp/article/jiji/sports/jiji-2026122100180",
+        "id": "dmenu-docomo-sankei-_sports_sumo_PE3VXXJ6HJK6TL2AVLIO364DGU",
+        "title": "「愛される力士に」元大関琴光喜の長男が鳴戸部屋に入門　師匠は父の弟弟子だった縁も",
+        "url": "https://topics.smt.docomo.ne.jp/article/sankei/sports/sankei-_sports_sumo_PE3VXXJ6HJK6TL2AVLIO364DGU",
         "publishedAt": "2026-12-21",
-        "publishedAtRaw": "時事通信　12月21日 7時13分",
+        "publishedAtRaw": "産経ニュース　12月21日 18時06分",
         "sourceId": "dmenu-docomo",
         "sourceLabel": "dmenuスポーツ"
       },
@@ -92,8 +92,8 @@
     ],
     "lastFailureStreak": 0
   },
-  "lastAttemptAt": "2026-12-21T00:35:18.217524+00:00",
-  "lastSuccessAt": "2026-12-21T00:35:18.206311+00:00",
+  "lastAttemptAt": "2026-12-21T10:13:58.468728+00:00",
+  "lastSuccessAt": "2026-12-21T10:13:58.460109+00:00",
   "consecutiveFailures": 0,
   "processedRuns": {
     "35048162526": {
@@ -1375,9 +1375,13 @@
     "50701776751": {
       "attemptedAt": "2026-12-21T00:35:18.217524+00:00",
       "outcome": "success"
+    },
+    "50777965782": {
+      "attemptedAt": "2026-12-21T10:13:58.468728+00:00",
+      "outcome": "success"
     }
   },
-  "lastRunId": "50701776751",
+  "lastRunId": "50777965782",
   "lastPublishedDate": "2026-12-20",
   "lastPublishedSha": "e5b266964a4f9924c6cbca038562292243120d5a",
   "initializedAt": "2026-09-16T02:29:25.410449+00:00"
