@@ -9,6 +9,7 @@
 - 公式ページ上の画像は取得・保存・配信しません。生成JSONに `photo` または `image` を含むフィールドを追加しません。
 - `retrievedAt` はサイトが取得したUTC時刻であり、協会がプロフィールを更新した日時ではありません。
 - 生成器は全件を検証してから出力を置換します。取得・検証に失敗した場合は、欠けた状態を公開しないで原因を調査します。
+- `nameHistory` は協会プロフィールに `行司名履歴` または `呼出名履歴` の行がある場合だけ出力します。行が無ければキーを出力せず、旧名を手入力や推測で補いません。画面とSEO出力では2件以上のときだけ表示します。
 
 ## 更新手順
 
@@ -32,7 +33,7 @@ python scripts/update_official_profiles_test.py
 python scripts/update_official_profiles.py --output-root public/api/v1
 ```
 
-4. 生成差分を確認します。旧い文字列slugの個別JSONが残っていないこと、公式数値IDの追加・削除だけが意図どおりであることを確認します。
+4. 生成差分を確認します。旧い文字列slugの個別JSONが残っていないこと、公式数値IDの追加・削除だけが意図どおりであることを確認します。呼出の個別JSONに `nameHistory` が増えた場合は、協会プロフィールに履歴行が公開されたことを意味するため、差分の内容と画面表示を確認します。
 
 ```bash
 git diff -- public/api/v1/gyoji.json public/api/v1/gyoji public/api/v1/yobidashi.json public/api/v1/yobidashi

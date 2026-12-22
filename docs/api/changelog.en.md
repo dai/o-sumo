@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `nameHistory` on gyoji and yobidashi profiles is an optional field included only when the official profile lists a name history row, and profile pages and SEO output now show it only with two or more entries (a single name is hidden). Yobidashi history appears on regeneration after the official site publishes it
 - Consolidated AI Search into the website chat bubble, removing the header search and public semantic MCP discovery entry. Chat answers can show links to retrieved pages. The five read-only Tatezuna tools and public JSON APIs are unchanged.
 
 [日本語版](./changelog.md)
