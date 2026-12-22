@@ -202,8 +202,10 @@ def parse_profile(html: str, official: dict[str, object], kind: str, retrieved_a
         "adoptedAt": normalize_year_month(fields["採用年月"]),
         "retrievedAt": retrieved_at,
     })
-    if fields.get("行司名履歴"):
-        profile["nameHistory"] = [clean(item) for item in fields["行司名履歴"].split("→") if clean(item)]
+    for label in ("行司名履歴", "呼出名履歴"):
+        if fields.get(label):
+            profile["nameHistory"] = [clean(item) for item in fields[label].split("→") if clean(item)]
+            break
     return profile
 
 

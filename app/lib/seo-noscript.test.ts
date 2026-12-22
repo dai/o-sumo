@@ -273,6 +273,20 @@ describe('buildSeoNoscriptHtml', () => {
     expect(html).toContain('春日野');
     expect(html).toContain('神奈川県横浜市鶴見区');
     expect(html).toContain('1979-09');
+    expect(html).toContain('改名歴');
+    expect(html).toContain('式守 伊之助 → 木村 庄之助');
+  });
+
+  it('omits a single-entry name history from the SEO official profile fields', async () => {
+    const detail = {
+      id: 1991, kind: 'gyoji', name: '木村 元基', yomi: 'きむら もとき', rank: '幕内行司', rankCode: 'makuuchi-gyoji',
+      realName: '本名', affiliation: '所属部屋', birthplace: '東京都', birthDate: '1970-01-01', adoptedAt: '1990-01',
+      nameHistory: ['木村 元基'], retrievedAt: '2026-08-12T00:27:59Z',
+    };
+    const ctx = makeContext({ '/api/v1/gyoji/1991.json': detail });
+    const html = await buildSeoStaticContainerHtml('/gyoji/1991/', '木村 元基 | 行司プロフィール | o-sumo', ctx);
+    expect(html).not.toBeNull();
+    expect(html).not.toContain('改名歴');
   });
 
   it('excludes /my-rikishi/ and renders public informational pages', async () => {

@@ -655,7 +655,7 @@ function renderOfficialProfile(
     ['生年月日', profile.birthDate],
     ['出身地', profile.birthplace],
     ['採用年月', profile.adoptedAt],
-    ['改名歴', profile.nameHistory?.length ? profile.nameHistory.join(' → ') : undefined],
+    ['改名歴', profile.nameHistory && profile.nameHistory.length >= 2 ? profile.nameHistory.join(' → ') : undefined],
   ]);
   const updated = profile.retrievedAt ? `<p>更新: <time>${escapeHtml(profile.retrievedAt)}</time></p>` : '';
   const listLabel = kind === 'gyoji' ? '行司名鑑' : '呼出名鑑';
