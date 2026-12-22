@@ -774,7 +774,8 @@
     "affiliation": "所属部屋",
     "birthplace": "出身地",
     "adoptedAt": "採用年月",
-    "nameHistory": "行司名履歴",
+    "gyojiNameHistory": "行司名履歴",
+    "yobidashiNameHistory": "呼出名履歴",
     "ranks": {
       "tate-gyoji": "立行司",
       "sanyaku-gyoji": "三役行司",

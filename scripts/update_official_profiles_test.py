@@ -213,5 +213,24 @@ class OfficialProfileGeneratorTest(unittest.TestCase):
             self.assertEqual((recovery_root / "backup-yobidashi" / "old.json").read_bytes(), b"old yobidashi profile\n")
 
 
+    def test_reads_a_yobidashi_name_history_row_when_present(self):
+        fixture = (FIXTURES / "yobidashi-1935.html").read_text(encoding="utf-8")
+        published = json.loads((ROOT / "public" / "api" / "v1" / "yobidashi" / "1935.json").read_text(encoding="utf-8"))
+        official = {key: published[key] for key in ("id", "name", "yomi", "rank", "realName", "affiliation", "sourceUrl")}
+        lines = fixture.splitlines(keepends=True)
+        adopted_index = next(index for index, line in enumerate(lines) if "<th>採用年月</th>" in line)
+        with_history = "".join(
+            lines[: adopted_index + 1]
+            + ["<tr><th>呼出名履歴</th><td>克之 → 秀之</td></tr>\n"]
+            + lines[adopted_index + 1 :]
+        )
+
+        profile = GENERATOR.parse_profile(with_history, official, "yobidashi", "2026-08-12T00:27:59Z")
+        self.assertEqual(profile["nameHistory"], ["克之", "秀之"])
+
+        unchanged = GENERATOR.parse_profile(fixture, official, "yobidashi", "2026-08-12T00:27:59Z")
+        self.assertNotIn("nameHistory", unchanged)
+
+
 if __name__ == "__main__":
     unittest.main()

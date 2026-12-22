@@ -774,7 +774,8 @@
     "affiliation": "Stable",
     "birthplace": "Birthplace",
     "adoptedAt": "Adopted",
-    "nameHistory": "Gyoji name history",
+    "gyojiNameHistory": "Gyoji name history",
+    "yobidashiNameHistory": "Yobidashi name history",
     "ranks": {
       "tate-gyoji": "Chief Referee",
       "sanyaku-gyoji": "Sanyaku Referee",
