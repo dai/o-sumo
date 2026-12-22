@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "latestGood": {
-    "updatedAt": "2026-12-22T00:29:15.372167+00:00",
+    "updatedAt": "2026-12-22T10:13:24.342383+00:00",
     "sources": [
       {
         "id": "sumo-association",
@@ -18,47 +18,47 @@
     ],
     "items": [
       {
-        "id": "dmenu-docomo-nikkangendai-1273782",
-        "title": "32場所で関脇復帰の朝乃山&最速入幕の旭富士…対照的な2人は“失った時間”を取り戻せるか",
-        "url": "https://topics.smt.docomo.ne.jp/article/nikkangendai/sports/nikkangendai-1273782",
+        "id": "dmenu-docomo-sanspo-_sports_sumo_CIG6P4MXVRNDLKMPSMMB4ELSRU",
+        "title": "大相撲　北の若改め北の富士、偉大なしこ名継ぐ覚悟示す「勝つことが恩返し」／初場所",
+        "url": "https://topics.smt.docomo.ne.jp/article/sanspo/sports/sanspo-_sports_sumo_CIG6P4MXVRNDLKMPSMMB4ELSRU",
         "publishedAt": "2026-12-22",
-        "publishedAtRaw": "日刊ゲンダイDIGITAL　12月22日 8時38分",
+        "publishedAtRaw": "SANSPO　12月22日 19時00分",
         "sourceId": "dmenu-docomo",
         "sourceLabel": "dmenuスポーツ"
       },
       {
-        "id": "dmenu-docomo-ans-767217",
-        "title": "「マジ？？？」大相撲、番付発表で判明した24歳力士の“歴代1位”　わずか7場所は「やばすぎ笑」",
-        "url": "https://topics.smt.docomo.ne.jp/article/ans/sports/ans-767217",
+        "id": "dmenu-docomo-20261222097",
+        "title": "右足骨折の大関安青錦「焦らないことが大事」稽古再開は未定も　かど番の初場所出場に意欲【大相撲】",
+        "url": "https://topics.smt.docomo.ne.jp/article/dailysports/sports/20261222097",
         "publishedAt": "2026-12-22",
-        "publishedAtRaw": "THE ANSWER　12月22日 7時43分",
+        "publishedAtRaw": "デイリースポーツ　12月22日 18時46分",
         "sourceId": "dmenu-docomo",
         "sourceLabel": "dmenuスポーツ"
       },
       {
-        "id": "dmenu-docomo-ntv_news24-2026122202281844",
-        "title": "【大相撲】新入幕の旭富士「まだ相撲が全然できていない。これからだと思う」初土俵から所要7場所は史上最速　伊勢ヶ濱部屋から3場所連続",
-        "url": "https://topics.smt.docomo.ne.jp/article/ntv_news24/sports/ntv_news24-2026122202281844",
+        "id": "dmenu-docomo-jiji-202612220094766078",
+        "title": "北の富士「恐縮」",
+        "url": "https://topics.smt.docomo.ne.jp/article/jiji/sports/jiji-202612220094766078",
         "publishedAt": "2026-12-22",
-        "publishedAtRaw": "日テレNEWS NNN　12月22日 6時45分",
+        "publishedAtRaw": "時事通信　12月22日 18時30分",
         "sourceId": "dmenu-docomo",
         "sourceLabel": "dmenuスポーツ"
       },
       {
-        "id": "dmenu-docomo-tokyosports-414025",
-        "title": "【大相撲】旭富士　発展途上でも最速新入幕…現師匠＆先代師匠が指摘する「覚醒」の条件",
-        "url": "https://topics.smt.docomo.ne.jp/article/tokyosports/sports/tokyosports-414025",
+        "id": "dmenu-docomo-sponichi-spngoo-20261222-0309",
+        "title": "【大相撲】北の若改め北の富士が心境語る「勝つことが恩返し」師匠の「覚悟あるのか」に腹くくる",
+        "url": "https://topics.smt.docomo.ne.jp/article/sponichi/sports/sponichi-spngoo-20261222-0309",
         "publishedAt": "2026-12-22",
-        "publishedAtRaw": "東スポWEB　12月22日 6時00分",
+        "publishedAtRaw": "スポニチアネックス　12月22日 18時25分",
         "sourceId": "dmenu-docomo",
         "sourceLabel": "dmenuスポーツ"
       },
       {
-        "id": "dmenu-docomo-hochi-20261221-OHT1T51247",
-        "title": "最速記録で超スピード出世した角界の２４歳ホープ　旭富士と４年半の研修期間",
-        "url": "https://topics.smt.docomo.ne.jp/article/hochi/sports/hochi-20261221-OHT1T51247",
+        "id": "dmenu-docomo-jiji-202612220094764307",
+        "title": "大の里、決意示す",
+        "url": "https://topics.smt.docomo.ne.jp/article/jiji/sports/jiji-202612220094764307",
         "publishedAt": "2026-12-22",
-        "publishedAtRaw": "スポーツ報知　12月22日 5時30分",
+        "publishedAtRaw": "時事通信　12月22日 18時20分",
         "sourceId": "dmenu-docomo",
         "sourceLabel": "dmenuスポーツ"
       },
@@ -92,8 +92,8 @@
     ],
     "lastFailureStreak": 0
   },
-  "lastAttemptAt": "2026-12-22T00:29:15.381402+00:00",
-  "lastSuccessAt": "2026-12-22T00:29:15.372167+00:00",
+  "lastAttemptAt": "2026-12-22T10:13:24.353562+00:00",
+  "lastSuccessAt": "2026-12-22T10:13:24.342383+00:00",
   "consecutiveFailures": 0,
   "processedRuns": {
     "35048162526": {
@@ -1383,9 +1383,13 @@
     "50935392036": {
       "attemptedAt": "2026-12-22T00:29:15.381402+00:00",
       "outcome": "success"
+    },
+    "51031139193": {
+      "attemptedAt": "2026-12-22T10:13:24.353562+00:00",
+      "outcome": "success"
     }
   },
-  "lastRunId": "50935392036",
+  "lastRunId": "51031139193",
   "lastPublishedDate": "2026-12-21",
   "lastPublishedSha": "9e6cf863ce29f459bc998eb0664ad9719399a9b8",
   "initializedAt": "2026-09-16T02:29:25.410449+00:00"
