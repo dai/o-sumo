@@ -44,7 +44,7 @@
 - **5ツールの維持**: サーバー側のツールは変更していない。`enabledTools` 等による絞り込みも入れず、サーバーが公開する5ツールをそのまま公開する構成にした（`tools/list` で5件を確認済み）。
 - **認証不要**: `headers` / `variables` / `oauth` を一切宣言しない。インストール時に追加設定ダイアログが出ない。
 - **ロゴ**: 既存の Tatezuna アイコン（`mcp/assets/logo-plate.svg` と同じ造形）を、背景透過・余白 10% で 512×512 PNG に再レンダリングした。フォント依存の `<text>` を避けるため、提出物は SVG ではなく PNG にした。生成手順は下記のとおり再現できる。
-- **README**: 仕様どおり `README.md` を導入前ドキュメントとして置き、英語版を `README_en.md` として併置した（`--strict` で警告は出ない）。
+- **README**: 仕様どおり `README.md` を導入前ドキュメントとして置き、英語版を `README_en.md` として併置した（`--strict` で警告は出ない）。導入手順は未マージのため候補ブランチ（`feat/antigravity-tatezuna-marketplace-candidate`）を取得する手順にしている。
 - **rules / SKILL.md の言語**: 英語にした（既存のローカルプラグインは日本語）。`rules/AGENTS.md` は常時注入されるため、判定しやすい英語＋日本の専門用語（東/西、横綱、四股名 など）の構成にした。
 - **description**: 推奨の 120〜160 文字に合わせ、141 文字の英語にした。
 - **suggestedPrompts**: 自然言語3件（上限どおり）。ChatGPT 版と同じ意図の質問を再利用した。
@@ -113,7 +113,7 @@
 | `tasks/reports/antigravity-tatezuna-2026-12-22/diff-local-windows-plugin-to-candidate.diff` | 既存 Windows ローカルプラグイン → 今回の候補 |
 | `tasks/reports/antigravity-tatezuna-2026-12-22/diff-pr710-plugin-to-candidate.diff` | PR #710 時点の `mcp/agy/o-sumo`（80c83c08）→ 今回の候補 |
 
-要約（ローカルプラグイン比）: 7ファイル、+271 / −96。`mcp_config.json` は同一で変更なし。`plugin.json` は `$schema`・`repository`・`license`・`keywords` を追加し、name / displayName / description / version / logo を更新。`README.md` は日英体制に拡張、`logo.svg` を透過 PNG に置換、`SKILL.md` は実スキーマ（`division` / `includeResults`）と回答ルールを追記、`rules/AGENTS.md` は英語化＋対象外操作の明示。
+要約（ローカルプラグイン比）: 7ファイル、+275 / −96。`mcp_config.json` は同一で変更なし。`plugin.json` は `$schema`・`repository`・`license`・`keywords` を追加し、name / displayName / description / version / logo を更新。`README.md` は日英体制に拡張、`logo.svg` を透過 PNG に置換、`SKILL.md` は実スキーマ（`division` / `includeResults`）と回答ルールを追記、`rules/AGENTS.md` は英語化＋対象外操作の明示。
 
 ## 要確認事項（提出前に決めること）
 
@@ -124,3 +124,4 @@
 5. **PR #738 との関係**: #738 で `mcp/agy` を削除した判断と、本候補を `mcp/agy/` 配下に再設けた判断の整合。提出のみで、リポジトリからは削除されたままにする運用も取り得る。
 6. **負荷**: サーバーにはレート制限（IP あたり毎分 120 リクエスト、1日 20,000 リクエスト）がある。Marketplace 公開後のトラフィック増に対する検討が未実施。
 7. **実機確認**: インストール後の Antigravity 上でのツール実行（スタータープロンプトの動作を含む）は未確認。
+8. **README の導入手順**: 候補ブランチ前提のまま。main にマージした時点で `git switch` の行を削除する必要がある。

@@ -30,5 +30,5 @@ zip entries:
   skills/sumo/SKILL.md  (4922)
   mcp_config.json  (84)
   plugin.json  (876)
-  README_en.md  (3647)
-  README.md  (4402)
+  README_en.md  (3769)
+  README.md  (4489)

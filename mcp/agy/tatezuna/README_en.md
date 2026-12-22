@@ -10,12 +10,14 @@ Works with the plugin feature of Antigravity App, Antigravity CLI, and Antigravi
 
 ## Install
 
-This plugin has not been submitted to the Antigravity Marketplace yet. To try it locally, clone the repository and point the CLI at the plugin folder:
+This plugin has not been submitted to the Antigravity Marketplace yet, and it is not merged into `main`. To try it locally, clone the repository, switch to the candidate branch, and point the CLI at the plugin folder:
 
 ```bash
 git clone https://github.com/dai/o-sumo.git
-agy plugin validate --strict ./o-sumo/mcp/agy/tatezuna
-agy plugin install ./o-sumo/mcp/agy/tatezuna
+cd o-sumo
+git switch feat/antigravity-tatezuna-marketplace-candidate
+agy plugin validate --strict ./mcp/agy/tatezuna
+agy plugin install ./mcp/agy/tatezuna
 agy plugin list
 ```
 

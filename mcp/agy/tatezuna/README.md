@@ -10,12 +10,14 @@ Antigravity App / Antigravity CLI / Antigravity IDE のプラグイン機能に�
 
 ## インストール
 
-このプラグインは Antigravity Marketplace にまだ提出していません。ローカルで確認する場合は、リポジトリをクローンしてプラグインフォルダーを指定します。
+このプラグインは Antigravity Marketplace にまだ提出しておらず、main にも未マージです。ローカルで確認する場合は、提出候補ブランチを取得してプラグインフォルダーを指定します。
 
 ```bash
 git clone https://github.com/dai/o-sumo.git
-agy plugin validate --strict ./o-sumo/mcp/agy/tatezuna
-agy plugin install ./o-sumo/mcp/agy/tatezuna
+cd o-sumo
+git switch feat/antigravity-tatezuna-marketplace-candidate
+agy plugin validate --strict ./mcp/agy/tatezuna
+agy plugin install ./mcp/agy/tatezuna
 agy plugin list
 ```
 

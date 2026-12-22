@@ -1,8 +1,5 @@
 before: mcp/agy/o-sumo at 80c83c08 (merged in PR #710, removed in PR #738)   after: mcp/agy/tatezuna (this branch)
 Paths in the diff headers below were rewritten for readability; the raw command used the absolute paths on the build machine.
-
- .../README.md"                                     |  90 +++++++++++++---
- .../README_en.md"                                  |  84 +++++++++++++++
  .../assets/logo-512.png" => /dev/null              | Bin 52131 -> 0 bytes
  .../assets/logo-plate.svg" => /dev/null            |  18 ----
  .../assets/logo.png"                               | Bin 0 -> 53214 bytes
@@ -10,13 +7,13 @@ Paths in the diff headers below were rewritten for readability; the raw command 
  .../plugin.json"                                   |  31 ++++--
  .../rules/AGENTS.md"                               |  29 ++++--
  .../skills/sumo/SKILL.md"                          | 116 +++++++++++++--------
- 9 files changed, 271 insertions(+), 114 deletions(-)
+ 9 files changed, 275 insertions(+), 114 deletions(-)
 
 diff --git "a/before\\mcp\\agy\\o-sumo/README.md" "b/after\\mcp\\agy\\tatezuna/README.md"
-index 9571fd73..9bc1d6b3 100644
+index 9571fd73..ad96e6ad 100644
 --- "a/before\\mcp\\agy\\o-sumo/README.md"
 +++ "b/after\\mcp\\agy\\tatezuna/README.md"
-@@ -1,24 +1,84 @@
+@@ -1,24 +1,86 @@
 -# 大相撲アーカイブ プラグイン (`o-sumo`)
 +# 縦綱 Tatezuna — o-sumo（Antigravity プラグイン）
  
@@ -43,12 +40,14 @@ index 9571fd73..9bc1d6b3 100644
 -- `README.md`: プラグイン概要ドキュメント
 +## インストール
 +
-+このプラグインは Antigravity Marketplace にまだ提出していません。ローカルで確認する場合は、リポジトリをクローンしてプラグインフォルダーを指定します。
++このプラグインは Antigravity Marketplace にまだ提出しておらず、main にも未マージです。ローカルで確認する場合は、提出候補ブランチを取得してプラグインフォルダーを指定します。
 +
 +```bash
 +git clone https://github.com/dai/o-sumo.git
-+agy plugin validate --strict ./o-sumo/mcp/agy/tatezuna
-+agy plugin install ./o-sumo/mcp/agy/tatezuna
++cd o-sumo
++git switch feat/antigravity-tatezuna-marketplace-candidate
++agy plugin validate --strict ./mcp/agy/tatezuna
++agy plugin install ./mcp/agy/tatezuna
 +agy plugin list
 +```
 +
@@ -118,10 +117,10 @@ index 9571fd73..9bc1d6b3 100644
 +MIT
 diff --git "a/after\\mcp\\agy\\tatezuna/README_en.md" "b/after\\mcp\\agy\\tatezuna/README_en.md"
 new file mode 100644
-index 00000000..9df16f8c
+index 00000000..619c6015
 --- /dev/null
 +++ "b/after\\mcp\\agy\\tatezuna/README_en.md"
-@@ -0,0 +1,84 @@
+@@ -0,0 +1,86 @@
 +# 縦綱 Tatezuna — o-sumo (Antigravity plugin)
 +
 +A Google Antigravity plugin that looks up Grand Sumo banzuke rankings, daily torikumi results, and rikishi profiles from the public osada.us MCP server (`https://osada.us/mcp`). No authentication, API key, or account is required, and the server is read-only.
@@ -134,12 +133,14 @@ index 00000000..9df16f8c
 +
 +## Install
 +
-+This plugin has not been submitted to the Antigravity Marketplace yet. To try it locally, clone the repository and point the CLI at the plugin folder:
++This plugin has not been submitted to the Antigravity Marketplace yet, and it is not merged into `main`. To try it locally, clone the repository, switch to the candidate branch, and point the CLI at the plugin folder:
 +
 +```bash
 +git clone https://github.com/dai/o-sumo.git
-+agy plugin validate --strict ./o-sumo/mcp/agy/tatezuna
-+agy plugin install ./o-sumo/mcp/agy/tatezuna
++cd o-sumo
++git switch feat/antigravity-tatezuna-marketplace-candidate
++agy plugin validate --strict ./mcp/agy/tatezuna
++agy plugin install ./mcp/agy/tatezuna
 +agy plugin list
 +```
 +
