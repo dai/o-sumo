@@ -1,0 +1,34 @@
+command: agy plugin validate --strict C:\Users\dai\AppData\Local\Temp\agy-evidence\tatezuna.zip
+Validating tatezuna (plugin.json in C:\Users\dai\AppData\Local\Temp\agy-evidence\tatezuna.zip)
+
+  skills 1 · agents 0 · rules 1 · hooks 0 · mcpServers 1 · sidecars 0 · themes 0
+
+✔ Validation passed
+exit code: 0
+command: agy plugin validate --strict --json C:\Users\dai\AppData\Local\Temp\agy-evidence\tatezuna.zip
+{
+  "dir": ".",
+  "source": "C:\\Users\\dai\\AppData\\Local\\Temp\\agy-evidence\\tatezuna.zip",
+  "manifest": "plugin.json",
+  "name": "tatezuna",
+  "agentPluginsSpec": false,
+  "components": {
+    "agents": 0,
+    "hooks": 0,
+    "mcpServers": 1,
+    "rules": 1,
+    "sidecars": 0,
+    "skills": 1,
+    "themes": 0
+  },
+  "findings": []
+}
+exit code: 0
+zip entries:
+  assets/logo.png  (53214)
+  rules/AGENTS.md  (1338)
+  skills/sumo/SKILL.md  (4922)
+  mcp_config.json  (84)
+  plugin.json  (876)
+  README_en.md  (3769)
+  README.md  (4489)

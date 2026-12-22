@@ -1,0 +1,86 @@
+# 縦綱 Tatezuna — o-sumo（Antigravity プラグイン）
+
+大相撲の番付・取組・力士プロフィールを、osada.us の公開 MCP サーバー（`https://osada.us/mcp`）から調べるための Google Antigravity プラグインです。認証・API キー・アカウント登録は不要で、読み取り専用です。
+
+[English](./README_en.md)
+
+## 対応環境
+
+Antigravity App / Antigravity CLI / Antigravity IDE のプラグイン機能に対応します。接続先は公開 HTTPS の Streamable HTTP サーバーなので、インストール後に追加のセットアップ（API キーの入力やサインイン）はありません。
+
+## インストール
+
+このプラグインは Antigravity Marketplace にまだ提出しておらず、main にも未マージです。ローカルで確認する場合は、提出候補ブランチを取得してプラグインフォルダーを指定します。
+
+```bash
+git clone https://github.com/dai/o-sumo.git
+cd o-sumo
+git switch feat/antigravity-tatezuna-marketplace-candidate
+agy plugin validate --strict ./mcp/agy/tatezuna
+agy plugin install ./mcp/agy/tatezuna
+agy plugin list
+```
+
+Marketplace 公開後の導入コマンドは、公開時に追記します。
+
+## 使い方
+
+インストール後は、プラグイン詳細ページのスタータープロンプト、または次のような自然言語の質問で使えます。
+
+- 「大の里のプロフィールと生涯成績を教えて。」
+- 「公開されている最新の幕内・十両の番付を見せて。」
+- 「利用できる過去の場所を一覧で教えて。」
+- 「2026年9月27日の取組結果を教えて。」
+
+## 提供するツール（5つ）
+
+| ツール | 用途 | 主な引数 |
+| --- | --- | --- |
+| `search_rikishi` | 四股名・読みから力士を検索（最大20件） | `query`（必須） |
+| `get_rikishi_profile` | 力士IDからプロフィールと生涯成績を取得 | `id`（必須・整数） |
+| `get_banzuke` | 最新または指定場所の幕内・十両の番付を取得 | `monthKey`（`YYYYMM`）、`division`、`includeResults` |
+| `get_torikumi` | 指定日の取組結果または予定を取得 | `pathDate`（必須・`YYYYMMDD`）、`mode`、`division` |
+| `list_basho` | 現在・過去の場所一覧を取得 | なし |
+
+Antigravity 上ではサーバーが `tatezuna_o-sumo` として名前空間化されるため、ツール名にこの接頭辞が付く場合があります。
+
+## 接続先 MCP サーバー
+
+- エンドポイント: `https://osada.us/mcp`
+- トランスポート: Streamable HTTP（公開 HTTPS）
+- 認証: 不要（OAuth・API キー・変数設定のいずれもなし）
+- 権限: 読み取り専用
+
+## データの範囲と注意
+
+- 公開データのスナップショットであり、リアルタイムの結果ではありません。
+- 日本相撲協会の公式サービスではありません。
+- 収録されている場所・日付・項目は公開データセットに依存します。利用できる場所は `list_basho` で確認できます。
+- チケットの購入、記録の編集、非公開情報の取得は対象外です。
+
+## プライバシー
+
+- 送信されるのは検索語とツール引数のみで、宛先は `https://osada.us/mcp` です。
+- 認証情報やローカルファイルの内容は送信しません。
+- このプラグインは設定ファイルとドキュメントのみで、スクリプトや実行コードを含みません。
+- サイト側の取り扱い: [プライバシーポリシー](https://osada.us/privacy/) · [利用規約](https://osada.us/terms/)
+
+## 構成ファイル
+
+- `plugin.json`: プラグイン定義（メタデータ、スタータープロンプト）
+- `mcp_config.json`: osada.us MCP サーバーへの接続設定
+- `skills/sumo/SKILL.md`: 大相撲データ照会用スキル
+- `rules/AGENTS.md`: プラグイン有効時に常時適用されるルール
+- `assets/logo.png`: プラグインアイコン（512×512・透過背景）
+- `README.md` / `README_en.md`: このドキュメント（日本語 / 英語）
+
+## リンク
+
+- [使い方と質問例](https://osada.us/agents/)
+- [技術仕様](https://github.com/dai/o-sumo/blob/main/docs/agent-ready.md#mcp-servers)
+- [他のクライアント向けの設定](https://github.com/dai/o-sumo/blob/main/mcp/README.md)
+- [不具合・要望](https://github.com/dai/o-sumo/issues)
+
+## ライセンス
+
+MIT

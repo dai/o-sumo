@@ -1,0 +1,481 @@
+before: mcp/agy/o-sumo at 80c83c08 (merged in PR #710, removed in PR #738)   after: mcp/agy/tatezuna (this branch)
+Paths in the diff headers below were rewritten for readability; the raw command used the absolute paths on the build machine.
+ .../assets/logo-512.png" => /dev/null              | Bin 52131 -> 0 bytes
+ .../assets/logo-plate.svg" => /dev/null            |  18 ----
+ .../assets/logo.png"                               | Bin 0 -> 53214 bytes
+ .../assets/logo.svg" => /dev/null                  |  17 ---
+ .../plugin.json"                                   |  31 ++++--
+ .../rules/AGENTS.md"                               |  29 ++++--
+ .../skills/sumo/SKILL.md"                          | 116 +++++++++++++--------
+ 9 files changed, 275 insertions(+), 114 deletions(-)
+
+diff --git "a/before\\mcp\\agy\\o-sumo/README.md" "b/after\\mcp\\agy\\tatezuna/README.md"
+index 9571fd73..ad96e6ad 100644
+--- "a/before\\mcp\\agy\\o-sumo/README.md"
++++ "b/after\\mcp\\agy\\tatezuna/README.md"
+@@ -1,24 +1,86 @@
+-# 大相撲アーカイブ プラグイン (`o-sumo`)
++# 縦綱 Tatezuna — o-sumo（Antigravity プラグイン）
+ 
+-[osada.us/mcp](https://osada.us/mcp) で公開されている大相撲アーカイブ（Grand Sumo）の Streamable HTTP MCP サーバーと連携し、力士の検索やプロフィール照会、番付・星取表、日別取組結果の取得を可能にする Antigravity プラグインです。
++大相撲の番付・取組・力士プロフィールを、osada.us の公開 MCP サーバー（`https://osada.us/mcp`）から調べるための Google Antigravity プラグインです。認証・API キー・アカウント登録は不要で、読み取り専用です。
+ 
+-## 主な機能
++[English](./README_en.md)
+ 
+-- **力士検索 (`search_rikishi`)**: 四股名（漢字）や読み仮名（ひらがな）から力士を検索。
+-- **力士詳細・戦績照会 (`get_rikishi_profile`)**: 力士IDから身長・体重・出身地・初土俵・通算戦績などを取得。
+-- **番付・星取表取得 (`get_banzuke`)**: 幕内および十両の公式番付データと各力士の星取（勝敗・引き分け）を取得。過去の場所（YYYYMM形式）の指定にも対応。
+-- **日別取組結果・予定 (`get_torikumi`)**: 指定日（YYYYMMDD形式）の対戦結果や予定取組を取得。
+-- **場所一覧取得 (`list_basho`)**: 現在および過去のアーカイブ場所一覧（年月、名称など）を取得。
++## 対応環境
+ 
+-## 構成ファイル
++Antigravity App / Antigravity CLI / Antigravity IDE のプラグイン機能に対応します。接続先は公開 HTTPS の Streamable HTTP サーバーなので、インストール後に追加のセットアップ（API キーの入力やサインイン）はありません。
+ 
+-- `plugin.json`: プラグイン定義（メタデータ、おすすめプロンプト等）
+-- `mcp_config.json`: osada.us MCP サーバー（Streamable HTTP）への接続設定
+-- `skills/sumo/SKILL.md`: 大相撲データ照会用スキル
+-- `rules/AGENTS.md`: プラグイン有効時に常に適用されるエージェント向け指示
+-- `README.md`: プラグイン概要ドキュメント
++## インストール
++
++このプラグインは Antigravity Marketplace にまだ提出しておらず、main にも未マージです。ローカルで確認する場合は、提出候補ブランチを取得してプラグインフォルダーを指定します。
++
++```bash
++git clone https://github.com/dai/o-sumo.git
++cd o-sumo
++git switch feat/antigravity-tatezuna-marketplace-candidate
++agy plugin validate --strict ./mcp/agy/tatezuna
++agy plugin install ./mcp/agy/tatezuna
++agy plugin list
++```
++
++Marketplace 公開後の導入コマンドは、公開時に追記します。
++
++## 使い方
++
++インストール後は、プラグイン詳細ページのスタータープロンプト、または次のような自然言語の質問で使えます。
++
++- 「大の里のプロフィールと生涯成績を教えて。」
++- 「公開されている最新の幕内・十両の番付を見せて。」
++- 「利用できる過去の場所を一覧で教えて。」
++- 「2026年9月27日の取組結果を教えて。」
++
++## 提供するツール（5つ）
++
++| ツール | 用途 | 主な引数 |
++| --- | --- | --- |
++| `search_rikishi` | 四股名・読みから力士を検索（最大20件） | `query`（必須） |
++| `get_rikishi_profile` | 力士IDからプロフィールと生涯成績を取得 | `id`（必須・整数） |
++| `get_banzuke` | 最新または指定場所の幕内・十両の番付を取得 | `monthKey`（`YYYYMM`）、`division`、`includeResults` |
++| `get_torikumi` | 指定日の取組結果または予定を取得 | `pathDate`（必須・`YYYYMMDD`）、`mode`、`division` |
++| `list_basho` | 現在・過去の場所一覧を取得 | なし |
++
++Antigravity 上ではサーバーが `tatezuna_o-sumo` として名前空間化されるため、ツール名にこの接頭辞が付く場合があります。
+ 
+ ## 接続先 MCP サーバー
+ 
+ - エンドポイント: `https://osada.us/mcp`
+-- プロトコル: Streamable HTTP
++- トランスポート: Streamable HTTP（公開 HTTPS）
++- 認証: 不要（OAuth・API キー・変数設定のいずれもなし）
++- 権限: 読み取り専用
++
++## データの範囲と注意
++
++- 公開データのスナップショットであり、リアルタイムの結果ではありません。
++- 日本相撲協会の公式サービスではありません。
++- 収録されている場所・日付・項目は公開データセットに依存します。利用できる場所は `list_basho` で確認できます。
++- チケットの購入、記録の編集、非公開情報の取得は対象外です。
++
++## プライバシー
++
++- 送信されるのは検索語とツール引数のみで、宛先は `https://osada.us/mcp` です。
++- 認証情報やローカルファイルの内容は送信しません。
++- このプラグインは設定ファイルとドキュメントのみで、スクリプトや実行コードを含みません。
++- サイト側の取り扱い: [プライバシーポリシー](https://osada.us/privacy/) · [利用規約](https://osada.us/terms/)
++
++## 構成ファイル
++
++- `plugin.json`: プラグイン定義（メタデータ、スタータープロンプト）
++- `mcp_config.json`: osada.us MCP サーバーへの接続設定
++- `skills/sumo/SKILL.md`: 大相撲データ照会用スキル
++- `rules/AGENTS.md`: プラグイン有効時に常時適用されるルール
++- `assets/logo.png`: プラグインアイコン（512×512・透過背景）
++- `README.md` / `README_en.md`: このドキュメント（日本語 / 英語）
++
++## リンク
++
++- [使い方と質問例](https://osada.us/agents/)
++- [技術仕様](https://github.com/dai/o-sumo/blob/main/docs/agent-ready.md#mcp-servers)
++- [他のクライアント向けの設定](https://github.com/dai/o-sumo/blob/main/mcp/README.md)
++- [不具合・要望](https://github.com/dai/o-sumo/issues)
++
++## ライセンス
++
++MIT
+diff --git "a/after\\mcp\\agy\\tatezuna/README_en.md" "b/after\\mcp\\agy\\tatezuna/README_en.md"
+new file mode 100644
+index 00000000..619c6015
+--- /dev/null
++++ "b/after\\mcp\\agy\\tatezuna/README_en.md"
+@@ -0,0 +1,86 @@
++# 縦綱 Tatezuna — o-sumo (Antigravity plugin)
++
++A Google Antigravity plugin that looks up Grand Sumo banzuke rankings, daily torikumi results, and rikishi profiles from the public osada.us MCP server (`https://osada.us/mcp`). No authentication, API key, or account is required, and the server is read-only.
++
++[日本語](./README.md)
++
++## Requirements
++
++Works with the plugin feature of Antigravity App, Antigravity CLI, and Antigravity IDE. The server is a public HTTPS Streamable HTTP endpoint, so there is nothing to configure after installation: no API key, no sign-in.
++
++## Install
++
++This plugin has not been submitted to the Antigravity Marketplace yet, and it is not merged into `main`. To try it locally, clone the repository, switch to the candidate branch, and point the CLI at the plugin folder:
++
++```bash
++git clone https://github.com/dai/o-sumo.git
++cd o-sumo
++git switch feat/antigravity-tatezuna-marketplace-candidate
++agy plugin validate --strict ./mcp/agy/tatezuna
++agy plugin install ./mcp/agy/tatezuna
++agy plugin list
++```
++
++The Marketplace install command will be added here once the plugin is published.
++
++## Usage
++
++After installing, use the starter prompts on the plugin detail page, or just ask in natural language:
++
++- "Tell me Onosato's (大の里) profile and career record."
++- "Show the latest published makuuchi and juryo banzuke."
++- "List the past basho that are available."
++- "What were the torikumi results for 27 September 2026?"
++
++## Tools (5)
++
++| Tool | Purpose | Main arguments |
++| --- | --- | --- |
++| `search_rikishi` | Search rikishi by shikona or reading (up to 20 results) | `query` (required) |
++| `get_rikishi_profile` | Get a profile and career record by rikishi ID | `id` (required, integer) |
++| `get_banzuke` | Get the latest or a historical makuuchi and juryo banzuke | `monthKey` (`YYYYMM`), `division`, `includeResults` |
++| `get_torikumi` | Get bout results or the schedule for one day | `pathDate` (required, `YYYYMMDD`), `mode`, `division` |
++| `list_basho` | List the current and archived basho | none |
++
++Antigravity namespaces the bundled server as `tatezuna_o-sumo`, so tool names may appear with that prefix.
++
++## MCP server
++
++- Endpoint: `https://osada.us/mcp`
++- Transport: Streamable HTTP (public HTTPS)
++- Authentication: none (no OAuth, no API key, no prompted variables)
++- Access: read-only
++
++## Data scope and caveats
++
++- The data is a published snapshot, not live results.
++- This is not an official Japan Sumo Association service.
++- Available tournaments, dates, and fields depend on the published dataset. Use `list_basho` to see which basho exist.
++- Ticket purchases, edits to wrestler records, and private contact details are out of scope.
++
++## Privacy
++
++- Only search terms and tool arguments are sent, to `https://osada.us/mcp`.
++- No credentials and no local file contents are sent.
++- The plugin contains only configuration files and documentation; it ships no scripts or executable code.
++- Site policies: [Privacy policy](https://osada.us/privacy/) · [Terms of service](https://osada.us/terms/)
++
++## Files
++
++- `plugin.json`: manifest (metadata and starter prompts)
++- `mcp_config.json`: connection settings for the osada.us MCP server
++- `skills/sumo/SKILL.md`: skill for Grand Sumo data lookups
++- `rules/AGENTS.md`: always-on rule while the plugin is enabled
++- `assets/logo.png`: plugin icon (512×512, transparent background)
++- `README.md` / `README_en.md`: this documentation (Japanese / English)
++
++## Links
++
++- [Usage and example requests](https://osada.us/agents/en)
++- [Technical reference](https://github.com/dai/o-sumo/blob/main/docs/agent-ready.md#mcp-servers)
++- [Setup for other clients](https://github.com/dai/o-sumo/blob/main/mcp/README.md)
++- [Issues and requests](https://github.com/dai/o-sumo/issues)
++
++## License
++
++MIT
+diff --git "a/before\\mcp\\agy\\o-sumo/assets/logo-512.png" "b/before\\mcp\\agy\\o-sumo/assets/logo-512.png"
+deleted file mode 100644
+index 62b87c0e..00000000
+Binary files "a/before\\mcp\\agy\\o-sumo/assets/logo-512.png" and /dev/null differ
+diff --git "a/before\\mcp\\agy\\o-sumo/assets/logo-plate.svg" "b/before\\mcp\\agy\\o-sumo/assets/logo-plate.svg"
+deleted file mode 100644
+index d07f6fe9..00000000
+--- "a/before\\mcp\\agy\\o-sumo/assets/logo-plate.svg"
++++ /dev/null
+@@ -1,18 +0,0 @@
+-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+-  <defs>
+-    <linearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="100%">
+-      <stop offset="0%" stop-color="#E11D48"/>
+-      <stop offset="100%" stop-color="#9F1239"/>
+-    </linearGradient>
+-  </defs>
+-  <rect width="256" height="256" fill="#FFF7ED"/>
+-  <!-- Background circle with margin -->
+-  <circle cx="128" cy="128" r="108" fill="url(#grad)" />
+-  <!-- Dohyo inner ring (sand color) -->
+-  <circle cx="128" cy="128" r="88" fill="none" stroke="#FDE68A" stroke-width="8" stroke-dasharray="14 4"/>
+-  <!-- Dohyo center mark (shikiri-sen lines) -->
+-  <line x1="112" y1="84" x2="144" y2="84" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round"/>
+-  <line x1="112" y1="200" x2="144" y2="200" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round"/>
+-  <!-- Traditional Gunbai (referee fan) / Sumo character silhouette -->
+-  <text x="128" y="136" font-family="'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif CJK JP', serif" font-weight="900" font-size="64" fill="#FFFFFF" text-anchor="middle" dominant-baseline="central">相撲</text>
+-</svg>
+diff --git "a/after\\mcp\\agy\\tatezuna/assets/logo.png" "b/after\\mcp\\agy\\tatezuna/assets/logo.png"
+new file mode 100644
+index 00000000..ceaec00e
+Binary files /dev/null and "b/after\\mcp\\agy\\tatezuna/assets/logo.png" differ
+diff --git "a/before\\mcp\\agy\\o-sumo/assets/logo.svg" "b/before\\mcp\\agy\\o-sumo/assets/logo.svg"
+deleted file mode 100644
+index beeb5cdd..00000000
+--- "a/before\\mcp\\agy\\o-sumo/assets/logo.svg"
++++ /dev/null
+@@ -1,17 +0,0 @@
+-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+-  <defs>
+-    <linearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="100%">
+-      <stop offset="0%" stop-color="#E11D48"/>
+-      <stop offset="100%" stop-color="#9F1239"/>
+-    </linearGradient>
+-  </defs>
+-  <!-- Background circle with margin -->
+-  <circle cx="128" cy="128" r="108" fill="url(#grad)" />
+-  <!-- Dohyo inner ring (sand color) -->
+-  <circle cx="128" cy="128" r="88" fill="none" stroke="#FDE68A" stroke-width="8" stroke-dasharray="14 4"/>
+-  <!-- Dohyo center mark (shikiri-sen lines) -->
+-  <line x1="112" y1="108" x2="144" y2="108" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round"/>
+-  <line x1="112" y1="148" x2="144" y2="148" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round"/>
+-  <!-- Traditional Gunbai (referee fan) / Sumo character silhouette -->
+-  <text x="128" y="142" font-family="'Hiragino Mincho ProN', 'Yu Mincho', serif" font-weight="900" font-size="64" fill="#FFFFFF" text-anchor="middle" dominant-baseline="central">相撲</text>
+-</svg>
+diff --git "a/before\\mcp\\agy\\o-sumo/plugin.json" "b/after\\mcp\\agy\\tatezuna/plugin.json"
+index 4f6e224a..7aca501e 100644
+--- "a/before\\mcp\\agy\\o-sumo/plugin.json"
++++ "b/after\\mcp\\agy\\tatezuna/plugin.json"
+@@ -1,17 +1,28 @@
+ {
+-  "name": "o-sumo",
+-  "displayName": "大相撲アーカイブ (o-sumo)",
+-  "description": "Grand Sumo data integration via osada.us MCP server. Search rikishi, look up profiles and career records, view banzuke rankings, torikumi match results, and basho archives.",
+-  "logo": "assets/logo.svg",
+-  "version": "1.0.0",
++  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
++  "name": "tatezuna",
++  "displayName": "縦綱 Tatezuna — o-sumo",
++  "description": "Look up Grand Sumo banzuke rankings, daily torikumi results, and rikishi profiles from the public osada.us MCP server. Read-only, no sign-in.",
++  "version": "0.1.0",
++  "logo": "assets/logo.png",
++  "suggestedPrompts": [
++    "大の里のプロフィールと生涯成績を教えて。",
++    "公開されている最新の幕内・十両の番付を見せて。",
++    "利用できる過去の場所を一覧で教えて。"
++  ],
+   "author": {
+     "name": "osada.us",
+     "url": "https://osada.us"
+   },
+-  "homepage": "https://osada.us",
+-  "suggestedPrompts": [
+-    "大の里のプロフィールや戦績を教えて",
+-    "最新の幕内・十両の番付（ばんづけ）を確認したい",
+-    "直近の場所の取組結果や日程を教えて"
++  "homepage": "https://osada.us/agents/",
++  "repository": "https://github.com/dai/o-sumo",
++  "license": "MIT",
++  "keywords": [
++    "sumo",
++    "rikishi",
++    "banzuke",
++    "torikumi",
++    "mcp",
++    "大相撲"
+   ]
+ }
+diff --git "a/before\\mcp\\agy\\o-sumo/rules/AGENTS.md" "b/after\\mcp\\agy\\tatezuna/rules/AGENTS.md"
+index 653eb5d1..8542a2cf 100644
+--- "a/before\\mcp\\agy\\o-sumo/rules/AGENTS.md"
++++ "b/after\\mcp\\agy\\tatezuna/rules/AGENTS.md"
+@@ -1,14 +1,21 @@
+-# 大相撲データ（o-sumo）利用ルール
++# Grand Sumo data (Tatezuna / o-sumo) rules
+ 
+-このプラグインが有効化されている間、大相撲や力士に関する質問に応答する際は以下のガイドラインに従ってください。
++While this plugin is enabled, follow these rules whenever a question involves
++Grand Sumo (大相撲), rikishi, banzuke, or torikumi.
+ 
+-## 検索とデータ取得の手順
+-- 力士名（四股名や読み）で質問された場合は、推測で回答せずまず `search_rikishi` ツールで力士を検索して `id` を特定してください。
+-- 特定した `id` を用いて `get_rikishi_profile` を呼び出し、正確な身長・体重・出身地・初土俵・通算成績（勝敗分）を取得して回答に反映してください。
+-- 場所の番付や勝星・星取表については `get_banzuke` を使用してください。指定がない場合は最新場所、過去の場所は `YYYYMM`（例: `202609`）を指定します。
+-- 日別の取組結果や対戦日程については `get_torikumi` を使用してください（日付フォーマット: `YYYYMMDD`）。
+-- 開催場所の一覧や現在有効な場所キーを確認したい場合は `list_basho` を参照してください。
++## Look the data up, do not recall it
+ 
+-## 表示形式の指針
+-- 日本の伝統的な大相撲表記（東・西、横綱・大関・関脇・小結・前頭・十両）に沿って見やすく整理して提示してください。
+-- 星取表や勝敗は「〇勝●敗」や表形式で簡潔かつ分かりやすくまとめてください。
++- Resolve a wrestler with `search_rikishi` (四股名 or 読み) and use the returned numeric `id` for `get_rikishi_profile`. Never guess an ID.
++- Use `get_banzuke` for rankings and 勝敗: omit `monthKey` for the latest basho or pass `YYYYMM`, narrow with `division`, and pass `includeResults: false` when only the ranking list is needed.
++- Use `get_torikumi` for one day (`YYYYMMDD`, with `mode: "result"` or `"schedule"`).
++- Use `list_basho` to see which basho keys exist before asking for a historical month.
++- Answer only from what the tools return. If a tool errors or returns nothing, say so; do not fill the gap from memory.
++
++## Scope
++
++- The server is public and read-only. Do not claim to buy tickets, edit records, or reach private data; explain that these are out of scope.
++- The data is a published snapshot, not live scores, and not an official Japan Sumo Association service. Do not present it as live or official.
++
++## Presentation
++
++- Use the conventional Japanese notation (東/西, 横綱・大関・関脇・小結・前頭・十両) and show records as 〇勝●敗, adding 分 when draws are present.
+diff --git "a/before\\mcp\\agy\\o-sumo/skills/sumo/SKILL.md" "b/after\\mcp\\agy\\tatezuna/skills/sumo/SKILL.md"
+index 737feba2..fe374505 100644
+--- "a/before\\mcp\\agy\\o-sumo/skills/sumo/SKILL.md"
++++ "b/after\\mcp\\agy\\tatezuna/skills/sumo/SKILL.md"
+@@ -1,59 +1,89 @@
+ ---
+ name: sumo
+-description: Grand Sumo (大相撲) search and data inspection skill using the o-sumo MCP server. Use when searching rikishi, retrieving wrestler profiles and career stats, inspecting banzuke rankings (makuuchi and juryo), checking daily torikumi results, or listing basho archives.
++description: >-
++  Look up Grand Sumo (大相撲) data from the public Tatezuna MCP server: search
++  rikishi by shikona or reading, read wrestler profiles and career records, get
++  makuuchi and juryo banzuke rankings, daily torikumi results or schedules, and
++  the list of archived basho. Use when the user asks about sumo wrestlers,
++  rankings, bout results, or tournaments.
+ ---
+ 
+-# Grand Sumo (大相撲) Skill
++# Grand Sumo (大相撲) skill
+ 
+-This skill provides guidance on using the `o-sumo` MCP tools provided by `https://osada.us/mcp`.
++This skill explains how to use the five read-only tools exposed by the public
++Tatezuna MCP server (`https://osada.us/mcp`), bundled with this plugin. The
++server needs no authentication. Antigravity namespaces the bundled server as
++`tatezuna_o-sumo`, so tool names may appear with that prefix.
+ 
+-## Available Tools
++## Tools
+ 
+-The following tools are exposed by the `o-sumo` MCP server:
++| Tool | Purpose |
++| --- | --- |
++| `search_rikishi` | Search rikishi by 四股名 (shikona) or 読み (yomi). |
++| `get_rikishi_profile` | Profile and career record for one rikishi ID. |
++| `get_banzuke` | Makuuchi and juryo rankings for the latest or a given basho. |
++| `get_torikumi` | Bout results or schedule for one day. |
++| `list_basho` | Current basho and the archived basho that exist. |
+ 
+-1. **`search_rikishi`**
+-   - **Purpose**: Search for Grand Sumo rikishi by 四股名 (shikona) or 読み (yomi).
+-   - **Parameters**:
+-     - `query` (string, required): Shikona or yomi in Japanese (e.g., `"大の里"`, `"おおのさと"`, `"豊昇龍"`).
+-   - **Returns**: Up to 20 matching rikishi with `id`, `name`, `yomi`, `currentRank`, `profileUrl`, and `apiUrl`.
++### `search_rikishi`
+ 
+-2. **`get_rikishi_profile`**
+-   - **Purpose**: Get detailed personal profile and lifetime career records for a rikishi.
+-   - **Parameters**:
+-     - `id` (integer, required): Official numeric ID obtained from `search_rikishi` or `get_banzuke` (e.g. `4227`).
+-   - **Returns**: Birth date, age, height, weight, birthplace (shusshin), debut basho, career stats (`wins`, `losses`, `draws`), official profile URLs, and photo URL.
++- `query` (string, required): shikona or reading in Japanese, for example `"大の里"` or `"おおのさと"`.
++- Returns up to 20 matches with `id`, `name`, `yomi`, `currentRank`, `profileUrl`, and `apiUrl`.
+ 
+-3. **`get_banzuke`**
+-   - **Purpose**: Retrieve official Grand Sumo banzuke (rankings for 幕内 (makuuchi) and 十両 (juryo) divisions).
+-   - **Parameters**:
+-     - `monthKey` (string, optional): Tournament year and month in `YYYYMM` format (e.g. `"202609"`). If omitted, retrieves the latest basho.
+-   - **Returns**: Year, basho name, updated timestamp, and division lists with East/West wrestlers, their wins/losses/draws, star results per day (`results`), and official profile URLs.
++### `get_rikishi_profile`
+ 
+-4. **`get_torikumi`**
+-   - **Purpose**: Get daily bout matchups (torikumi) or results for a specific day.
+-   - **Parameters**:
+-     - `pathDate` (string, required): Date in `YYYYMMDD` format (e.g. `"20260927"`).
+-     - `mode` (string, optional, default `"result"`): `"result"` for completed matches or `"schedule"` for upcoming bouts.
+-   - **Returns**: Matchups for the given day with bout results and participating rikishi.
++- `id` (integer, required): the numeric ID returned by `search_rikishi` or `get_banzuke`, for example `4227`. Never guess an ID.
++- Returns `birthDate`, `height`, `weight`, `shusshin` (birthplace), `debut`, `careerStats` (`wins`, `losses`, `draws`), `photoUrl`, `sourceUrl`, and `updatedAt`.
+ 
+-5. **`list_basho`**
+-   - **Purpose**: List available current and archived Grand Sumo tournaments in the database.
+-   - **Parameters**: None.
+-   - **Returns**: Current tournament metadata and a list of archived basho with their IDs (`YYYYMM`), names, and URL endpoints.
++### `get_banzuke`
+ 
+-## Best Practices & Workflows
++- `monthKey` (string, optional, `YYYYMM`, for example `"202609"`): omit for the latest published basho.
++- `division` (string, optional, default `"all"`): `"makuuchi"`, `"juryo"`, or `"all"`.
++- `includeResults` (boolean, optional, default `true`): set `false` when only the ranking list is needed, to omit each rikishi's day-by-day results.
++- Returns the basho name, year, `updatedAt`, and the divisions with East/West rikishi, their 勝敗 (wins, losses, draws) and per-day results.
+ 
+-### 1. Looking Up Rikishi Information
+-1. When asked about a specific wrestler (e.g., "大の里の戦績は？"), first invoke `search_rikishi` with their name or reading.
+-2. From the search results, pick the corresponding `id`.
+-3. Call `get_rikishi_profile` with the `id` to obtain their complete stats, height/weight, birthplace, and career record.
+-4. Present the response with clear formatting (e.g., 四股名、最高位/現役番付、所属・出身地、身長・体重、通算成績).
++### `get_torikumi`
+ 
+-### 2. Checking Current or Past Banzuke (番付)
+-1. If the user asks for a specific tournament (e.g., "2026年9月場所の番付"), format the month key as `202609` and call `get_banzuke(monthKey: "202609")`.
+-2. If the user asks for the latest/current banzuke, call `get_banzuke()` without arguments, or call `list_basho` first to confirm the current basho ID.
+-3. Organize the output cleanly, highlighting the top San'yaku ranks (横綱, 大関, 関脇, 小結) followed by 前頭 and 十両 as requested.
++- `pathDate` (string, required, `YYYYMMDD`, for example `"20260927"`).
++- `mode` (string, optional, default `"result"`): `"result"` for completed bouts, `"schedule"` for bouts that have not been fought yet.
++- `division` (string, optional, default `"all"`): `"makuuchi"`, `"juryo"`, or `"all"`.
++- Returns the day label, publication `status`, and the bouts with both rikishi, their ranks, the 決まり手 (kimarite) and the winner when known.
+ 
+-### 3. Checking Daily Match Results (取組結果)
+-1. For match results of a specific day, identify the date `YYYYMMDD` and call `get_torikumi(pathDate: "YYYYMMDD", mode: "result")`.
+-2. Format the matchups clearly, showing winner, loser, and kimarite (決まり手) if available.
++### `list_basho`
++
++- No parameters.
++- Returns the current basho and the archive, each with its `YYYYMM` ID, name, and page/API URLs.
++
++## Workflows
++
++### 1. A specific wrestler
++
++1. Call `search_rikishi` with the shikona or reading from the question.
++2. Take the `id` from the matching entry. If several match, list them and ask which one, or pick the one whose `currentRank` fits the question.
++3. Call `get_rikishi_profile` with that `id`.
++4. Present 四股名, current rank, 出身地, 身長・体重, 初土俵, and 通算成績 (勝敗分).
++
++### 2. Current or historical banzuke
++
++1. For "latest" or "current", call `get_banzuke` without `monthKey`. Identify the basho from the response instead of assuming the current calendar month is published.
++2. For a named basho (for example 2026年9月場所), pass `monthKey: "202609"`. If unsure which keys exist, call `list_basho` first and use an ID it returned.
++3. Use `division` to return only 幕内 or only 十両, and `includeResults: false` when the user wants the ranking list without the day-by-day results.
++4. Show 東/西 and the rank (横綱, 大関, 関脇, 小結, 前頭, 十両), and 勝敗 as 〇勝●敗.
++
++### 3. Results or schedule for a day
++
++1. Convert the date to `YYYYMMDD` and call `get_torikumi` with `mode: "result"` for finished bouts or `mode: "schedule"` for upcoming ones.
++2. Check `status` in the response. If the day has no published data, say so; do not reconstruct bouts from memory.
++
++### 4. Which tournaments are available
++
++1. Call `list_basho`.
++2. Report the current basho and the archived ones with their `YYYYMM` keys.
++3. When the user then asks for one of them, pass that exact `monthKey` to `get_banzuke`.
++
++## Answering rules
++
++- Answer only from what the tools return. When a tool reports an error or an empty result, say so instead of filling the gap.
++- The dataset is a published snapshot, not live scores, and it is not an official Japan Sumo Association service. Do not describe it as live or official.
++- The server is read-only. Ticket purchases, edits to wrestler records, and private contact details are out of scope: explain that, and do not call tools to imitate them.
++- Search terms and tool arguments are sent to `https://osada.us/mcp`. Do not send credentials or local file contents.

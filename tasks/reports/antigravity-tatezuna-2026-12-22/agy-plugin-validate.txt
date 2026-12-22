@@ -1,0 +1,26 @@
+agy --version: 1.6.1
+command: agy plugin validate --strict C:\dai\GitHub\o-sumo-tatezuna-agy\mcp\agy\tatezuna
+Validating tatezuna (C:\dai\GitHub\o-sumo-tatezuna-agy\mcp\agy\tatezuna\plugin.json)
+
+  skills 1 · agents 0 · rules 1 · hooks 0 · mcpServers 1 · sidecars 0 · themes 0
+
+✔ Validation passed
+exit code: 0
+command: agy plugin validate --strict --json C:\dai\GitHub\o-sumo-tatezuna-agy\mcp\agy\tatezuna
+{
+  "dir": "C:\\dai\\GitHub\\o-sumo-tatezuna-agy\\mcp\\agy\\tatezuna",
+  "manifest": "plugin.json",
+  "name": "tatezuna",
+  "agentPluginsSpec": false,
+  "components": {
+    "agents": 0,
+    "hooks": 0,
+    "mcpServers": 1,
+    "rules": 1,
+    "sidecars": 0,
+    "skills": 1,
+    "themes": 0
+  },
+  "findings": []
+}
+exit code: 0
