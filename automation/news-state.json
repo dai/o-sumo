@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "latestGood": {
-    "updatedAt": "2026-12-21T10:13:58.460109+00:00",
+    "updatedAt": "2026-12-22T00:29:15.372167+00:00",
     "sources": [
       {
         "id": "sumo-association",
@@ -18,47 +18,47 @@
     ],
     "items": [
       {
-        "id": "dmenu-docomo-jiji-2026122100951",
-        "title": "元琴光喜の長男、鳴戸部屋へ＝田宮愛喜「愛される力士に」―大相撲",
-        "url": "https://topics.smt.docomo.ne.jp/article/jiji/sports/jiji-2026122100951",
-        "publishedAt": "2026-12-21",
-        "publishedAtRaw": "時事通信　12月21日 18時51分",
+        "id": "dmenu-docomo-nikkangendai-1273782",
+        "title": "32場所で関脇復帰の朝乃山&最速入幕の旭富士…対照的な2人は“失った時間”を取り戻せるか",
+        "url": "https://topics.smt.docomo.ne.jp/article/nikkangendai/sports/nikkangendai-1273782",
+        "publishedAt": "2026-12-22",
+        "publishedAtRaw": "日刊ゲンダイDIGITAL　12月22日 8時38分",
         "sourceId": "dmenu-docomo",
         "sourceLabel": "dmenuスポーツ"
       },
       {
-        "id": "dmenu-docomo-jiji-202612210094757640",
-        "title": "元琴光喜の長男、鳴戸部屋へ",
-        "url": "https://topics.smt.docomo.ne.jp/article/jiji/sports/jiji-202612210094757640",
-        "publishedAt": "2026-12-21",
-        "publishedAtRaw": "時事通信　12月21日 18時48分",
+        "id": "dmenu-docomo-ans-767217",
+        "title": "「マジ？？？」大相撲、番付発表で判明した24歳力士の“歴代1位”　わずか7場所は「やばすぎ笑」",
+        "url": "https://topics.smt.docomo.ne.jp/article/ans/sports/ans-767217",
+        "publishedAt": "2026-12-22",
+        "publishedAtRaw": "THE ANSWER　12月22日 7時43分",
         "sourceId": "dmenu-docomo",
         "sourceLabel": "dmenuスポーツ"
       },
       {
-        "id": "dmenu-docomo-kyodo_nor-2026122101000976",
-        "title": "元琴光喜の長男、角界入り　鳴戸部屋へ、有望株の田宮",
-        "url": "https://topics.smt.docomo.ne.jp/article/kyodo_nor/sports/kyodo_nor-2026122101000976",
-        "publishedAt": "2026-12-21",
-        "publishedAtRaw": "共同通信　12月21日 18時35分",
+        "id": "dmenu-docomo-ntv_news24-2026122202281844",
+        "title": "【大相撲】新入幕の旭富士「まだ相撲が全然できていない。これからだと思う」初土俵から所要7場所は史上最速　伊勢ヶ濱部屋から3場所連続",
+        "url": "https://topics.smt.docomo.ne.jp/article/ntv_news24/sports/ntv_news24-2026122202281844",
+        "publishedAt": "2026-12-22",
+        "publishedAtRaw": "日テレNEWS NNN　12月22日 6時45分",
         "sourceId": "dmenu-docomo",
         "sourceLabel": "dmenuスポーツ"
       },
       {
-        "id": "dmenu-docomo-hochi-20261221-OHT1T51207",
-        "title": "元大関・琴光喜の長男・田宮愛喜が鳴戸部屋に入門「ずっと親方の元で力士になりたいと」鳴戸親方も感激「生まれたときから知っています」「責任を持って育てたい」",
-        "url": "https://topics.smt.docomo.ne.jp/article/hochi/sports/hochi-20261221-OHT1T51207",
-        "publishedAt": "2026-12-21",
-        "publishedAtRaw": "スポーツ報知　12月21日 18時18分",
+        "id": "dmenu-docomo-tokyosports-414025",
+        "title": "【大相撲】旭富士　発展途上でも最速新入幕…現師匠＆先代師匠が指摘する「覚醒」の条件",
+        "url": "https://topics.smt.docomo.ne.jp/article/tokyosports/sports/tokyosports-414025",
+        "publishedAt": "2026-12-22",
+        "publishedAtRaw": "東スポWEB　12月22日 6時00分",
         "sourceId": "dmenu-docomo",
         "sourceLabel": "dmenuスポーツ"
       },
       {
-        "id": "dmenu-docomo-sankei-_sports_sumo_PE3VXXJ6HJK6TL2AVLIO364DGU",
-        "title": "「愛される力士に」元大関琴光喜の長男が鳴戸部屋に入門　師匠は父の弟弟子だった縁も",
-        "url": "https://topics.smt.docomo.ne.jp/article/sankei/sports/sankei-_sports_sumo_PE3VXXJ6HJK6TL2AVLIO364DGU",
-        "publishedAt": "2026-12-21",
-        "publishedAtRaw": "産経ニュース　12月21日 18時06分",
+        "id": "dmenu-docomo-hochi-20261221-OHT1T51247",
+        "title": "最速記録で超スピード出世した角界の２４歳ホープ　旭富士と４年半の研修期間",
+        "url": "https://topics.smt.docomo.ne.jp/article/hochi/sports/hochi-20261221-OHT1T51247",
+        "publishedAt": "2026-12-22",
+        "publishedAtRaw": "スポーツ報知　12月22日 5時30分",
         "sourceId": "dmenu-docomo",
         "sourceLabel": "dmenuスポーツ"
       },
@@ -92,8 +92,8 @@
     ],
     "lastFailureStreak": 0
   },
-  "lastAttemptAt": "2026-12-21T10:13:58.468728+00:00",
-  "lastSuccessAt": "2026-12-21T10:13:58.460109+00:00",
+  "lastAttemptAt": "2026-12-22T00:29:15.381402+00:00",
+  "lastSuccessAt": "2026-12-22T00:29:15.372167+00:00",
   "consecutiveFailures": 0,
   "processedRuns": {
     "35048162526": {
@@ -1379,9 +1379,13 @@
     "50777965782": {
       "attemptedAt": "2026-12-21T10:13:58.468728+00:00",
       "outcome": "success"
+    },
+    "50935392036": {
+      "attemptedAt": "2026-12-22T00:29:15.381402+00:00",
+      "outcome": "success"
     }
   },
-  "lastRunId": "50777965782",
+  "lastRunId": "50935392036",
   "lastPublishedDate": "2026-12-21",
   "lastPublishedSha": "9e6cf863ce29f459bc998eb0664ad9719399a9b8",
   "initializedAt": "2026-09-16T02:29:25.410449+00:00"
