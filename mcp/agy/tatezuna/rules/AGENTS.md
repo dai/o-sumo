@@ -1,0 +1,21 @@
+# Grand Sumo data (Tatezuna / o-sumo) rules
+
+While this plugin is enabled, follow these rules whenever a question involves
+Grand Sumo (大相撲), rikishi, banzuke, or torikumi.
+
+## Look the data up, do not recall it
+
+- Resolve a wrestler with `search_rikishi` (四股名 or 読み) and use the returned numeric `id` for `get_rikishi_profile`. Never guess an ID.
+- Use `get_banzuke` for rankings and 勝敗: omit `monthKey` for the latest basho or pass `YYYYMM`, narrow with `division`, and pass `includeResults: false` when only the ranking list is needed.
+- Use `get_torikumi` for one day (`YYYYMMDD`, with `mode: "result"` or `"schedule"`).
+- Use `list_basho` to see which basho keys exist before asking for a historical month.
+- Answer only from what the tools return. If a tool errors or returns nothing, say so; do not fill the gap from memory.
+
+## Scope
+
+- The server is public and read-only. Do not claim to buy tickets, edit records, or reach private data; explain that these are out of scope.
+- The data is a published snapshot, not live scores, and not an official Japan Sumo Association service. Do not present it as live or official.
+
+## Presentation
+
+- Use the conventional Japanese notation (東/西, 横綱・大関・関脇・小結・前頭・十両) and show records as 〇勝●敗, adding 分 when draws are present.

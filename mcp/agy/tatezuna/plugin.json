@@ -1,0 +1,28 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "tatezuna",
+  "displayName": "縦綱 Tatezuna — o-sumo",
+  "description": "Look up Grand Sumo banzuke rankings, daily torikumi results, and rikishi profiles from the public osada.us MCP server. Read-only, no sign-in.",
+  "version": "0.1.0",
+  "logo": "assets/logo.png",
+  "suggestedPrompts": [
+    "大の里のプロフィールと生涯成績を教えて。",
+    "公開されている最新の幕内・十両の番付を見せて。",
+    "利用できる過去の場所を一覧で教えて。"
+  ],
+  "author": {
+    "name": "osada.us",
+    "url": "https://osada.us"
+  },
+  "homepage": "https://osada.us/agents/",
+  "repository": "https://github.com/dai/o-sumo",
+  "license": "MIT",
+  "keywords": [
+    "sumo",
+    "rikishi",
+    "banzuke",
+    "torikumi",
+    "mcp",
+    "大相撲"
+  ]
+}
