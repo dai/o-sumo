@@ -320,7 +320,7 @@ describe('sitemap lastmod', () => {
     const xml = renderSitemapXml([], [], [{ id: 1987 }, { id: 1986 }], [], { buildDate: SITEMAP_BUILD_DATE });
     const urls = sitemapUrls(xml);
 
-    expect(urls.find((url) => url.loc === `${SITE_ORIGIN}/gyoji/1987/`)?.lastmod).toBe('2026-12-14T07:48:21Z');
+    expect(urls.find((url) => url.loc === `${SITE_ORIGIN}/gyoji/1987/`)?.lastmod).toBe('2026-12-22T03:30:21Z');
     expect(urls.find((url) => url.loc === `${SITE_ORIGIN}/gyoji/1986/`)?.lastmod).toBe(SITEMAP_BUILD_DATE);
   });
 });

@@ -1,5 +1,5 @@
 {
-  "retrievedAt": "2026-12-14T07:48:21Z",
+  "retrievedAt": "2026-12-22T03:30:21Z",
   "source": "https://www.sumo.or.jp/IrohaKyokaiMember/yobidashi/",
   "officials": [
     {
@@ -43,6 +43,16 @@
       "sourceUrl": "https://www.sumo.or.jp/Profile/yobidashi/1938/"
     },
     {
+      "id": 1940,
+      "name": "旭",
+      "yomi": "あきら",
+      "realName": "市川 俊幸",
+      "rank": "三役呼出",
+      "rankCode": "sanyaku-yobidashi",
+      "affiliation": "大島",
+      "sourceUrl": "https://www.sumo.or.jp/Profile/yobidashi/1940/"
+    },
+    {
       "id": 1939,
       "name": "幸吉",
       "yomi": "こうきち",
@@ -51,16 +61,6 @@
       "rankCode": "makuuchi-yobidashi",
       "affiliation": "大島",
       "sourceUrl": "https://www.sumo.or.jp/Profile/yobidashi/1939/"
-    },
-    {
-      "id": 1940,
-      "name": "旭",
-      "yomi": "あきら",
-      "realName": "市川 俊幸",
-      "rank": "幕内呼出",
-      "rankCode": "makuuchi-yobidashi",
-      "affiliation": "大島",
-      "sourceUrl": "https://www.sumo.or.jp/Profile/yobidashi/1940/"
     },
     {
       "id": 1941,
@@ -144,11 +144,11 @@
     },
     {
       "id": 1949,
-      "name": "邦夫",
-      "yomi": "くにお",
+      "name": "市造",
+      "yomi": "いちぞう",
       "realName": "前川 邦朗",
-      "rank": "十両呼出",
-      "rankCode": "juryo-yobidashi",
+      "rank": "幕内呼出",
+      "rankCode": "makuuchi-yobidashi",
       "affiliation": "高砂",
       "sourceUrl": "https://www.sumo.or.jp/Profile/yobidashi/1949/"
     },
@@ -267,8 +267,8 @@
       "name": "照矢",
       "yomi": "てるや",
       "realName": "近藤 大督",
-      "rank": "幕下呼出",
-      "rankCode": "makushita-yobidashi",
+      "rank": "十両呼出",
+      "rankCode": "juryo-yobidashi",
       "affiliation": "伊勢ヶ濱",
       "sourceUrl": "https://www.sumo.or.jp/Profile/yobidashi/2305/"
     },
@@ -357,8 +357,8 @@
       "name": "鶴太郎",
       "yomi": "つるたろう",
       "realName": "本多 新太郎",
-      "rank": "三段目呼出",
-      "rankCode": "sandanme-yobidashi",
+      "rank": "幕下呼出",
+      "rankCode": "makushita-yobidashi",
       "affiliation": "錦戸",
       "sourceUrl": "https://www.sumo.or.jp/Profile/yobidashi/2333/"
     },
@@ -397,8 +397,8 @@
       "name": "健太",
       "yomi": "けんた",
       "realName": "前田 健太",
-      "rank": "序二段呼出",
-      "rankCode": "jonidan-yobidashi",
+      "rank": "三段目呼出",
+      "rankCode": "sandanme-yobidashi",
       "affiliation": "鳴戸",
       "sourceUrl": "https://www.sumo.or.jp/Profile/yobidashi/2340/"
     },
@@ -417,8 +417,8 @@
       "name": "仁",
       "yomi": "じん",
       "realName": "関本 仁",
-      "rank": "序ノ口呼出",
-      "rankCode": "jonokuchi-yobidashi",
+      "rank": "序二段呼出",
+      "rankCode": "jonidan-yobidashi",
       "affiliation": "阿武松",
       "sourceUrl": "https://www.sumo.or.jp/Profile/yobidashi/2345/"
     },
