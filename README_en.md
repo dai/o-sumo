@@ -162,7 +162,7 @@ the remote MCP endpoints above. The A2A card is for discovery; task operations a
   - Physical stats visual comparison bars (height, weight, career win rate) with advantage indicators
   - Top winning techniques (Kimarite) side-by-side ranking dynamically aggregated from tournament archives
   - Quick-pick matchup presets (Yokozuna, Ozeki, Sekiwake, Sanyaku rivalries) and one-tap selection for saved My Rikishi pairs
-- Bilingual lists and profiles for 41 active gyoji and 45 active yobidashi, sourced from the official Japan Sumo Association website. Official numeric IDs are used in page and JSON API URLs, and no photographs are published
+- Bilingual lists and profiles for 41 active gyoji and 45 active yobidashi, sourced from the official Japan Sumo Association website. Official numeric IDs are used in page and JSON API URLs, and no photographs are published. Name history (gyoji or yobidashi) is shown only when the official profile lists two or more names; a single name is hidden
 - Banzuke pages for makuuchi and juryo rankings and records, with MiniMax I2I Generation processed rikishi profile images and links to rikishi profiles
 - My Rikishi (`/my-rikishi/`) stores up to 20 wrestlers by shikona with navigation count badges, URL synchronisation, `localStorage` persistence, and optional Google sign-in cloud sync across devices. The “My Rikishi only” filter on daily torikumi pages remembers its setting on the device and lets you share matching bouts on X
 - Basho analytics (`/analytics/`) shows makuuchi yusho, jun-yusho, kanto-sho, gin-o-sho, and juryo yusho for the current basho
