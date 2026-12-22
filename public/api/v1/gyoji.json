@@ -1,5 +1,5 @@
 {
-  "retrievedAt": "2026-12-14T07:48:21Z",
+  "retrievedAt": "2026-12-22T03:30:21Z",
   "source": "https://www.sumo.or.jp/IrohaKyokaiMember/gyoji/",
   "officials": [
     {
@@ -47,8 +47,8 @@
       "name": "木村 元基",
       "yomi": "きむら もとき",
       "realName": "岡村 浩道",
-      "rank": "幕内行司",
-      "rankCode": "makuuchi-gyoji",
+      "rank": "三役行司",
+      "rankCode": "sanyaku-gyoji",
       "affiliation": "湊",
       "sourceUrl": "https://www.sumo.or.jp/Profile/gyoji/1991/"
     },
@@ -127,8 +127,8 @@
       "name": "木村 行宏",
       "yomi": "きむら ゆきひろ",
       "realName": "福永 幸敏",
-      "rank": "十両行司",
-      "rankCode": "juryo-gyoji",
+      "rank": "幕内行司",
+      "rankCode": "makuuchi-gyoji",
       "affiliation": "玉ノ井",
       "sourceUrl": "https://www.sumo.or.jp/Profile/gyoji/2001/"
     },
@@ -214,11 +214,11 @@
     },
     {
       "id": 2329,
-      "name": "木村 悟志",
-      "yomi": "きむら さとし",
+      "name": "木村 城之介",
+      "yomi": "きむら じょうのすけ",
       "realName": "前田 悟志",
-      "rank": "幕下行司",
-      "rankCode": "makushita-gyoji",
+      "rank": "十両行司",
+      "rankCode": "juryo-gyoji",
       "affiliation": "高砂",
       "sourceUrl": "https://www.sumo.or.jp/Profile/gyoji/2329/"
     },
@@ -297,8 +297,8 @@
       "name": "式守 誠輔",
       "yomi": "しきもり せいすけ",
       "realName": "齋川 幸志",
-      "rank": "三段目行司",
-      "rankCode": "sandanme-gyoji",
+      "rank": "幕下行司",
+      "rankCode": "makushita-gyoji",
       "affiliation": "伊勢ヶ濱",
       "sourceUrl": "https://www.sumo.or.jp/Profile/gyoji/2356/"
     },
@@ -387,8 +387,8 @@
       "name": "木村 裕之助",
       "yomi": "きむら ゆうのすけ",
       "realName": "浦川 裕喜",
-      "rank": "序ノ口行司",
-      "rankCode": "jonokuchi-gyoji",
+      "rank": "序二段行司",
+      "rankCode": "jonidan-gyoji",
       "affiliation": "田子ノ浦",
       "sourceUrl": "https://www.sumo.or.jp/Profile/gyoji/2369/"
     },

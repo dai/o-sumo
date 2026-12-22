@@ -1,18 +1,19 @@
 {
   "id": 2329,
-  "name": "木村 悟志",
-  "yomi": "きむら さとし",
+  "name": "木村 城之介",
+  "yomi": "きむら じょうのすけ",
   "realName": "前田 悟志",
-  "rank": "幕下行司",
-  "rankCode": "makushita-gyoji",
+  "rank": "十両行司",
+  "rankCode": "juryo-gyoji",
   "affiliation": "高砂",
   "sourceUrl": "https://www.sumo.or.jp/Profile/gyoji/2329/",
   "kind": "gyoji",
   "birthDate": "1988-11-01",
   "birthplace": "山口県宇部市",
   "adoptedAt": "2006-04",
-  "retrievedAt": "2026-12-14T07:48:21Z",
+  "retrievedAt": "2026-12-22T03:30:21Z",
   "nameHistory": [
-    "木村 悟志"
+    "木村 悟志",
+    "木村 城之介"
   ]
 }
