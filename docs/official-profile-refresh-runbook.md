@@ -33,13 +33,20 @@ python scripts/update_official_profiles_test.py
 python scripts/update_official_profiles.py --output-root public/api/v1
 ```
 
-4. 生成差分を確認します。旧い文字列slugの個別JSONが残っていないこと、公式数値IDの追加・削除だけが意図どおりであることを確認します。呼出の個別JSONに `nameHistory` が増えた場合は、協会プロフィールに履歴行が公開されたことを意味するため、差分の内容と画面表示を確認します。
+4. 改名履歴索引を再生成し、コミット対象に含めます。索引 `public/api/v1/officials-name-history.json` はビルド時にも生成されますが、リポジトリ内のコミット済みファイルが正本です。プロフィールJSONの `nameHistory` が変わったら必ず再生成してください。再生成を忘れると、索引とプロフィールの同期を検査するテスト（`scripts/build_official_search_index.test.ts`）がCIで失敗します。
+
+```bash
+npx tsx scripts/build_official_search_index.ts
+git diff -- public/api/v1/officials-name-history.json
+```
+
+5. 生成差分を確認します。旧い文字列slugの個別JSONが残っていないこと、公式数値IDの追加・削除だけが意図どおりであることを確認します。呼出の個別JSONに `nameHistory` が増えた場合は、協会プロフィールに履歴行が公開されたことを意味するため、差分の内容と画面表示を確認します。
 
 ```bash
 git diff -- public/api/v1/gyoji.json public/api/v1/gyoji public/api/v1/yobidashi.json public/api/v1/yobidashi
 ```
 
-5. 以下のPowerShell検査で、一覧・個別JSONの件数整合、正の数値ID、写真・画像フィールド不在を確認します。2026年11月8日取得の公式スナップショットは行司41名、呼出45名です。人数が変わった場合は協会の一覧と差分を確認してから進めます。
+6. 以下のPowerShell検査で、一覧・個別JSONの件数整合、正の数値ID、写真・画像フィールド不在を確認します。2026年11月8日取得の公式スナップショットは行司41名、呼出45名です。人数が変わった場合は協会の一覧と差分を確認してから進めます。
 
 ```powershell
 $checks = @('gyoji', 'yobidashi') | ForEach-Object {

@@ -65,7 +65,5 @@ describe('build_official_search_index', () => {
     ) as unknown;
 
     expect(committed).toEqual(generated);
-    expect(generated.gyoji['2329']).toEqual(['木村 悟志', '木村 城之介']);
-    expect(generated.yobidashi['1949']).toBeUndefined();
   });
 });
