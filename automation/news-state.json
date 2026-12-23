@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "latestGood": {
-    "updatedAt": "2026-12-22T10:13:24.342383+00:00",
+    "updatedAt": "2026-12-23T00:29:03.572451+00:00",
     "sources": [
       {
         "id": "sumo-association",
@@ -18,47 +18,47 @@
     ],
     "items": [
       {
-        "id": "dmenu-docomo-sanspo-_sports_sumo_CIG6P4MXVRNDLKMPSMMB4ELSRU",
-        "title": "大相撲　北の若改め北の富士、偉大なしこ名継ぐ覚悟示す「勝つことが恩返し」／初場所",
-        "url": "https://topics.smt.docomo.ne.jp/article/sanspo/sports/sanspo-_sports_sumo_CIG6P4MXVRNDLKMPSMMB4ELSRU",
-        "publishedAt": "2026-12-22",
-        "publishedAtRaw": "SANSPO　12月22日 19時00分",
+        "id": "dmenu-docomo-postseven-2148913",
+        "title": "大の里、「令和の大横綱」になるために封印すべき土俵際の悪習　やくみつる氏「ピョン吉を直さないと」愛ゆえの厳しい意見",
+        "url": "https://topics.smt.docomo.ne.jp/article/postseven/sports/postseven-2148913",
+        "publishedAt": "2026-12-23",
+        "publishedAtRaw": "NEWSポストセブン　12月23日 7時15分",
         "sourceId": "dmenu-docomo",
         "sourceLabel": "dmenuスポーツ"
       },
       {
-        "id": "dmenu-docomo-20261222097",
-        "title": "右足骨折の大関安青錦「焦らないことが大事」稽古再開は未定も　かど番の初場所出場に意欲【大相撲】",
-        "url": "https://topics.smt.docomo.ne.jp/article/dailysports/sports/20261222097",
-        "publishedAt": "2026-12-22",
-        "publishedAtRaw": "デイリースポーツ　12月22日 18時46分",
+        "id": "dmenu-docomo-20261223003",
+        "title": "北の富士　改名の反響に奮起「スーパースターの名前を継ぐのは、それほどのもの。たたかれるうちが花」",
+        "url": "https://topics.smt.docomo.ne.jp/article/dailysports/sports/20261223003",
+        "publishedAt": "2026-12-23",
+        "publishedAtRaw": "デイリースポーツ　12月23日 5時00分",
         "sourceId": "dmenu-docomo",
         "sourceLabel": "dmenuスポーツ"
       },
       {
-        "id": "dmenu-docomo-jiji-202612220094766078",
-        "title": "北の富士「恐縮」",
-        "url": "https://topics.smt.docomo.ne.jp/article/jiji/sports/jiji-202612220094766078",
-        "publishedAt": "2026-12-22",
-        "publishedAtRaw": "時事通信　12月22日 18時30分",
+        "id": "dmenu-docomo-f-bt-tp1-261223-202612220002083",
+        "title": "改名で「まさかの炎上」北の富士、横綱のしこ名継承で批判の声も前向き「たたかれるうちが花」",
+        "url": "https://topics.smt.docomo.ne.jp/article/nikkansports/sports/f-bt-tp1-261223-202612220002083",
+        "publishedAt": "2026-12-23",
+        "publishedAtRaw": "日刊スポーツ　12月23日 5時00分",
         "sourceId": "dmenu-docomo",
         "sourceLabel": "dmenuスポーツ"
       },
       {
-        "id": "dmenu-docomo-sponichi-spngoo-20261222-0309",
-        "title": "【大相撲】北の若改め北の富士が心境語る「勝つことが恩返し」師匠の「覚悟あるのか」に腹くくる",
-        "url": "https://topics.smt.docomo.ne.jp/article/sponichi/sports/sponichi-spngoo-20261222-0309",
-        "publishedAt": "2026-12-22",
-        "publishedAtRaw": "スポニチアネックス　12月22日 18時25分",
+        "id": "dmenu-docomo-f-bt-tp1-261223-202612220001799",
+        "title": "北の富士、北の若から改名「勝つことが恩返し　いい相撲取ることに集中」第52代横綱しこ名継ぐ",
+        "url": "https://topics.smt.docomo.ne.jp/article/nikkansports/sports/f-bt-tp1-261223-202612220001799",
+        "publishedAt": "2026-12-23",
+        "publishedAtRaw": "日刊スポーツ　12月23日 4時55分",
         "sourceId": "dmenu-docomo",
         "sourceLabel": "dmenuスポーツ"
       },
       {
-        "id": "dmenu-docomo-jiji-202612220094764307",
-        "title": "大の里、決意示す",
-        "url": "https://topics.smt.docomo.ne.jp/article/jiji/sports/jiji-202612220094764307",
-        "publishedAt": "2026-12-22",
-        "publishedAtRaw": "時事通信　12月22日 18時20分",
+        "id": "dmenu-docomo-sponichi-spngoo-20261223-0069",
+        "title": "【相撲】北の若改め北の富士「勝つことが恩返し」偉大な横綱の名継承に“炎上”も決意",
+        "url": "https://topics.smt.docomo.ne.jp/article/sponichi/sports/sponichi-spngoo-20261223-0069",
+        "publishedAt": "2026-12-23",
+        "publishedAtRaw": "スポニチアネックス　12月23日 4時38分",
         "sourceId": "dmenu-docomo",
         "sourceLabel": "dmenuスポーツ"
       },
@@ -92,8 +92,8 @@
     ],
     "lastFailureStreak": 0
   },
-  "lastAttemptAt": "2026-12-22T10:13:24.353562+00:00",
-  "lastSuccessAt": "2026-12-22T10:13:24.342383+00:00",
+  "lastAttemptAt": "2026-12-23T00:29:03.581839+00:00",
+  "lastSuccessAt": "2026-12-23T00:29:03.572451+00:00",
   "consecutiveFailures": 0,
   "processedRuns": {
     "35048162526": {
@@ -1387,9 +1387,13 @@
     "51031139193": {
       "attemptedAt": "2026-12-22T10:13:24.353562+00:00",
       "outcome": "success"
+    },
+    "51208527454": {
+      "attemptedAt": "2026-12-23T00:29:03.581839+00:00",
+      "outcome": "success"
     }
   },
-  "lastRunId": "51031139193",
+  "lastRunId": "51208527454",
   "lastPublishedDate": "2026-12-22",
   "lastPublishedSha": "cad86f618582eaa381bdbae9732b9efdb6880865",
   "initializedAt": "2026-09-16T02:29:25.410449+00:00"
