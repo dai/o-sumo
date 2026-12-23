@@ -1160,6 +1160,36 @@ th {
   backdrop-filter: none;
 }
 
+.primary-navigation__mcp {
+  display: inline-flex;
+  flex: 0 0 auto;
+  min-height: 45px;
+  align-items: center;
+  justify-content: center;
+  margin-block: auto;
+  padding: 0.3rem 0.85rem;
+  border-radius: 999px;
+  color: var(--color-on-primary, #fff);
+  background: var(--color-primary);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.85rem;
+  font-weight: 700;
+  line-height: 1;
+  text-decoration: none;
+  transition: filter 160ms ease;
+}
+
+.primary-navigation__mcp:hover,
+.primary-navigation__mcp:focus-visible {
+  filter: brightness(1.15);
+  text-decoration: none;
+}
+
+.primary-navigation__mcp:focus-visible {
+  outline: 2px solid var(--color-secondary);
+  outline-offset: 2px;
+}
+
 .primary-navigation__search {
   display: inline-flex;
   flex: 0 0 45px;

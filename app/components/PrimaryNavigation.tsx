@@ -151,6 +151,9 @@ export default function PrimaryNavigation({ placement = 'header' }: PrimaryNavig
             );
           })}
         </nav>
+        <a className="primary-navigation__mcp" href="/mcp">
+          /mcp
+        </a>
         <button
           ref={searchButtonRef}
           type="button"
