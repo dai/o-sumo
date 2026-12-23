@@ -38,7 +38,7 @@ export const MCP_SERVER_INSTRUCTIONS = `Read-only public archive of Grand Sumo (
 
 Call search_rikishi with a 四股名 (kanji) or 読み (hiragana) to resolve the numeric rikishi ID, then call get_rikishi_profile with that ID. Never guess an ID.
 
-Call search_officials with a name, reading, real name, rank, or affiliation (and optional kind: "gyoji" | "yobidashi" | "all") to find gyoji (行司) and yobidashi (呼出), then call get_official_profile with kind and id.
+Call search_officials with a name, reading, real name, rank, affiliation, or recorded former name (and optional kind: "gyoji" | "yobidashi" | "all"; omit query to list all) to find gyoji (行司) and yobidashi (呼出), then call get_official_profile with kind and id. Do not guess unrecorded former names.
 
 Basho keys are YYYYMM (e.g. 202609) and day keys are YYYYMMDD (e.g. 20260927); call list_basho to see which keys exist. get_banzuke returns the makuuchi and juryo rankings. get_torikumi returns one day of bouts; use mode: schedule for bouts that have not been fought yet.
 

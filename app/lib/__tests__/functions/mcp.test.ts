@@ -1,3 +1,5 @@
+import { existsSync, readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   getAllowedHostnames,
@@ -9,6 +11,7 @@ import {
 } from '../../../../functions/mcp/[[path]]';
 import { createSumoMcpServer } from '../../../../functions/lib/mcp/server';
 import { MCP_SERVER_CARD } from '../../../../functions/lib/mcp/server-card';
+import { MAX_OFFICIAL_SEARCH_RESULTS, searchOfficials } from '../../../../functions/lib/mcp/tools';
 
 const sampleRikishiIndex = {
   updatedAt: '2026-09-27',
@@ -88,6 +91,13 @@ const sampleGyojiProfile1987 = {
   adoptedAt: '1979-09',
   retrievedAt: '2026-12-22T03:30:21Z',
   nameHistory: ['木村 春男', '木村 庄之助'],
+};
+
+const sampleOfficialNameHistory = {
+  gyoji: {
+    1987: ['木村 春男', '木村 庄之助'],
+  },
+  yobidashi: {},
 };
 
 const sampleYobidashiProfile1949 = {
@@ -228,6 +238,9 @@ function createMockAssetFetch() {
     }
     if (pathname === '/api/v1/yobidashi.json') {
       return new Response(JSON.stringify(sampleYobidashiIndex), { status: 200, headers: { 'Content-Type': 'application/json' } });
+    }
+    if (pathname === '/api/v1/officials-name-history.json') {
+      return new Response(JSON.stringify(sampleOfficialNameHistory), { status: 200, headers: { 'Content-Type': 'application/json' } });
     }
     if (pathname === '/api/v1/gyoji/1987.json') {
       return new Response(JSON.stringify(sampleGyojiProfile1987), { status: 200, headers: { 'Content-Type': 'application/json' } });
@@ -761,9 +774,13 @@ describe('MCP Tools execution', () => {
     expect(res.result?.content?.[0]?.text).toBeDefined();
     const data = JSON.parse(res.result!.content![0].text) as {
       count: number;
+      total: number;
+      truncated: boolean;
       matches: Array<{ id: number; kind: string; name: string; profileUrl: string }>;
     };
     expect(data.count).toBe(1);
+    expect(data.total).toBe(1);
+    expect(data.truncated).toBe(false);
     expect(data.matches[0]).toMatchObject({
       id: 1949,
       kind: 'yobidashi',
@@ -779,13 +796,17 @@ describe('MCP Tools execution', () => {
     });
     const data = JSON.parse(res.result!.content![0].text) as {
       count: number;
+      total: number;
+      truncated: boolean;
       matches: Array<{ kind: string; id: number }>;
     };
     expect(data.count).toBe(2);
+    expect(data.total).toBe(2);
+    expect(data.truncated).toBe(false);
     expect(data.matches.map((m) => `${m.kind}:${m.id}`)).toEqual(['gyoji:1987', 'yobidashi:1949']);
   });
 
-  it('executes get_official_profile by kind and ID', async () => {
+  it('executes get_official_profile by kind and ID while preserving sourceUrl', async () => {
     const res = await callMcpTool('tools/call', {
       name: 'get_official_profile',
       arguments: { kind: 'gyoji', id: 1987 },
@@ -795,13 +816,17 @@ describe('MCP Tools execution', () => {
       kind: string;
       name: string;
       nameHistory?: string[];
+      sourceUrl: string;
       profileUrl: string;
+      apiUrl: string;
     };
     expect(profile.id).toBe(1987);
     expect(profile.kind).toBe('gyoji');
     expect(profile.name).toBe('木村 庄之助');
     expect(profile.nameHistory).toEqual(['木村 春男', '木村 庄之助']);
+    expect(profile.sourceUrl).toBe('https://www.sumo.or.jp/Profile/gyoji/1987/');
     expect(profile.profileUrl).toBe('https://osada.us/gyoji/1987/');
+    expect(profile.apiUrl).toBe('https://osada.us/api/v1/gyoji/1987.json');
   });
 
   it('marks an official ID that does not exist as a tool error', async () => {
@@ -812,6 +837,137 @@ describe('MCP Tools execution', () => {
     expect(res.result?.isError).toBe(true);
     const data = JSON.parse(res.result!.content![0].text) as { error?: string };
     expect(data.error).toContain('999999');
+  });
+
+  it('handles >50 officials without truncating full listings and explicitly marks truncated searches', async () => {
+    const manyGyoji = Array.from({ length: 30 }, (_, i) => ({
+      id: 1000 + i,
+      name: `木村 試験${i}`,
+      yomi: `きむら しけん${i}`,
+      realName: `本名${i}`,
+      rank: '幕下行司',
+      rankCode: 'makushita-gyoji',
+      affiliation: 'テスト',
+    }));
+    const manyYobidashi = Array.from({ length: 30 }, (_, i) => ({
+      id: 2000 + i,
+      name: `呼出${i}`,
+      yomi: `よびだし${i}`,
+      realName: `呼名${i}`,
+      rank: '幕下呼出',
+      rankCode: 'makushita-yobidashi',
+      affiliation: 'テスト',
+    }));
+    const fetcher = async (path: string): Promise<unknown | null> => {
+      if (path === '/api/v1/gyoji.json') return { officials: manyGyoji };
+      if (path === '/api/v1/yobidashi.json') return { officials: manyYobidashi };
+      if (path === '/api/v1/officials-name-history.json') return { gyoji: {}, yobidashi: {} };
+      return null;
+    };
+
+    const full = await searchOfficials(undefined, 'all', fetcher);
+    expect(full.error).toBeUndefined();
+    expect(full.total).toBe(60);
+    expect(full.count).toBe(60);
+    expect(full.truncated).toBe(false);
+    expect(full.matches).toHaveLength(60);
+
+    const broad = await searchOfficials('テスト', 'all', fetcher);
+    expect(broad.total).toBe(60);
+    expect(broad.count).toBe(MAX_OFFICIAL_SEARCH_RESULTS);
+    expect(broad.truncated).toBe(true);
+    expect(broad.matches).toHaveLength(MAX_OFFICIAL_SEARCH_RESULTS);
+  });
+
+  it('flags partial results when one official kind fails to load and errors when both fail', async () => {
+    const partialEnv: McpTestEnv = {
+      ASSETS: {
+        fetch: vi.fn().mockImplementation(async (url: URL | RequestInfo) => {
+          const pathname = typeof url === 'string' ? new URL(url).pathname : url instanceof URL ? url.pathname : new URL(url.url).pathname;
+          if (pathname === '/api/v1/gyoji.json') {
+            return new Response(JSON.stringify(sampleGyojiIndex), { status: 200, headers: { 'Content-Type': 'application/json' } });
+          }
+          if (pathname === '/api/v1/officials-name-history.json') {
+            return new Response(JSON.stringify(sampleOfficialNameHistory), { status: 200, headers: { 'Content-Type': 'application/json' } });
+          }
+          return new Response('Server Error', { status: 500 });
+        }),
+      },
+    };
+    const partialRaw = await postMcpRequest('tools/call', { name: 'search_officials', arguments: { kind: 'all' } }, partialEnv);
+    const partialLine = (await partialRaw.text()).split('\n').find((line) => line.startsWith('data: '));
+    const partialRes = JSON.parse(partialLine!.slice(6)) as McpResponse;
+    expect(partialRes.result?.isError).toBe(true);
+    const partialData = JSON.parse(partialRes.result!.content![0].text) as {
+      partial?: boolean;
+      failedKinds?: string[];
+      count: number;
+      total: number;
+      truncated: boolean;
+      error?: string;
+      matches: Array<{ kind: string; id: number }>;
+    };
+    expect(partialData.partial).toBe(true);
+    expect(partialData.failedKinds).toEqual(['yobidashi']);
+    expect(partialData.error).toContain('yobidashi');
+    expect(partialData.count).toBe(1);
+    expect(partialData.total).toBe(1);
+    expect(partialData.truncated).toBe(false);
+    expect(partialData.matches.map((m) => `${m.kind}:${m.id}`)).toEqual(['gyoji:1987']);
+
+    const bothFail = await searchOfficials(undefined, 'all', async () => null);
+    expect(bothFail.error).toBeDefined();
+    expect(bothFail.partial).toBe(false);
+    expect(bothFail.failedKinds).toEqual(['gyoji', 'yobidashi']);
+    expect(bothFail.count).toBe(0);
+    expect(bothFail.total).toBe(0);
+    expect(bothFail.truncated).toBe(false);
+
+    const noHistory = await searchOfficials('木村 庄之助', 'gyoji', async (path) => {
+      if (path === '/api/v1/gyoji.json') return sampleGyojiIndex;
+      return null;
+    });
+    expect(noHistory.error).toBeUndefined();
+    expect(noHistory.count).toBe(1);
+    expect(noHistory.warnings?.[0]).toContain('name history');
+  });
+
+  it('matches normalized Japanese names and recorded nameHistory against the published public data', async () => {
+    const publicDir = resolve(process.cwd(), 'public');
+    const readJson = (path: string): unknown | null => {
+      const fullPath = resolve(publicDir, path.replace(/^\//, ''));
+      if (!existsSync(fullPath)) return null;
+      return JSON.parse(readFileSync(fullPath, 'utf8')) as unknown;
+    };
+    const fetcher = async (path: string): Promise<unknown | null> => readJson(path);
+    const gyojiCount = (readJson('/api/v1/gyoji.json') as { officials: unknown[] }).officials.length;
+    const yobidashiCount = (readJson('/api/v1/yobidashi.json') as { officials: unknown[] }).officials.length;
+
+    const allOfficials = await searchOfficials(undefined, 'all', fetcher);
+    expect(allOfficials.error).toBeUndefined();
+    expect(allOfficials.truncated).toBe(false);
+    expect(allOfficials.total).toBe(gyojiCount + yobidashiCount);
+    expect(allOfficials.count).toBe(gyojiCount + yobidashiCount);
+
+    for (const query of ['木村城之介', '木村 城之介', '木村　城之介', '木村 悟志', '木村悟志']) {
+      const res = await searchOfficials(query, 'all', fetcher);
+      expect(res.matches.some((m) => m.kind === 'gyoji' && m.id === 2329), query).toBe(true);
+    }
+
+    for (const query of ['市造', 'いちぞう', 'イチゾウ']) {
+      const res = await searchOfficials(query, 'all', fetcher);
+      expect(res.matches.some((m) => m.kind === 'yobidashi' && m.id === 1949), query).toBe(true);
+    }
+
+    const missing = await searchOfficials('存在しない呼出テスト名', 'all', fetcher);
+    expect(missing.count).toBe(0);
+    expect(missing.total).toBe(0);
+    expect(missing.truncated).toBe(false);
+    expect(missing.matches).toEqual([]);
+
+    const punctuationOnly = await searchOfficials('・ー ', 'all', fetcher);
+    expect(punctuationOnly.count).toBe(0);
+    expect(punctuationOnly.total).toBe(0);
   });
 
   it('executes get_banzuke for current basho', async () => {

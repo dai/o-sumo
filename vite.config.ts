@@ -124,6 +124,29 @@ function archiveJsonPlugin(): Plugin {
   }
 }
 
+function officialNameHistoryPlugin(): Plugin {
+  let publicDir = 'public'
+
+  const write = () => {
+    return import('./scripts/build_official_search_index').then(({ writeOfficialNameHistoryIndex }) => {
+      writeOfficialNameHistoryIndex(publicDir)
+    })
+  }
+
+  return {
+    name: 'generate-official-name-history',
+    configResolved(config) {
+      publicDir = resolve(config.root, 'public')
+    },
+    async buildStart() {
+      await write()
+    },
+    async configureServer() {
+      await write()
+    },
+  }
+}
+
 function markdownViewsPlugin(): Plugin {
   let outDir = 'dist'
   let publicDir = 'public'
@@ -164,6 +187,7 @@ export default defineConfig({
   plugins: [
     react(),
     archiveJsonPlugin(),
+    officialNameHistoryPlugin(),
     sitemapPlugin(),
     agentSkillsPlugin(),
     mcpServerCardPlugin(),

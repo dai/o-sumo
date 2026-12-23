@@ -2,10 +2,11 @@
 name: sumo
 description: >-
   Look up Grand Sumo (大相撲) data from the public Tatezuna MCP server: search
-  rikishi by shikona or reading, read wrestler profiles and career records, get
-  makuuchi and juryo banzuke rankings, daily torikumi results or schedules, and
-  the list of archived basho. Use when the user asks about sumo wrestlers,
-  rankings, bout results, or tournaments.
+  rikishi by shikona or reading, read wrestler profiles and career records,
+  search or list gyoji (行司) and yobidashi (呼出) including recorded nameHistory,
+  get makuuchi and juryo banzuke rankings, daily torikumi results or schedules,
+  and the list of archived basho. Use when the user asks about sumo wrestlers,
+  gyoji, yobidashi, rankings, bout results, or tournaments.
 ---
 
 # Grand Sumo (大相撲) skill
@@ -39,15 +40,16 @@ server needs no authentication. Antigravity namespaces the bundled server as
 
 ### `search_officials`
 
-- `query` (string, optional): name, reading, real name, rank, or affiliation, for example `"市造"` or `"木村 庄之助"`. Omit to list officials.
+- `query` (string, optional): name, reading, real name, rank, affiliation, or recorded former name (`nameHistory`), for example `"市造"`, `"いちぞう"`, `"木村城之介"`, or `"木村悟志"`. Normalization ignores spaces, full/half-width differences, and hiragana/katakana differences. Omit `query` to return the full directory for the selected `kind`.
 - `kind` (string, optional, default `"all"`): `"gyoji"`, `"yobidashi"`, or `"all"`.
-- Returns up to 50 matches with `id`, `kind`, `name`, `yomi`, `realName`, `rank`, `rankCode`, `affiliation`, `profileUrl`, and `apiUrl`.
+- Returns `count`, `total`, `truncated`, and `matches` (each with `id`, `kind`, `name`, `yomi`, `realName`, `rank`, `rankCode`, `affiliation`, `nameHistory` when recorded, `profileUrl`, and `apiUrl`). Queries are capped at 50 results (`truncated: true` when `total > count`); omitting `query` returns all entries without truncation.
+- If one kind's directory fails to load during `kind: "all"`, the response sets `partial: true`, `failedKinds`, and `error` (flagged with `isError: true`) so clients do not treat it as a complete list. If `officials-name-history.json` is unavailable, `warnings` notes that `nameHistory` was not searched.
 
 ### `get_official_profile`
 
 - `kind` (string, required): `"gyoji"` or `"yobidashi"`.
-- `id` (integer, required): numeric ID returned by `search_officials`, for example `1949` (`yobidashi`) or `1987` (`gyoji`).
-- Returns `birthDate`, `birthplace`, `adoptedAt`, `nameHistory` (when available), `sourceUrl`, `profileUrl`, and `apiUrl`.
+- `id` (integer, required): numeric ID returned by `search_officials`, for example `1949` (`yobidashi`) or `2329` (`gyoji`). Never guess an ID.
+- Returns `birthDate`, `birthplace`, `adoptedAt`, `nameHistory` (when recorded in official data), `sourceUrl`, `profileUrl`, and `apiUrl`.
 
 ### `get_banzuke`
 
@@ -92,6 +94,14 @@ server needs no authentication. Antigravity namespaces the bundled server as
 ### 4. Which tournaments are available
 
 1. Call `list_basho`.
+
+### 5. Gyoji (行司) and yobidashi (呼出)
+
+1. To search by name, reading, real name, rank, affiliation, or recorded former name, call `search_officials` with `query` and optional `kind` (`"gyoji"`, `"yobidashi"`, or `"all"`).
+2. To list all officials for a kind (or both), omit `query`.
+3. Check `truncated` (when searching) and `partial` / `failedKinds` / `warnings`. Do not present a partial result as complete.
+4. Call `get_official_profile` with the returned `kind` and `id` for details and `sourceUrl`.
+5. If a former name is not present in `nameHistory`, state that it is not recorded in the official snapshot instead of guessing.
 2. Report the current basho and the archived ones with their `YYYYMM` keys.
 3. When the user then asks for one of them, pass that exact `monthKey` to `get_banzuke`.
 

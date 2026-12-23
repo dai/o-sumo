@@ -106,9 +106,9 @@ export function createSumoMcpServer(ctx: SumoServerContext): McpServer {
     {
       title: 'Search officials（行司・呼出検索）',
       annotations: READ_ONLY_TOOL_ANNOTATIONS,
-      description: 'Search Grand Sumo gyoji (行司 / referees) and yobidashi (呼出 / callers) by name, reading, real name, rank, or affiliation. Omit query to list officials for the selected kind.',
+      description: 'Search Grand Sumo gyoji (行司 / referees) and yobidashi (呼出 / callers) by name, reading, real name, rank, affiliation, or recorded nameHistory. Normalization ignores spaces, width differences, and hiragana/katakana differences. Omit query to return the full list for the selected kind. Responses include total, count, and truncated; when one kind fails to load, partial, failedKinds, and error are returned.',
       inputSchema: z.object({
-        query: z.string().optional().describe('Search query for name, reading, real name, rank, or affiliation (e.g. "市造", "木村 庄之助", "高砂"). Omit to list officials.'),
+        query: z.string().optional().describe('Search query for name, reading, real name, rank, affiliation, or recorded former name (e.g. "市造", "いちぞう", "木村城之介", "木村悟志"). Omit to list all officials.'),
         kind: z.enum(['gyoji', 'yobidashi', 'all']).optional().default('all').describe('Which official kind to return: "gyoji", "yobidashi", or "all". Defaults to "all".'),
       }),
     },
