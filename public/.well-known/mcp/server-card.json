@@ -3,7 +3,7 @@
   "name": "us.osada/o-sumo",
   "version": "1.1.0",
   "title": "縦綱 Tatezuna — o-sumo",
-  "description": "Grand Sumo (大相撲) banzuke, torikumi results, rikishi profiles, and gyoji/yobidashi directories from osada.us. Read-only, no auth.",
+  "description": "Grand Sumo banzuke, torikumi, rikishi and gyoji/yobidashi directories. Read-only, no auth.",
   "websiteUrl": "https://osada.us/",
   "repository": {
     "source": "github",
