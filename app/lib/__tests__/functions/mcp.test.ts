@@ -10,6 +10,19 @@ import {
 import { createSumoMcpServer } from '../../../../functions/lib/mcp/server';
 import { MCP_SERVER_CARD } from '../../../../functions/lib/mcp/server-card';
 
+// jsdom provides DOMParser at runtime, but tsconfig.functions.json has no DOM lib.
+interface ParsedElement {
+  getAttribute(name: string): string | null;
+  textContent: string | null;
+  querySelector(selector: string): ParsedElement | null;
+  querySelectorAll(selector: string): ParsedElementList;
+}
+interface ParsedElementList {
+  readonly length: number;
+  item(index: number): ParsedElement | null;
+}
+declare const DOMParser: new () => { parseFromString(html: string, type: string): ParsedElement };
+
 const sampleRikishiIndex = {
   updatedAt: '2026-09-27',
   rikishi: [
@@ -402,6 +415,79 @@ describe('MCP Server Card (SEP-2127)', () => {
       expect(response.status).toBe(405);
       expect(response.headers.get('Content-Type')).not.toContain('text/html');
       expect(response.headers.get('Content-Language')).toBeNull();
+    }
+  });
+
+  it('renders the one-click install controls in both languages', async () => {
+    const expectedHrefs = [
+      'https://cursor.com/install-mcp?name=o-sumo&config=eyJ1cmwiOiJodHRwczovL29zYWRhLnVzL21jcCJ9',
+      'https://vscode.dev/redirect?url=vscode%3Amcp/install%3F%257B%2522name%2522%253A%2522o-sumo%2522%252C%2522type%2522%253A%2522http%2522%252C%2522url%2522%253A%2522https%253A//osada.us/mcp%2522%257D',
+      'https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=o-sumo&connectorUrl=https%3A//osada.us/mcp',
+    ];
+    const expectedCommand = 'claude mcp add --transport http o-sumo https://osada.us/mcp';
+    const cases = [
+      {
+        path: '/mcp',
+        params: [] as string[],
+        heading: 'ワンクリック追加',
+        description: '対応クライアントに o-sumo MCP サーバーを追加します。',
+        groupLabel: 'インストール方法',
+        copied: 'コピー完了 ✓',
+        copyLabel: 'Claude Code コマンドをコピー',
+      },
+      {
+        path: '/mcp/en',
+        params: ['en'],
+        heading: 'One-click install',
+        description: 'Add the o-sumo MCP server to a supported client.',
+        groupLabel: 'Install options',
+        copied: 'Copied ✓',
+        copyLabel: 'Copy Claude Code command',
+      },
+    ];
+
+    for (const testCase of cases) {
+      const response = await onRequestGet({
+        request: new Request('https://osada.us' + testCase.path, { headers: { Accept: 'text/html' } }),
+        params: { path: testCase.params },
+      });
+      expect(response.status).toBe(200);
+      const html = await response.text();
+      const doc = new DOMParser().parseFromString(html, 'text/html');
+
+      const grid = doc.querySelector('.install-grid');
+      expect(grid).not.toBeNull();
+      expect(grid?.getAttribute('role')).toBe('group');
+      expect(grid?.getAttribute('aria-label')).toBe(testCase.groupLabel);
+
+      const controls = grid?.querySelectorAll(':scope > *');
+      const links = grid?.querySelectorAll(':scope > a');
+      const buttons = grid?.querySelectorAll(':scope > button');
+      expect(links?.length).toBe(3);
+      expect(buttons?.length).toBe(1);
+      expect(controls?.length).toBe(4);
+
+      for (let index = 0; index < expectedHrefs.length; index += 1) {
+        const link = links?.item(index);
+        expect(link?.getAttribute('href')).toBe(expectedHrefs[index]);
+        expect(link?.getAttribute('target')).toBe('_blank');
+        expect(link?.getAttribute('rel')).toBe('noopener noreferrer');
+      }
+
+      const button = doc.querySelector('#claude-code-copy-btn');
+      expect(button).not.toBeNull();
+      expect(button?.getAttribute('type')).toBe('button');
+      expect(button?.getAttribute('data-copy-text')).toBe(expectedCommand);
+      expect(button?.getAttribute('data-copied-label')).toBe(testCase.copied);
+      expect(button?.textContent?.trim()).toBe(testCase.copyLabel);
+
+      expect(html).toContain('>' + testCase.heading + '</h2>');
+      expect(html).toContain(testCase.description);
+
+      // 既存の手動設定（JSON と osumo コマンド）は残す
+      expect(html).toContain('claude_desktop_config.json');
+      expect(html).toContain('mcpServers');
+      expect(html).toContain('claude mcp add --transport http osumo https://osada.us/mcp');
     }
   });
 });
