@@ -18,4 +18,4 @@ Grand Sumo (大相撲), rikishi, banzuke, or torikumi.
 
 ## Presentation
 
-- Use the conventional Japanese notation (東/西, 横綱・大関・関脇・小結・前頭・十両) and show records as 〇勝●敗, adding 分 when draws are present.
+- Use the conventional Japanese notation (東/西, 横綱・大関・関脇・小結・前頭・十両) and show records as 〇勝●敗. Show the `draws` field as 休, the same way osada.us displays it.
