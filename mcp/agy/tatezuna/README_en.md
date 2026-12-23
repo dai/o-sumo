@@ -31,12 +31,14 @@ After installing, use the starter prompts on the plugin detail page, or just ask
 - "List the past basho that are available."
 - "What were the torikumi results for 27 September 2026?"
 
-## Tools (5)
+## Tools (7)
 
 | Tool | Purpose | Main arguments |
 | --- | --- | --- |
 | `search_rikishi` | Search rikishi by shikona or reading (up to 20 results) | `query` (required) |
 | `get_rikishi_profile` | Get a profile and career record by rikishi ID | `id` (required, integer) |
+| `search_officials` | Search gyoji and yobidashi by name, reading, real name, rank, or affiliation (up to 50 results) | `query` (optional), `kind` (`gyoji` / `yobidashi` / `all`) |
+| `get_official_profile` | Get a gyoji or yobidashi profile by kind and ID | `kind` (required), `id` (required, integer) |
 | `get_banzuke` | Get the latest or a historical makuuchi and juryo banzuke | `monthKey` (`YYYYMM`), `division`, `includeResults` |
 | `get_torikumi` | Get bout results or the schedule for one day | `pathDate` (required, `YYYYMMDD`), `mode`, `division` |
 | `list_basho` | List the current and archived basho | none |

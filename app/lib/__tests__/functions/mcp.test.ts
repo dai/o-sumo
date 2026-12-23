@@ -39,6 +39,73 @@ const sampleProfile4227 = {
   weight: '182kg',
 };
 
+const sampleGyojiIndex = {
+  retrievedAt: '2026-12-22T03:30:21Z',
+  source: 'https://www.sumo.or.jp/IrohaKyokaiMember/gyoji/',
+  officials: [
+    {
+      id: 1987,
+      name: '木村 庄之助',
+      yomi: 'きむら しょうのすけ',
+      realName: '森田 善光',
+      rank: '立行司',
+      rankCode: 'tate-gyoji',
+      affiliation: '春日野',
+      sourceUrl: 'https://www.sumo.or.jp/Profile/gyoji/1987/',
+    },
+  ],
+};
+
+const sampleYobidashiIndex = {
+  retrievedAt: '2026-12-22T03:30:21Z',
+  source: 'https://www.sumo.or.jp/IrohaKyokaiMember/yobidashi/',
+  officials: [
+    {
+      id: 1949,
+      name: '市造',
+      yomi: 'いちぞう',
+      realName: '前川 邦朗',
+      rank: '幕内呼出',
+      rankCode: 'makuuchi-yobidashi',
+      affiliation: '高砂',
+      sourceUrl: 'https://www.sumo.or.jp/Profile/yobidashi/1949/',
+    },
+  ],
+};
+
+const sampleGyojiProfile1987 = {
+  id: 1987,
+  name: '木村 庄之助',
+  yomi: 'きむら しょうのすけ',
+  realName: '森田 善光',
+  rank: '立行司',
+  rankCode: 'tate-gyoji',
+  affiliation: '春日野',
+  sourceUrl: 'https://www.sumo.or.jp/Profile/gyoji/1987/',
+  kind: 'gyoji',
+  birthDate: '1963-09-12',
+  birthplace: '神奈川県横浜市鶴見区',
+  adoptedAt: '1979-09',
+  retrievedAt: '2026-12-22T03:30:21Z',
+  nameHistory: ['木村 春男', '木村 庄之助'],
+};
+
+const sampleYobidashiProfile1949 = {
+  id: 1949,
+  name: '市造',
+  yomi: 'いちぞう',
+  realName: '前川 邦朗',
+  rank: '幕内呼出',
+  rankCode: 'makuuchi-yobidashi',
+  affiliation: '高砂',
+  sourceUrl: 'https://www.sumo.or.jp/Profile/yobidashi/1949/',
+  kind: 'yobidashi',
+  birthDate: '1973-05-19',
+  birthplace: '埼玉県上尾市',
+  adoptedAt: '1992-03',
+  retrievedAt: '2026-12-22T03:30:21Z',
+};
+
 const sampleBanzuke = {
   bashoName: '九月場所',
   year: '令和八年',
@@ -155,6 +222,18 @@ function createMockAssetFetch() {
     }
     if (pathname === '/api/v1/rikishi/4227.json') {
       return new Response(JSON.stringify(sampleProfile4227), { status: 200, headers: { 'Content-Type': 'application/json' } });
+    }
+    if (pathname === '/api/v1/gyoji.json') {
+      return new Response(JSON.stringify(sampleGyojiIndex), { status: 200, headers: { 'Content-Type': 'application/json' } });
+    }
+    if (pathname === '/api/v1/yobidashi.json') {
+      return new Response(JSON.stringify(sampleYobidashiIndex), { status: 200, headers: { 'Content-Type': 'application/json' } });
+    }
+    if (pathname === '/api/v1/gyoji/1987.json') {
+      return new Response(JSON.stringify(sampleGyojiProfile1987), { status: 200, headers: { 'Content-Type': 'application/json' } });
+    }
+    if (pathname === '/api/v1/yobidashi/1949.json') {
+      return new Response(JSON.stringify(sampleYobidashiProfile1949), { status: 200, headers: { 'Content-Type': 'application/json' } });
     }
     if (pathname === '/api/v1/banzuke.json') {
       return new Response(JSON.stringify(sampleBanzuke), { status: 200, headers: { 'Content-Type': 'application/json' } });
@@ -375,14 +454,14 @@ describe('MCP Server Card (SEP-2127)', () => {
     expect(enHtml).toContain('<link rel="alternate" hreflang="ja" href="https://osada.us/mcp">');
     expect(enHtml).toContain('<a href="/mcp/en" lang="en" hreflang="en" aria-current="page">English</a>');
     expect(enHtml).toContain('About the server</h2>');
-    expect(enHtml).toContain('Available tools (5)</h2>');
+    expect(enHtml).toContain('Available tools (7)</h2>');
     expect(enHtml).toContain('Set up your client</h2>');
     expect(enHtml).toContain('Copy URL');
     expect(enHtml).toContain('data-copied-label="Copied \u2713"');
     expect(enHtml).toContain('https://osada.us/agents/en');
     for (const html of [jaHtml, enHtml]) {
       expect(html).toContain('value="https://osada.us/mcp"');
-      expect(html.match(/class="tool-name"/g)).toHaveLength(5);
+      expect(html.match(/class="tool-name"/g)).toHaveLength(7);
     }
 
     const japaneseHref = enHtml.match(/<a href="([^"]+)" lang="ja" hreflang="ja">日本語<\/a>/)?.[1];
@@ -601,12 +680,14 @@ describe('MCP Tools execution', () => {
     expect(server).toBeDefined();
   });
 
-  it('returns the 5 sumo tools from tools/list', async () => {
+  it('returns the 7 sumo tools from tools/list', async () => {
     const res = await callMcpTool('tools/list');
     expect(res.result).toBeDefined();
     const toolNames = res.result?.tools?.map((t) => t.name);
     expect(toolNames).toContain('search_rikishi');
     expect(toolNames).toContain('get_rikishi_profile');
+    expect(toolNames).toContain('search_officials');
+    expect(toolNames).toContain('get_official_profile');
     expect(toolNames).toContain('get_banzuke');
     expect(toolNames).toContain('get_torikumi');
     expect(toolNames).toContain('list_basho');
@@ -619,6 +700,16 @@ describe('MCP Tools execution', () => {
       expect.objectContaining({
         name: 'get_rikishi_profile',
         title: 'Get rikishi profile（力士プロフィール）',
+        annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: true },
+      }),
+      expect.objectContaining({
+        name: 'search_officials',
+        title: 'Search officials（行司・呼出検索）',
+        annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: true },
+      }),
+      expect.objectContaining({
+        name: 'get_official_profile',
+        title: 'Get official profile（行司・呼出プロフィール）',
         annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: true },
       }),
       expect.objectContaining({
@@ -660,6 +751,67 @@ describe('MCP Tools execution', () => {
     const profile = JSON.parse(res.result!.content![0].text) as { id: number; name: string };
     expect(profile.id).toBe(4227);
     expect(profile.name).toBe('大の里');
+  });
+
+  it('executes search_officials by query and kind', async () => {
+    const res = await callMcpTool('tools/call', {
+      name: 'search_officials',
+      arguments: { query: '市造', kind: 'yobidashi' },
+    });
+    expect(res.result?.content?.[0]?.text).toBeDefined();
+    const data = JSON.parse(res.result!.content![0].text) as {
+      count: number;
+      matches: Array<{ id: number; kind: string; name: string; profileUrl: string }>;
+    };
+    expect(data.count).toBe(1);
+    expect(data.matches[0]).toMatchObject({
+      id: 1949,
+      kind: 'yobidashi',
+      name: '市造',
+      profileUrl: 'https://osada.us/yobidashi/1949/',
+    });
+  });
+
+  it('lists all officials across gyoji and yobidashi when query is omitted', async () => {
+    const res = await callMcpTool('tools/call', {
+      name: 'search_officials',
+      arguments: {},
+    });
+    const data = JSON.parse(res.result!.content![0].text) as {
+      count: number;
+      matches: Array<{ kind: string; id: number }>;
+    };
+    expect(data.count).toBe(2);
+    expect(data.matches.map((m) => `${m.kind}:${m.id}`)).toEqual(['gyoji:1987', 'yobidashi:1949']);
+  });
+
+  it('executes get_official_profile by kind and ID', async () => {
+    const res = await callMcpTool('tools/call', {
+      name: 'get_official_profile',
+      arguments: { kind: 'gyoji', id: 1987 },
+    });
+    const profile = JSON.parse(res.result!.content![0].text) as {
+      id: number;
+      kind: string;
+      name: string;
+      nameHistory?: string[];
+      profileUrl: string;
+    };
+    expect(profile.id).toBe(1987);
+    expect(profile.kind).toBe('gyoji');
+    expect(profile.name).toBe('木村 庄之助');
+    expect(profile.nameHistory).toEqual(['木村 春男', '木村 庄之助']);
+    expect(profile.profileUrl).toBe('https://osada.us/gyoji/1987/');
+  });
+
+  it('marks an official ID that does not exist as a tool error', async () => {
+    const res = await callMcpTool('tools/call', {
+      name: 'get_official_profile',
+      arguments: { kind: 'yobidashi', id: 999999 },
+    });
+    expect(res.result?.isError).toBe(true);
+    const data = JSON.parse(res.result!.content![0].text) as { error?: string };
+    expect(data.error).toContain('999999');
   });
 
   it('executes get_banzuke for current basho', async () => {
@@ -728,6 +880,8 @@ describe('MCP Tools execution', () => {
     const calls: Array<[string, Record<string, unknown>]> = [
       ['search_rikishi', { query: '大の里' }],
       ['get_rikishi_profile', { id: 4227 }],
+      ['search_officials', { query: '市造' }],
+      ['get_official_profile', { kind: 'yobidashi', id: 1949 }],
       ['get_banzuke', {}],
       ['get_torikumi', { pathDate: '20260927' }],
       ['list_basho', {}],

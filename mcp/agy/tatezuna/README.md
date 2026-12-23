@@ -31,12 +31,14 @@ Marketplace 公開後の導入コマンドは、公開時に追記します。
 - 「利用できる過去の場所を一覧で教えて。」
 - 「2026年9月27日の取組結果を教えて。」
 
-## 提供するツール（5つ）
+## 提供するツール（7つ）
 
 | ツール | 用途 | 主な引数 |
 | --- | --- | --- |
 | `search_rikishi` | 四股名・読みから力士を検索（最大20件） | `query`（必須） |
 | `get_rikishi_profile` | 力士IDからプロフィールと生涯成績を取得 | `id`（必須・整数） |
+| `search_officials` | 名前・読み・本名・階級・所属から行司・呼出を検索（最大50件） | `query`（任意）、`kind`（`gyoji` / `yobidashi` / `all`） |
+| `get_official_profile` | 種別とIDから行司・呼出のプロフィールを取得 | `kind`（必須）、`id`（必須・整数） |
 | `get_banzuke` | 最新または指定場所の幕内・十両の番付を取得 | `monthKey`（`YYYYMM`）、`division`、`includeResults` |
 | `get_torikumi` | 指定日の取組結果または予定を取得 | `pathDate`（必須・`YYYYMMDD`）、`mode`、`division` |
 | `list_basho` | 現在・過去の場所一覧を取得 | なし |

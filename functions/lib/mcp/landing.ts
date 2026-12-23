@@ -27,8 +27,8 @@ const landingCopy = {
     copy: 'URLをコピー',
     copied: 'コピー完了 ✓',
     serverCard: `※ SEP-2127 準拠のサーバーカードは <a href="${serverCardUrl}">${serverCardUrl}</a> で提供されています。`,
-    toolsTitle: '公開ツール一覧 (5 Tools)',
-    toolsDescription: 'AI アシスタントはこのエンドポイントに接続することで、以下の5つのツールを自動的に呼び出すことができます。',
+    toolsTitle: '公開ツール一覧 (7 Tools)',
+    toolsDescription: 'AI アシスタントはこのエンドポイントに接続することで、以下の7つのツールを自動的に呼び出すことができます。',
     examples: '引数の例:',
     or: 'または',
     defaultTournament: '（省略時は最新場所）',
@@ -38,6 +38,10 @@ const landingCopy = {
     search: '四股名（漢字）または読み仮名（ひらがな・カタカナ）で現役・過去の力士を検索し、力士ID、現在位、プロフィールURLを返します。',
     profileTitle: '力士プロフィール',
     profile: '公式力士ID（数値）を指定して、身長、体重、出身地、所属部屋、初土俵、通算勝敗、幕内勝敗などの詳細データを取得します。',
+    officialSearchTitle: '行司・呼出検索',
+    officialSearch: '行司（ぎょうじ）や呼出（よびだし）を名前、読み仮名、本名、階級、所属部屋で検索し、ID・種別・階級・プロフィールURLを返します。queryを省略すると一覧を返します。',
+    officialProfileTitle: '行司・呼出プロフィール',
+    officialProfile: '種別（gyoji / yobidashi）とIDを指定して、生年月日、出身地、初土俵（採用年月）、改名履歴などの詳細データを取得します。',
     banzukeTitle: '番付取得',
     banzuke: '幕内および十両の公式番付（東・西の格付け・力士名・出身地等）を取得します。場所の指定を省略した場合は最新場所の番付を返します。任意で division（makuuchi / juryo / all）と includeResults: false を指定できます。',
     torikumiTitle: '取組結果・日程',
@@ -81,8 +85,8 @@ const landingCopy = {
     copy: 'Copy URL',
     copied: 'Copied ✓',
     serverCard: `The SEP-2127 Server Card is available at <a href="${serverCardUrl}">${serverCardUrl}</a>.`,
-    toolsTitle: 'Available tools (5)',
-    toolsDescription: 'Once connected, your AI assistant can call these five tools.',
+    toolsTitle: 'Available tools (7)',
+    toolsDescription: 'Once connected, your AI assistant can call these seven tools.',
     examples: 'Example arguments:',
     or: 'or',
     defaultTournament: '(defaults to the latest tournament)',
@@ -92,6 +96,10 @@ const landingCopy = {
     search: 'Search active and former wrestlers by shikona (kanji) or reading (hiragana or katakana). Returns wrestler IDs, ranks, and profile URLs.',
     profileTitle: 'Wrestler profile',
     profile: 'Look up a wrestler by official numeric ID. Returns height, weight, hometown, stable, debut, and career and top-division records.',
+    officialSearchTitle: 'Search gyoji & yobidashi',
+    officialSearch: 'Search gyoji (referees) and yobidashi (callers) by name, reading, real name, rank, or affiliation. Omit query to list officials for the selected kind.',
+    officialProfileTitle: 'Gyoji & yobidashi profile',
+    officialProfile: 'Look up a gyoji or yobidashi by kind and numeric ID. Returns birth date, hometown, adoption date, and nameHistory when available.',
     banzukeTitle: 'Banzuke rankings',
     banzuke: 'Get the official makuuchi and juryo rankings, including East and West ranks, names, and hometowns. Omit the tournament to get the latest banzuke. Optional division (makuuchi / juryo / all) and includeResults: false are supported.',
     torikumiTitle: 'Bout results and schedules',
@@ -659,7 +667,7 @@ export function renderMcpLandingHtml(language: McpLandingLanguage): string {
       </p>
     </section>
 
-    <!-- 3. 公開ツール一覧（5点） -->
+    <!-- 3. 公開ツール一覧（7点） -->
     <section class="mcp-section">
       <h2 class="mcp-section-title">${t.toolsTitle}</h2>
       <p class="mcp-section-desc">
@@ -691,7 +699,31 @@ export function renderMcpLandingHtml(language: McpLandingLanguage): string {
           <div class="tool-args">${t.examples} { "id": 4227 }</div>
         </div>
 
-        <!-- 3. get_banzuke -->
+        <!-- 3. search_officials -->
+        <div class="tool-item">
+          <div class="tool-header">
+            <span class="tool-name">search_officials</span>
+            <span class="spec-pill">${t.officialSearchTitle}</span>
+          </div>
+          <p class="tool-desc">
+            ${t.officialSearch}
+          </p>
+          <div class="tool-args">${t.examples} { "query": "市造", "kind": "yobidashi" } ${t.or} { "kind": "gyoji" }</div>
+        </div>
+
+        <!-- 4. get_official_profile -->
+        <div class="tool-item">
+          <div class="tool-header">
+            <span class="tool-name">get_official_profile</span>
+            <span class="spec-pill">${t.officialProfileTitle}</span>
+          </div>
+          <p class="tool-desc">
+            ${t.officialProfile}
+          </p>
+          <div class="tool-args">${t.examples} { "kind": "yobidashi", "id": 1949 }</div>
+        </div>
+
+        <!-- 5. get_banzuke -->
         <div class="tool-item">
           <div class="tool-header">
             <span class="tool-name">get_banzuke</span>
@@ -703,7 +735,7 @@ export function renderMcpLandingHtml(language: McpLandingLanguage): string {
           <div class="tool-args">${t.examples} { "monthKey": "202609", "division": "makuuchi", "includeResults": false } ${t.defaultTournament}</div>
         </div>
 
-        <!-- 4. get_torikumi -->
+        <!-- 6. get_torikumi -->
         <div class="tool-item">
           <div class="tool-header">
             <span class="tool-name">get_torikumi</span>
@@ -715,7 +747,7 @@ export function renderMcpLandingHtml(language: McpLandingLanguage): string {
           <div class="tool-args">${t.examples} { "pathDate": "20260927", "mode": "result", "division": "makuuchi" } ${t.boutModes}</div>
         </div>
 
-        <!-- 5. list_basho -->
+        <!-- 7. list_basho -->
         <div class="tool-item">
           <div class="tool-header">
             <span class="tool-name">list_basho</span>

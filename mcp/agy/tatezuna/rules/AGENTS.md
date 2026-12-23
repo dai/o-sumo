@@ -6,6 +6,7 @@ Grand Sumo (大相撲), rikishi, banzuke, or torikumi.
 ## Look the data up, do not recall it
 
 - Resolve a wrestler with `search_rikishi` (四股名 or 読み) and use the returned numeric `id` for `get_rikishi_profile`. Never guess an ID.
+- Resolve gyoji (行司) and yobidashi (呼出) with `search_officials` (name, reading, real name, rank, or affiliation) and use the returned `kind` and `id` for `get_official_profile`.
 - Use `get_banzuke` for rankings and 勝敗: omit `monthKey` for the latest basho or pass `YYYYMM`, narrow with `division`, and pass `includeResults: false` when only the ranking list is needed.
 - Use `get_torikumi` for one day (`YYYYMMDD`, with `mode: "result"` or `"schedule"`).
 - Use `list_basho` to see which basho keys exist before asking for a historical month.

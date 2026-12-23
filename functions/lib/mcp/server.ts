@@ -1,7 +1,15 @@
 import { McpServer, type CallToolResult } from '@modelcontextprotocol/server';
 import { z } from 'zod';
 import { MCP_SERVER_DESCRIPTION, MCP_SERVER_INSTRUCTIONS, MCP_SERVER_TITLE, MCP_SERVER_VERSION } from './server-card';
-import { searchRikishi, getRikishiProfile, getBanzuke, getTorikumi, listBasho } from './tools';
+import {
+  searchRikishi,
+  getRikishiProfile,
+  searchOfficials,
+  getOfficialProfile,
+  getBanzuke,
+  getTorikumi,
+  listBasho,
+} from './tools';
 
 export interface SumoServerContext {
   env?: { ASSETS?: { fetch: typeof fetch } };
@@ -89,6 +97,40 @@ export function createSumoMcpServer(ctx: SumoServerContext): McpServer {
     },
     async ({ id }) => {
       const result = await getRikishiProfile(id, fetcher);
+      return toToolResult(result);
+    },
+  );
+
+  server.registerTool(
+    'search_officials',
+    {
+      title: 'Search officials（行司・呼出検索）',
+      annotations: READ_ONLY_TOOL_ANNOTATIONS,
+      description: 'Search Grand Sumo gyoji (行司 / referees) and yobidashi (呼出 / callers) by name, reading, real name, rank, or affiliation. Omit query to list officials for the selected kind.',
+      inputSchema: z.object({
+        query: z.string().optional().describe('Search query for name, reading, real name, rank, or affiliation (e.g. "市造", "木村 庄之助", "高砂"). Omit to list officials.'),
+        kind: z.enum(['gyoji', 'yobidashi', 'all']).optional().default('all').describe('Which official kind to return: "gyoji", "yobidashi", or "all". Defaults to "all".'),
+      }),
+    },
+    async ({ query, kind }) => {
+      const result = await searchOfficials(query, kind, fetcher);
+      return toToolResult(result);
+    },
+  );
+
+  server.registerTool(
+    'get_official_profile',
+    {
+      title: 'Get official profile（行司・呼出プロフィール）',
+      annotations: READ_ONLY_TOOL_ANNOTATIONS,
+      description: 'Get detailed profile for a specific gyoji (行司) or yobidashi (呼出) by kind and numeric ID, including birth date, birthplace, adoption date, and nameHistory when available.',
+      inputSchema: z.object({
+        kind: z.enum(['gyoji', 'yobidashi']).describe('Official kind: "gyoji" or "yobidashi".'),
+        id: z.number().int().positive().describe('Official numeric ID returned by search_officials (e.g. 1987 for gyoji, 1949 for yobidashi).'),
+      }),
+    },
+    async ({ kind, id }) => {
+      const result = await getOfficialProfile(kind, id, fetcher);
       return toToolResult(result);
     },
   );

@@ -25,10 +25,10 @@ export interface McpServerCard {
   _meta?: Record<string, unknown>;
 }
 
-export const MCP_SERVER_VERSION = '1.0.2';
+export const MCP_SERVER_VERSION = '1.1.0';
 export const MCP_SERVER_TITLE = '縦綱 Tatezuna — o-sumo';
 export const MCP_SERVER_DESCRIPTION =
-  'Grand Sumo (大相撲) banzuke, torikumi results, and rikishi profiles from osada.us. Read-only, no auth.';
+  'Grand Sumo (大相撲) banzuke, torikumi results, rikishi profiles, and gyoji/yobidashi directories from osada.us. Read-only, no auth.';
 
 /**
  * Usage instructions returned by `initialize` (the MCP `instructions` field).
@@ -37,6 +37,8 @@ export const MCP_SERVER_DESCRIPTION =
 export const MCP_SERVER_INSTRUCTIONS = `Read-only public archive of Grand Sumo (大相撲) data from osada.us. No authentication, no writes.
 
 Call search_rikishi with a 四股名 (kanji) or 読み (hiragana) to resolve the numeric rikishi ID, then call get_rikishi_profile with that ID. Never guess an ID.
+
+Call search_officials with a name, reading, real name, rank, or affiliation (and optional kind: "gyoji" | "yobidashi" | "all") to find gyoji (行司) and yobidashi (呼出), then call get_official_profile with kind and id.
 
 Basho keys are YYYYMM (e.g. 202609) and day keys are YYYYMMDD (e.g. 20260927); call list_basho to see which keys exist. get_banzuke returns the makuuchi and juryo rankings. get_torikumi returns one day of bouts; use mode: schedule for bouts that have not been fought yet.
 

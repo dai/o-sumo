@@ -10,7 +10,7 @@ description: >-
 
 # Grand Sumo (大相撲) skill
 
-This skill explains how to use the five read-only tools exposed by the public
+This skill explains how to use the seven read-only tools exposed by the public
 Tatezuna MCP server (`https://osada.us/mcp`), bundled with this plugin. The
 server needs no authentication. Antigravity namespaces the bundled server as
 `tatezuna_o-sumo`, so tool names may appear with that prefix.
@@ -21,6 +21,8 @@ server needs no authentication. Antigravity namespaces the bundled server as
 | --- | --- |
 | `search_rikishi` | Search rikishi by 四股名 (shikona) or 読み (yomi). |
 | `get_rikishi_profile` | Profile and career record for one rikishi ID. |
+| `search_officials` | Search gyoji (行司) and yobidashi (呼出) by name, reading, real name, rank, or affiliation. |
+| `get_official_profile` | Detailed profile for one gyoji or yobidashi by kind and ID. |
 | `get_banzuke` | Makuuchi and juryo rankings for the latest or a given basho. |
 | `get_torikumi` | Bout results or schedule for one day. |
 | `list_basho` | Current basho and the archived basho that exist. |
@@ -34,6 +36,18 @@ server needs no authentication. Antigravity namespaces the bundled server as
 
 - `id` (integer, required): the numeric ID returned by `search_rikishi` or `get_banzuke`, for example `4227`. Never guess an ID.
 - Returns `birthDate`, `height`, `weight`, `shusshin` (birthplace), `debut`, `careerStats` (`wins`, `losses`, `draws`), `photoUrl`, `sourceUrl`, and `updatedAt`. The `draws` field is displayed as 休.
+
+### `search_officials`
+
+- `query` (string, optional): name, reading, real name, rank, or affiliation, for example `"市造"` or `"木村 庄之助"`. Omit to list officials.
+- `kind` (string, optional, default `"all"`): `"gyoji"`, `"yobidashi"`, or `"all"`.
+- Returns up to 50 matches with `id`, `kind`, `name`, `yomi`, `realName`, `rank`, `rankCode`, `affiliation`, `profileUrl`, and `apiUrl`.
+
+### `get_official_profile`
+
+- `kind` (string, required): `"gyoji"` or `"yobidashi"`.
+- `id` (integer, required): numeric ID returned by `search_officials`, for example `1949` (`yobidashi`) or `1987` (`gyoji`).
+- Returns `birthDate`, `birthplace`, `adoptedAt`, `nameHistory` (when available), `sourceUrl`, `profileUrl`, and `apiUrl`.
 
 ### `get_banzuke`
 
