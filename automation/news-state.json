@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "latestGood": {
-    "updatedAt": "2026-12-23T00:29:03.572451+00:00",
+    "updatedAt": "2026-12-23T10:13:45.174072+00:00",
     "sources": [
       {
         "id": "sumo-association",
@@ -18,47 +18,47 @@
     ],
     "items": [
       {
-        "id": "dmenu-docomo-postseven-2148913",
-        "title": "大の里、「令和の大横綱」になるために封印すべき土俵際の悪習　やくみつる氏「ピョン吉を直さないと」愛ゆえの厳しい意見",
-        "url": "https://topics.smt.docomo.ne.jp/article/postseven/sports/postseven-2148913",
+        "id": "dmenu-docomo-f-bt-tp1-261223-202612230001572",
+        "title": "相撲未経験の16歳が伊勢ケ浜部屋に入門「親に恩返ししたい」師匠も「いい男に育ててあげたい」",
+        "url": "https://topics.smt.docomo.ne.jp/article/nikkansports/sports/f-bt-tp1-261223-202612230001572",
         "publishedAt": "2026-12-23",
-        "publishedAtRaw": "NEWSポストセブン　12月23日 7時15分",
+        "publishedAtRaw": "日刊スポーツ　12月23日 19時03分",
         "sourceId": "dmenu-docomo",
         "sourceLabel": "dmenuスポーツ"
       },
       {
-        "id": "dmenu-docomo-20261223003",
-        "title": "北の富士　改名の反響に奮起「スーパースターの名前を継ぐのは、それほどのもの。たたかれるうちが花」",
-        "url": "https://topics.smt.docomo.ne.jp/article/dailysports/sports/20261223003",
+        "id": "dmenu-docomo-hochi-20261223-OHT1T51249",
+        "title": "伊勢ケ浜部屋に相撲未経験の１６歳が入門「親に恩返ししたい」",
+        "url": "https://topics.smt.docomo.ne.jp/article/hochi/sports/hochi-20261223-OHT1T51249",
         "publishedAt": "2026-12-23",
-        "publishedAtRaw": "デイリースポーツ　12月23日 5時00分",
+        "publishedAtRaw": "スポーツ報知　12月23日 18時53分",
         "sourceId": "dmenu-docomo",
         "sourceLabel": "dmenuスポーツ"
       },
       {
-        "id": "dmenu-docomo-f-bt-tp1-261223-202612220002083",
-        "title": "改名で「まさかの炎上」北の富士、横綱のしこ名継承で批判の声も前向き「たたかれるうちが花」",
-        "url": "https://topics.smt.docomo.ne.jp/article/nikkansports/sports/f-bt-tp1-261223-202612220002083",
+        "id": "dmenu-docomo-chuspo-1357332",
+        "title": "伊勢ケ浜親方「みんなで支えてあげていい大人に」施設から16歳新弟子が入門、通信制高校で学びながら相撲道歩む【大相撲】",
+        "url": "https://topics.smt.docomo.ne.jp/article/chuspo/sports/chuspo-1357332",
         "publishedAt": "2026-12-23",
-        "publishedAtRaw": "日刊スポーツ　12月23日 5時00分",
+        "publishedAtRaw": "中日スポーツ　12月23日 18時29分",
         "sourceId": "dmenu-docomo",
         "sourceLabel": "dmenuスポーツ"
       },
       {
-        "id": "dmenu-docomo-f-bt-tp1-261223-202612220001799",
-        "title": "北の富士、北の若から改名「勝つことが恩返し　いい相撲取ることに集中」第52代横綱しこ名継ぐ",
-        "url": "https://topics.smt.docomo.ne.jp/article/nikkansports/sports/f-bt-tp1-261223-202612220001799",
+        "id": "dmenu-docomo-hochi-20261223-OHT1T51213",
+        "title": "死去の元関脇・琴ケ梅さん、５３連勝開始直前の千代の富士を破り　ちゃんこ店主として名物「水晶鍋」がロングセラーに…元番記者悼む",
+        "url": "https://topics.smt.docomo.ne.jp/article/hochi/sports/hochi-20261223-OHT1T51213",
         "publishedAt": "2026-12-23",
-        "publishedAtRaw": "日刊スポーツ　12月23日 4時55分",
+        "publishedAtRaw": "スポーツ報知　12月23日 17時52分",
         "sourceId": "dmenu-docomo",
         "sourceLabel": "dmenuスポーツ"
       },
       {
-        "id": "dmenu-docomo-sponichi-spngoo-20261223-0069",
-        "title": "【相撲】北の若改め北の富士「勝つことが恩返し」偉大な横綱の名継承に“炎上”も決意",
-        "url": "https://topics.smt.docomo.ne.jp/article/sponichi/sports/sponichi-spngoo-20261223-0069",
+        "id": "dmenu-docomo-hochi-20261223-OHT1T51220",
+        "title": "大相撲の元関脇・琴ケ梅がさん死去　北山聡さん、６３歳…北勝海、双羽黒、小錦、寺尾らと“花のサンパチ組”、三役在位１８場所、引退後はちゃんこ店経営",
+        "url": "https://topics.smt.docomo.ne.jp/article/hochi/sports/hochi-20261223-OHT1T51220",
         "publishedAt": "2026-12-23",
-        "publishedAtRaw": "スポニチアネックス　12月23日 4時38分",
+        "publishedAtRaw": "スポーツ報知　12月23日 17時49分",
         "sourceId": "dmenu-docomo",
         "sourceLabel": "dmenuスポーツ"
       },
@@ -92,8 +92,8 @@
     ],
     "lastFailureStreak": 0
   },
-  "lastAttemptAt": "2026-12-23T00:29:03.581839+00:00",
-  "lastSuccessAt": "2026-12-23T00:29:03.572451+00:00",
+  "lastAttemptAt": "2026-12-23T10:13:45.183346+00:00",
+  "lastSuccessAt": "2026-12-23T10:13:45.174072+00:00",
   "consecutiveFailures": 0,
   "processedRuns": {
     "35048162526": {
@@ -1391,9 +1391,13 @@
     "51208527454": {
       "attemptedAt": "2026-12-23T00:29:03.581839+00:00",
       "outcome": "success"
+    },
+    "51306670828": {
+      "attemptedAt": "2026-12-23T10:13:45.183346+00:00",
+      "outcome": "success"
     }
   },
-  "lastRunId": "51208527454",
+  "lastRunId": "51306670828",
   "lastPublishedDate": "2026-12-22",
   "lastPublishedSha": "cad86f618582eaa381bdbae9732b9efdb6880865",
   "initializedAt": "2026-09-16T02:29:25.410449+00:00"
