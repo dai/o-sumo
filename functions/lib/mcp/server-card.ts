@@ -28,7 +28,7 @@ export interface McpServerCard {
 export const MCP_SERVER_VERSION = '1.1.0';
 export const MCP_SERVER_TITLE = '縦綱 Tatezuna — o-sumo';
 export const MCP_SERVER_DESCRIPTION =
-  'Grand Sumo (大相撲) banzuke, torikumi results, rikishi profiles, and gyoji/yobidashi directories from osada.us. Read-only, no auth.';
+  'Grand Sumo banzuke, torikumi, rikishi and gyoji/yobidashi directories. Read-only, no auth.';
 
 /**
  * Usage instructions returned by `initialize` (the MCP `instructions` field).

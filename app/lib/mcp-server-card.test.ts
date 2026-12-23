@@ -13,7 +13,7 @@ import { buildMcpServerCard, readPackageVersion } from './mcp-server-card';
 const MCP_REGISTRY_VERSION = '1.1.0';
 const MCP_REGISTRY_TITLE = '縦綱 Tatezuna — o-sumo';
 const MCP_REGISTRY_DESCRIPTION =
-  'Grand Sumo (大相撲) banzuke, torikumi results, rikishi profiles, and gyoji/yobidashi directories from osada.us. Read-only, no auth.';
+  'Grand Sumo banzuke, torikumi, rikishi and gyoji/yobidashi directories. Read-only, no auth.';
 
 interface McpServerIdentity {
   name: string;
