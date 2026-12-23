@@ -2,13 +2,13 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "tatezuna",
   "displayName": "縦綱 Tatezuna — o-sumo",
-  "description": "Look up Grand Sumo banzuke rankings, daily torikumi results, and rikishi profiles from the public osada.us MCP server. Read-only, no sign-in.",
-  "version": "0.1.0",
+  "description": "Look up Grand Sumo banzuke, torikumi results, rikishi profiles, and gyoji/yobidashi directories via osada.us MCP. Read-only, no sign-in.",
+  "version": "0.2.0",
   "logo": "assets/logo.png",
   "suggestedPrompts": [
     "大の里のプロフィールと生涯成績を教えて。",
     "公開されている最新の幕内・十両の番付を見せて。",
-    "利用できる過去の場所を一覧で教えて。"
+    "呼出の市造や行司の木村城之介（旧名含む）のプロフィールを調べて。"
   ],
   "author": {
     "name": "osada.us",
@@ -20,9 +20,13 @@
   "keywords": [
     "sumo",
     "rikishi",
+    "gyoji",
+    "yobidashi",
     "banzuke",
     "torikumi",
     "mcp",
-    "大相撲"
+    "大相撲",
+    "行司",
+    "呼出"
   ]
 }

@@ -1,6 +1,6 @@
 # 縦綱 Tatezuna — o-sumo（Antigravity プラグイン）
 
-大相撲の番付・取組・力士プロフィールを、osada.us の公開 MCP サーバー（`https://osada.us/mcp`）から調べるための Google Antigravity プラグインです。認証・API キー・アカウント登録は不要で、読み取り専用です。
+大相撲の番付・取組・力士プロフィール・行司／呼出名鑑を、osada.us の公開 MCP サーバー（`https://osada.us/mcp`、バージョン 1.1.0）から調べるための Google Antigravity プラグイン（バージョン 0.2.0）です。認証・API キー・アカウント登録は不要で、読み取り専用です。
 
 [English](./README_en.md)
 
@@ -10,7 +10,7 @@ Antigravity App / Antigravity CLI / Antigravity IDE のプラグイン機能に�
 
 ## インストール
 
-このプラグインは Antigravity Marketplace にまだ提出していません。ローカルで確認する場合は、リポジトリ（`main` ブランチ）を取得してプラグインフォルダーを指定します。
+Marketplace の掲載状況は**パートナー受付フォーム提出済み・未掲載**です。ローカルで確認する場合は、リポジトリを取得してプラグインフォルダーを指定します。
 
 ```bash
 git clone https://github.com/dai/o-sumo.git
@@ -28,15 +28,19 @@ Marketplace 公開後の導入コマンドは、公開時に追記します。
 
 - 「大の里のプロフィールと生涯成績を教えて。」
 - 「公開されている最新の幕内・十両の番付を見せて。」
+- 「呼出の市造や行司の木村城之介（旧名含む）のプロフィールを調べて。」
 - 「利用できる過去の場所を一覧で教えて。」
 - 「2026年9月27日の取組結果を教えて。」
+- 「行司・呼出の一覧を全員分見せて。」
 
-## 提供するツール（5つ）
+## 提供するツール（7つ）
 
 | ツール | 用途 | 主な引数 |
 | --- | --- | --- |
 | `search_rikishi` | 四股名・読みから力士を検索（最大20件） | `query`（必須） |
 | `get_rikishi_profile` | 力士IDからプロフィールと生涯成績を取得 | `id`（必須・整数） |
+| `search_officials` | 名前・読み・本名・階級・所属・記録済み改名履歴（`nameHistory`）から行司・呼出を検索（空白・全角半角・ひらがな/カタカナ正規化）。`query` 省略時は対象種別の全件を返却。検索時は最大50件で、`total` / `count` / `truncated` を返却 | `query`（任意）、`kind`（`gyoji` / `yobidashi` / `all`） |
+| `get_official_profile` | 種別とIDから行司・呼出のプロフィール（公式出典URL `sourceUrl` と、記録がある場合のみ `nameHistory`）を取得 | `kind`（必須）、`id`（必須・整数） |
 | `get_banzuke` | 最新または指定場所の幕内・十両の番付を取得 | `monthKey`（`YYYYMM`）、`division`、`includeResults` |
 | `get_torikumi` | 指定日の取組結果または予定を取得 | `pathDate`（必須・`YYYYMMDD`）、`mode`、`division` |
 | `list_basho` | 現在・過去の場所一覧を取得 | なし |
@@ -55,6 +59,8 @@ Antigravity 上ではサーバーが `tatezuna_o-sumo` として名前空間化�
 - 公開データのスナップショットであり、リアルタイムの結果ではありません。
 - 日本相撲協会の公式サービスではありません。
 - 収録されている場所・日付・項目は公開データセットに依存します。利用できる場所は `list_basho` で確認できます。
+- 行司・呼出の旧名検索は公開プロフィールに記録された `nameHistory` のみが対象です。公式データにない改名履歴は推測・補完しません（現時点の公開データでは行司41件に記録あり、呼出側は未収録）。
+- `search_officials` で一方の種別の索引取得に失敗した場合は、`partial: true`・`failedKinds`・`error`（MCP `isError: true`）を返して正常な全件一覧と区別します。
 - チケットの購入、記録の編集、非公開情報の取得は対象外です。
 
 ## プライバシー

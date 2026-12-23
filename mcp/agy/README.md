@@ -4,15 +4,17 @@
 
 ## 日本語
 
-`mcp/agy/tatezuna/` は、Google Antigravity Marketplace への提出候補として作ったプラグインです。**提出・公開はしていません。** 公開 HTTPS の MCP サーバー `https://osada.us/mcp`（認証不要・読み取り専用・5ツール）に接続するだけの構成で、ツールの追加・変更はありません。
+`mcp/agy/tatezuna/` は、Google Antigravity Marketplace への提出候補として作ったプラグインです（バージョン `0.2.0`）。現在の状態は**パートナー受付フォーム提出済み・未掲載**です。公開 HTTPS の MCP サーバー `https://osada.us/mcp`（バージョン `1.1.0`、認証不要・読み取り専用・7ツール）に接続する構成です。
 
 | 項目 | 内容 |
 | --- | --- |
 | プラグインフォルダー | `mcp/agy/tatezuna/` |
+| バージョン | `0.2.0`（MCPサーバー `1.1.0` / 7ツール） |
+| 状態 | パートナー受付フォーム提出済み・未掲載 |
 | 形式 | Antigravity ネイティブ（`plugin.json` + `mcp_config.json`） |
 | 準拠仕様 | [Build plugins](https://antigravity.google/docs/build-plugins/) |
 | 検証 | `agy plugin validate --strict ./mcp/agy/tatezuna` |
-| 接続テスト | `POST https://osada.us/mcp` に `initialize` → `tools/list` → 5ツールの `tools/call` |
+| 接続テスト | `POST https://osada.us/mcp` に `initialize` → `tools/list` → 7ツールの `tools/call` |
 | 作業記録 | `tasks/reports/2026-12-22-antigravity-tatezuna-marketplace-candidate.md` |
 
 ### 経緯
@@ -23,15 +25,17 @@
 
 ## English
 
-`mcp/agy/tatezuna/` is a plugin prepared as a submission candidate for the Google Antigravity Marketplace. **It has not been submitted or published.** It only connects to the public HTTPS MCP server `https://osada.us/mcp` (no authentication, read-only, five tools); no tool was added or changed.
+`mcp/agy/tatezuna/` is a plugin prepared for the Google Antigravity Marketplace (version `0.2.0`). Current status: **partner intake form submitted; not yet listed**. It connects to the public HTTPS MCP server `https://osada.us/mcp` (version `1.1.0`, no authentication, read-only, seven tools).
 
 | Item | Detail |
 | --- | --- |
 | Plugin folder | `mcp/agy/tatezuna/` |
+| Version | `0.2.0` (MCP server `1.1.0` / 7 tools) |
+| Status | Partner intake form submitted; not yet listed |
 | Format | Native Antigravity (`plugin.json` + `mcp_config.json`) |
 | Specification | [Build plugins](https://antigravity.google/docs/build-plugins/) |
 | Validation | `agy plugin validate --strict ./mcp/agy/tatezuna` |
-| Connection test | `POST https://osada.us/mcp` with `initialize` → `tools/list` → `tools/call` for all five tools |
+| Connection test | `POST https://osada.us/mcp` with `initialize` → `tools/list` → `tools/call` for all seven tools |
 | Work log | `tasks/reports/2026-12-22-antigravity-tatezuna-marketplace-candidate.md` |
 
 ### History

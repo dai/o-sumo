@@ -1,6 +1,6 @@
 # 縦綱 Tatezuna — o-sumo (Antigravity plugin)
 
-A Google Antigravity plugin that looks up Grand Sumo banzuke rankings, daily torikumi results, and rikishi profiles from the public osada.us MCP server (`https://osada.us/mcp`). No authentication, API key, or account is required, and the server is read-only.
+A Google Antigravity plugin (version 0.2.0) that looks up Grand Sumo banzuke rankings, daily torikumi results, rikishi profiles, and gyoji/yobidashi directories from the public osada.us MCP server (`https://osada.us/mcp`, version 1.1.0). No authentication, API key, or account is required, and the server is read-only.
 
 [日本語](./README.md)
 
@@ -10,7 +10,7 @@ Works with the plugin feature of Antigravity App, Antigravity CLI, and Antigravi
 
 ## Install
 
-This plugin has not been submitted to the Antigravity Marketplace yet. To try it locally, clone the repository (`main` branch) and point the CLI at the plugin folder:
+Marketplace status: **partner intake form submitted; not yet listed**. To try it locally, clone the repository and point the CLI at the plugin folder:
 
 ```bash
 git clone https://github.com/dai/o-sumo.git
@@ -28,15 +28,19 @@ After installing, use the starter prompts on the plugin detail page, or just ask
 
 - "Tell me Onosato's (大の里) profile and career record."
 - "Show the latest published makuuchi and juryo banzuke."
+- "Look up yobidashi Ichizo (市造) and gyoji Kimura Jonosuke (木村城之介), including recorded former names."
 - "List the past basho that are available."
 - "What were the torikumi results for 27 September 2026?"
+- "List all gyoji and yobidashi."
 
-## Tools (5)
+## Tools (7)
 
 | Tool | Purpose | Main arguments |
 | --- | --- | --- |
 | `search_rikishi` | Search rikishi by shikona or reading (up to 20 results) | `query` (required) |
 | `get_rikishi_profile` | Get a profile and career record by rikishi ID | `id` (required, integer) |
+| `search_officials` | Search gyoji and yobidashi by name, reading, real name, rank, affiliation, or recorded `nameHistory` (normalized for spaces, width, and hiragana/katakana). Omit `query` to list all officials for the selected kind. Searches return up to 50 matches with `total`, `count`, and `truncated`. | `query` (optional), `kind` (`gyoji` / `yobidashi` / `all`) |
+| `get_official_profile` | Get a gyoji or yobidashi profile (including official `sourceUrl` and `nameHistory` when recorded) by kind and ID | `kind` (required), `id` (required, integer) |
 | `get_banzuke` | Get the latest or a historical makuuchi and juryo banzuke | `monthKey` (`YYYYMM`), `division`, `includeResults` |
 | `get_torikumi` | Get bout results or the schedule for one day | `pathDate` (required, `YYYYMMDD`), `mode`, `division` |
 | `list_basho` | List the current and archived basho | none |
@@ -55,6 +59,8 @@ Antigravity namespaces the bundled server as `tatezuna_o-sumo`, so tool names ma
 - The data is a published snapshot, not live results.
 - This is not an official Japan Sumo Association service.
 - Available tournaments, dates, and fields depend on the published dataset. Use `list_basho` to see which basho exist.
+- Former-name search for officials uses only `nameHistory` recorded in published official profiles; unrecorded former names are never guessed (currently recorded for 41 gyoji and none of the yobidashi profiles).
+- If `search_officials` fails to load one kind's directory index, it returns `partial: true`, `failedKinds`, and `error` (flagged with MCP `isError: true`) rather than presenting a partial list as complete.
 - Ticket purchases, edits to wrestler records, and private contact details are out of scope.
 
 ## Privacy

@@ -10,10 +10,10 @@ import {
 } from '../../functions/lib/mcp/server-card';
 import { buildMcpServerCard, readPackageVersion } from './mcp-server-card';
 
-const MCP_REGISTRY_VERSION = '1.0.2';
+const MCP_REGISTRY_VERSION = '1.1.0';
 const MCP_REGISTRY_TITLE = '縦綱 Tatezuna — o-sumo';
 const MCP_REGISTRY_DESCRIPTION =
-  'Grand Sumo (大相撲) banzuke, torikumi results, and rikishi profiles from osada.us. Read-only, no auth.';
+  'Grand Sumo (大相撲) banzuke, torikumi results, rikishi profiles, and gyoji/yobidashi directories from osada.us. Read-only, no auth.';
 
 interface McpServerIdentity {
   name: string;
@@ -119,7 +119,7 @@ describe('mcp-server-card', () => {
     expect(legacyContent).toBe(canonicalContent);
   });
 
-  it('keeps server.json, package.json, server-card, and the MCP server on version 1.0.2', async () => {
+  it('keeps server.json, package.json, server-card, and the MCP server on version 1.1.0', async () => {
     const manifest = JSON.parse(readFileSync(resolve(process.cwd(), 'mcp/server.json'), 'utf8')) as {
       version: string;
     };

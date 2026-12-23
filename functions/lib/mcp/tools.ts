@@ -6,6 +6,7 @@ import {
 } from '../../../app/lib/current-basho';
 import { PAST_BASHO } from '../../../app/lib/archives-data';
 import { archiveJsonPath, isArchiveDocument } from '../../../app/lib/archive-types';
+import { matchesSearch, normalizeSearchText } from '../../../app/lib/search';
 import type { TorikumiDataSet } from '../../../app/lib/torikumi-data';
 
 export interface RikishiSearchItem {
@@ -15,6 +16,51 @@ export interface RikishiSearchItem {
   currentRank: string;
   profileUrl: string;
   apiUrl: string;
+}
+
+export type OfficialKind = 'gyoji' | 'yobidashi';
+export type OfficialFilter = OfficialKind | 'all';
+
+export interface OfficialSearchItem {
+  id: number;
+  kind: OfficialKind;
+  name: string;
+  yomi: string;
+  realName: string;
+  rank: string;
+  rankCode: string;
+  affiliation: string;
+  nameHistory?: string[];
+  profileUrl: string;
+  apiUrl: string;
+}
+
+export interface OfficialSearchResult {
+  count: number;
+  total: number;
+  truncated: boolean;
+  matches: OfficialSearchItem[];
+  partial?: boolean;
+  failedKinds?: OfficialKind[];
+  warnings?: string[];
+  error?: string;
+}
+
+export const MAX_OFFICIAL_SEARCH_RESULTS = 50;
+
+interface RawOfficialIndexItem {
+  id: number;
+  name: string;
+  yomi: string;
+  realName: string;
+  rank: string;
+  rankCode: string;
+  affiliation: string;
+}
+
+interface OfficialNameHistoryIndexPayload {
+  gyoji?: Record<string, string[]>;
+  yobidashi?: Record<string, string[]>;
 }
 
 interface TorikumiDayMatch {
@@ -144,6 +190,138 @@ export async function getRikishiProfile(
   const profile = await fetcher(`/api/v1/rikishi/${id}.json`);
   if (!profile) {
     return { error: `Rikishi with ID ${id} not found.` };
+  }
+  return profile;
+}
+
+async function fetchOfficialNameHistoryIndex(
+  fetcher: (path: string) => Promise<unknown | null>,
+): Promise<OfficialNameHistoryIndexPayload | null> {
+  const payload = await fetcher('/api/v1/officials-name-history.json');
+  if (!isRecord(payload)) return null;
+  return payload as OfficialNameHistoryIndexPayload;
+}
+
+export async function searchOfficials(
+  query: string | undefined,
+  kind: OfficialFilter,
+  fetcher: (path: string) => Promise<unknown | null>,
+): Promise<OfficialSearchResult> {
+  const kinds: OfficialKind[] = kind === 'all' ? ['gyoji', 'yobidashi'] : [kind];
+  const nameHistoryPromise = fetchOfficialNameHistoryIndex(fetcher);
+  const indexPromises = kinds.map((k) =>
+    fetcher(`/api/v1/${k}.json`) as Promise<{ officials?: RawOfficialIndexItem[] } | null>,
+  );
+  const [nameHistoryIndex, ...rawIndexes] = await Promise.all([nameHistoryPromise, ...indexPromises]);
+
+  const failedKinds: OfficialKind[] = [];
+  const combined: OfficialSearchItem[] = [];
+
+  for (let i = 0; i < kinds.length; i++) {
+    const k = kinds[i];
+    const index = rawIndexes[i];
+    if (!index || !Array.isArray(index.officials)) {
+      failedKinds.push(k);
+      continue;
+    }
+    const historyMap = nameHistoryIndex?.[k];
+    for (const official of index.officials) {
+      const history = historyMap?.[String(official.id)];
+      const validHistory = Array.isArray(history)
+        ? history.filter((item): item is string => typeof item === 'string' && item.trim().length > 0)
+        : [];
+      const item: OfficialSearchItem = {
+        id: official.id,
+        kind: k,
+        name: official.name,
+        yomi: official.yomi,
+        realName: official.realName,
+        rank: official.rank,
+        rankCode: official.rankCode,
+        affiliation: official.affiliation,
+        profileUrl: `https://osada.us/${k}/${official.id}/`,
+        apiUrl: `https://osada.us/api/v1/${k}/${official.id}.json`,
+      };
+      if (validHistory.length > 0) {
+        item.nameHistory = validHistory;
+      }
+      combined.push(item);
+    }
+  }
+
+  if (failedKinds.length === kinds.length) {
+    return {
+      count: 0,
+      total: 0,
+      truncated: false,
+      matches: [],
+      partial: false,
+      failedKinds,
+      error: `Failed to load official directory (${failedKinds.join(', ')}).`,
+    };
+  }
+
+  const trimmedQuery = query?.trim() ?? '';
+  const isQueryProvided = trimmedQuery.length > 0;
+  const normalizedQuery = normalizeSearchText(trimmedQuery);
+
+  const filtered = isQueryProvided
+    ? (normalizedQuery
+        ? combined.filter((item) =>
+            matchesSearch(
+              trimmedQuery,
+              item.name,
+              item.yomi,
+              item.realName,
+              item.rank,
+              item.affiliation,
+              ...(item.nameHistory ?? []),
+            ),
+          )
+        : [])
+    : combined;
+
+  const total = filtered.length;
+  const matches = isQueryProvided ? filtered.slice(0, MAX_OFFICIAL_SEARCH_RESULTS) : filtered;
+  const count = matches.length;
+  const truncated = count < total;
+
+  const result: OfficialSearchResult = {
+    count,
+    total,
+    truncated,
+    matches,
+  };
+
+  if (nameHistoryIndex === null) {
+    result.warnings = ['Failed to load officials name history index; nameHistory was not searched.'];
+  }
+
+  if (failedKinds.length > 0) {
+    result.partial = true;
+    result.failedKinds = failedKinds;
+    result.error = `Failed to load ${failedKinds.join(', ')} directory; returning partial results.`;
+  }
+
+  return result;
+}
+
+export async function getOfficialProfile(
+  kind: OfficialKind,
+  id: number,
+  fetcher: (path: string) => Promise<unknown | null>,
+): Promise<unknown> {
+  const profile = await fetcher(`/api/v1/${kind}/${id}.json`);
+  if (!profile) {
+    const label = kind === 'gyoji' ? 'Gyoji' : 'Yobidashi';
+    return { error: `${label} with ID ${id} not found.` };
+  }
+  if (isRecord(profile)) {
+    return {
+      ...profile,
+      profileUrl: `https://osada.us/${kind}/${id}/`,
+      apiUrl: `https://osada.us/api/v1/${kind}/${id}.json`,
+    };
   }
   return profile;
 }
