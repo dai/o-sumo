@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "latestGood": {
-    "updatedAt": "2026-12-23T10:13:45.174072+00:00",
+    "updatedAt": "2026-12-24T00:29:06.265015+00:00",
     "sources": [
       {
         "id": "sumo-association",
@@ -18,47 +18,47 @@
     ],
     "items": [
       {
-        "id": "dmenu-docomo-f-bt-tp1-261223-202612230001572",
-        "title": "相撲未経験の16歳が伊勢ケ浜部屋に入門「親に恩返ししたい」師匠も「いい男に育ててあげたい」",
-        "url": "https://topics.smt.docomo.ne.jp/article/nikkansports/sports/f-bt-tp1-261223-202612230001572",
-        "publishedAt": "2026-12-23",
-        "publishedAtRaw": "日刊スポーツ　12月23日 19時03分",
+        "id": "dmenu-docomo-tokyosports-414256",
+        "title": "【大相撲】力士のしこ名はどう決まる？　秀ノ山親方が解説　エストニア新弟子は「闘瑠」と命名",
+        "url": "https://topics.smt.docomo.ne.jp/article/tokyosports/sports/tokyosports-414256",
+        "publishedAt": "2026-12-24",
+        "publishedAtRaw": "東スポWEB　12月24日 6時00分",
         "sourceId": "dmenu-docomo",
         "sourceLabel": "dmenuスポーツ"
       },
       {
-        "id": "dmenu-docomo-hochi-20261223-OHT1T51249",
-        "title": "伊勢ケ浜部屋に相撲未経験の１６歳が入門「親に恩返ししたい」",
-        "url": "https://topics.smt.docomo.ne.jp/article/hochi/sports/hochi-20261223-OHT1T51249",
-        "publishedAt": "2026-12-23",
-        "publishedAtRaw": "スポーツ報知　12月23日 18時53分",
+        "id": "dmenu-docomo-hochi-20261223-OHT1T51286",
+        "title": "６３歳早すぎる…元関脇・琴ケ梅の北山聡さん死去　北勝海、双羽黒、小錦、寺尾ら「花のサンパチ組」",
+        "url": "https://topics.smt.docomo.ne.jp/article/hochi/sports/hochi-20261223-OHT1T51286",
+        "publishedAt": "2026-12-24",
+        "publishedAtRaw": "スポーツ報知　12月24日 6時00分",
         "sourceId": "dmenu-docomo",
         "sourceLabel": "dmenuスポーツ"
       },
       {
-        "id": "dmenu-docomo-chuspo-1357332",
-        "title": "伊勢ケ浜親方「みんなで支えてあげていい大人に」施設から16歳新弟子が入門、通信制高校で学びながら相撲道歩む【大相撲】",
-        "url": "https://topics.smt.docomo.ne.jp/article/chuspo/sports/chuspo-1357332",
-        "publishedAt": "2026-12-23",
-        "publishedAtRaw": "中日スポーツ　12月23日 18時29分",
+        "id": "dmenu-docomo-20261224000",
+        "title": "若元春　大の里撃破へ再始動　九州場所の悔しさ糧に「横綱に自分の色を少しも出せなかった」　いきなり大の里戦も「もっと研究しなきゃ」",
+        "url": "https://topics.smt.docomo.ne.jp/article/dailysports/sports/20261224000",
+        "publishedAt": "2026-12-24",
+        "publishedAtRaw": "デイリースポーツ　12月24日 5時00分",
         "sourceId": "dmenu-docomo",
         "sourceLabel": "dmenuスポーツ"
       },
       {
-        "id": "dmenu-docomo-hochi-20261223-OHT1T51213",
-        "title": "死去の元関脇・琴ケ梅さん、５３連勝開始直前の千代の富士を破り　ちゃんこ店主として名物「水晶鍋」がロングセラーに…元番記者悼む",
-        "url": "https://topics.smt.docomo.ne.jp/article/hochi/sports/hochi-20261223-OHT1T51213",
-        "publishedAt": "2026-12-23",
-        "publishedAtRaw": "スポーツ報知　12月23日 17時52分",
+        "id": "dmenu-docomo-f-bt-tp1-261224-202612230001581",
+        "title": "【日刊スポーツ大相撲大賞】三賞総なめの藤ノ川　うれしかったのは「技能賞っすね」その理由は…",
+        "url": "https://topics.smt.docomo.ne.jp/article/nikkansports/sports/f-bt-tp1-261224-202612230001581",
+        "publishedAt": "2026-12-24",
+        "publishedAtRaw": "日刊スポーツ　12月24日 5時00分",
         "sourceId": "dmenu-docomo",
         "sourceLabel": "dmenuスポーツ"
       },
       {
-        "id": "dmenu-docomo-hochi-20261223-OHT1T51220",
-        "title": "大相撲の元関脇・琴ケ梅がさん死去　北山聡さん、６３歳…北勝海、双羽黒、小錦、寺尾らと“花のサンパチ組”、三役在位１８場所、引退後はちゃんこ店経営",
-        "url": "https://topics.smt.docomo.ne.jp/article/hochi/sports/hochi-20261223-OHT1T51220",
-        "publishedAt": "2026-12-23",
-        "publishedAtRaw": "スポーツ報知　12月23日 17時49分",
+        "id": "dmenu-docomo-sponichi-spngoo-20261224-0014",
+        "title": "熱海富士　関取最重量タイ205キロVだ!　過去に曙、武蔵丸らが大台突破　逸ノ城は22年名古屋場所V",
+        "url": "https://topics.smt.docomo.ne.jp/article/sponichi/sports/sponichi-spngoo-20261224-0014",
+        "publishedAt": "2026-12-24",
+        "publishedAtRaw": "スポニチアネックス　12月24日 4時00分",
         "sourceId": "dmenu-docomo",
         "sourceLabel": "dmenuスポーツ"
       },
@@ -92,8 +92,8 @@
     ],
     "lastFailureStreak": 0
   },
-  "lastAttemptAt": "2026-12-23T10:13:45.183346+00:00",
-  "lastSuccessAt": "2026-12-23T10:13:45.174072+00:00",
+  "lastAttemptAt": "2026-12-24T00:29:06.275691+00:00",
+  "lastSuccessAt": "2026-12-24T00:29:06.265015+00:00",
   "consecutiveFailures": 0,
   "processedRuns": {
     "35048162526": {
@@ -1395,9 +1395,13 @@
     "51306670828": {
       "attemptedAt": "2026-12-23T10:13:45.183346+00:00",
       "outcome": "success"
+    },
+    "51473323852": {
+      "attemptedAt": "2026-12-24T00:29:06.275691+00:00",
+      "outcome": "success"
     }
   },
-  "lastRunId": "51306670828",
+  "lastRunId": "51473323852",
   "lastPublishedDate": "2026-12-23",
   "lastPublishedSha": "e4c9ae07ab24482b4b058b0545ed2198f3fac7dc",
   "initializedAt": "2026-09-16T02:29:25.410449+00:00"
