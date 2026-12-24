@@ -278,7 +278,12 @@ interface McpResponse {
       title?: string;
       description: string;
       inputSchema?: { properties?: Record<string, unknown> };
-      annotations?: { readOnlyHint?: boolean; openWorldHint?: boolean; destructiveHint?: boolean };
+      annotations?: {
+        title?: string;
+        readOnlyHint?: boolean;
+        openWorldHint?: boolean;
+        destructiveHint?: boolean;
+      };
     }>;
     content?: Array<{ type: string; text: string }>;
     isError?: boolean;
@@ -782,7 +787,9 @@ describe('MCP Tools execution', () => {
   it('returns the 7 sumo tools from tools/list', async () => {
     const res = await callMcpTool('tools/list');
     expect(res.result).toBeDefined();
-    const toolNames = res.result?.tools?.map((t) => t.name);
+    const tools = res.result?.tools;
+    expect(tools).toHaveLength(7);
+    const toolNames = tools?.map((t) => t.name);
     expect(toolNames).toContain('search_rikishi');
     expect(toolNames).toContain('get_rikishi_profile');
     expect(toolNames).toContain('search_officials');
@@ -790,43 +797,28 @@ describe('MCP Tools execution', () => {
     expect(toolNames).toContain('get_banzuke');
     expect(toolNames).toContain('get_torikumi');
     expect(toolNames).toContain('list_basho');
-    expect(res.result?.tools).toEqual(expect.arrayContaining([
-      expect.objectContaining({
-        name: 'search_rikishi',
-        title: 'Search rikishi（力士検索）',
-        annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: true },
-      }),
-      expect.objectContaining({
-        name: 'get_rikishi_profile',
-        title: 'Get rikishi profile（力士プロフィール）',
-        annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: true },
-      }),
-      expect.objectContaining({
-        name: 'search_officials',
-        title: 'Search officials（行司・呼出検索）',
-        annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: true },
-      }),
-      expect.objectContaining({
-        name: 'get_official_profile',
-        title: 'Get official profile（行司・呼出プロフィール）',
-        annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: true },
-      }),
-      expect.objectContaining({
-        name: 'get_banzuke',
-        title: 'Get banzuke（番付）',
-        annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: true },
-      }),
-      expect.objectContaining({
-        name: 'get_torikumi',
-        title: 'Get torikumi（取組）',
-        annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: true },
-      }),
-      expect.objectContaining({
-        name: 'list_basho',
-        title: 'List basho（場所一覧）',
-        annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: true },
-      }),
-    ]));
+    const expectedTools = [
+      { name: 'search_rikishi', title: 'Search rikishi（力士検索）' },
+      { name: 'get_rikishi_profile', title: 'Get rikishi profile（力士プロフィール）' },
+      { name: 'search_officials', title: 'Search officials（行司・呼出検索）' },
+      { name: 'get_official_profile', title: 'Get official profile（行司・呼出プロフィール）' },
+      { name: 'get_banzuke', title: 'Get banzuke（番付）' },
+      { name: 'get_torikumi', title: 'Get torikumi（取組）' },
+      { name: 'list_basho', title: 'List basho（場所一覧）' },
+    ];
+    expect(tools).toEqual(expect.arrayContaining(
+      expectedTools.map(({ name, title }) => expect.objectContaining({
+        name,
+        title,
+        annotations: { title, readOnlyHint: true, destructiveHint: false, openWorldHint: true },
+      })),
+    ));
+    for (const tool of tools ?? []) {
+      expect(tool.annotations?.title, `${tool.name} annotations.title`).toBe(tool.title);
+      expect(tool.annotations?.readOnlyHint, `${tool.name} readOnlyHint`).toBe(true);
+      expect(tool.annotations?.destructiveHint, `${tool.name} destructiveHint`).toBe(false);
+      expect(tool.annotations?.openWorldHint, `${tool.name} openWorldHint`).toBe(true);
+    }
   });
 
   it('executes search_rikishi and returns matching rikishi', async () => {

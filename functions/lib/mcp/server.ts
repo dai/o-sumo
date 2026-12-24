@@ -37,6 +37,23 @@ const READ_ONLY_TOOL_ANNOTATIONS = {
   openWorldHint: true,
 } as const;
 
+const TOOL_TITLES = {
+  search_rikishi: 'Search rikishi（力士検索）',
+  get_rikishi_profile: 'Get rikishi profile（力士プロフィール）',
+  search_officials: 'Search officials（行司・呼出検索）',
+  get_official_profile: 'Get official profile（行司・呼出プロフィール）',
+  get_banzuke: 'Get banzuke（番付）',
+  get_torikumi: 'Get torikumi（取組）',
+  list_basho: 'List basho（場所一覧）',
+} as const;
+
+function readOnlyToolAnnotations(title: string) {
+  return {
+    title,
+    ...READ_ONLY_TOOL_ANNOTATIONS,
+  } as const;
+}
+
 /** Whether a tool payload reports a failure through a string `error` property. */
 function hasErrorProperty(result: unknown): boolean {
   if (typeof result !== 'object' || result === null) return false;
@@ -72,8 +89,8 @@ export function createSumoMcpServer(ctx: SumoServerContext): McpServer {
   server.registerTool(
     'search_rikishi',
     {
-      title: 'Search rikishi（力士検索）',
-      annotations: READ_ONLY_TOOL_ANNOTATIONS,
+      title: TOOL_TITLES.search_rikishi,
+      annotations: readOnlyToolAnnotations(TOOL_TITLES.search_rikishi),
       description: 'Search Grand Sumo rikishi by 四股名 (shikona) or 読み (yomi). Returns up to 20 matching rikishi with their ID, name, reading, current rank, and profile URLs.',
       inputSchema: z.object({
         query: z.string().min(1).describe('Search query for rikishi name or reading (e.g. "大の里", "おおのさと")'),
@@ -88,8 +105,8 @@ export function createSumoMcpServer(ctx: SumoServerContext): McpServer {
   server.registerTool(
     'get_rikishi_profile',
     {
-      title: 'Get rikishi profile（力士プロフィール）',
-      annotations: READ_ONLY_TOOL_ANNOTATIONS,
+      title: TOOL_TITLES.get_rikishi_profile,
+      annotations: readOnlyToolAnnotations(TOOL_TITLES.get_rikishi_profile),
       description: 'Get detailed profile and career record for a specific rikishi by numeric ID.',
       inputSchema: z.object({
         id: z.number().int().positive().describe('Official rikishi ID (e.g. 4227)'),
@@ -104,8 +121,8 @@ export function createSumoMcpServer(ctx: SumoServerContext): McpServer {
   server.registerTool(
     'search_officials',
     {
-      title: 'Search officials（行司・呼出検索）',
-      annotations: READ_ONLY_TOOL_ANNOTATIONS,
+      title: TOOL_TITLES.search_officials,
+      annotations: readOnlyToolAnnotations(TOOL_TITLES.search_officials),
       description: 'Search Grand Sumo gyoji (行司 / referees) and yobidashi (呼出 / callers) by name, reading, real name, rank, affiliation, or recorded nameHistory. Normalization ignores spaces, width differences, and hiragana/katakana differences. Omit query to return the full list for the selected kind. Responses include total, count, and truncated; when one kind fails to load, partial, failedKinds, and error are returned.',
       inputSchema: z.object({
         query: z.string().optional().describe('Search query for name, reading, real name, rank, affiliation, or recorded former name (e.g. "市造", "いちぞう", "木村城之介", "木村悟志"). Omit to list all officials.'),
@@ -121,8 +138,8 @@ export function createSumoMcpServer(ctx: SumoServerContext): McpServer {
   server.registerTool(
     'get_official_profile',
     {
-      title: 'Get official profile（行司・呼出プロフィール）',
-      annotations: READ_ONLY_TOOL_ANNOTATIONS,
+      title: TOOL_TITLES.get_official_profile,
+      annotations: readOnlyToolAnnotations(TOOL_TITLES.get_official_profile),
       description: 'Get detailed profile for a specific gyoji (行司) or yobidashi (呼出) by kind and numeric ID, including birth date, birthplace, adoption date, and nameHistory when available.',
       inputSchema: z.object({
         kind: z.enum(['gyoji', 'yobidashi']).describe('Official kind: "gyoji" or "yobidashi".'),
@@ -138,8 +155,8 @@ export function createSumoMcpServer(ctx: SumoServerContext): McpServer {
   server.registerTool(
     'get_banzuke',
     {
-      title: 'Get banzuke（番付）',
-      annotations: READ_ONLY_TOOL_ANNOTATIONS,
+      title: TOOL_TITLES.get_banzuke,
+      annotations: readOnlyToolAnnotations(TOOL_TITLES.get_banzuke),
       description: 'Get official Grand Sumo banzuke (rankings for makuuchi and juryo divisions). Optionally specify monthKey (YYYYMM, e.g. "202609") for historical basho, or omit for the latest basho. Use division to return a single division, and includeResults: false when you only need the rankings list (the day-by-day results of every rikishi are then omitted).',
       inputSchema: z.object({
         monthKey: z.string().regex(/^\d{6}$/).optional().describe('Basho month key in YYYYMM format (e.g. "202609"). Defaults to current basho.'),
@@ -156,8 +173,8 @@ export function createSumoMcpServer(ctx: SumoServerContext): McpServer {
   server.registerTool(
     'get_torikumi',
     {
-      title: 'Get torikumi（取組）',
-      annotations: READ_ONLY_TOOL_ANNOTATIONS,
+      title: TOOL_TITLES.get_torikumi,
+      annotations: readOnlyToolAnnotations(TOOL_TITLES.get_torikumi),
       description: 'Get torikumi match results or schedule for a specific day (pathDate in YYYYMMDD format). Use division to return a single division.',
       inputSchema: z.object({
         pathDate: z.string().regex(/^\d{8}$/).describe('Date key in YYYYMMDD format (e.g. "20260927")'),
@@ -174,8 +191,8 @@ export function createSumoMcpServer(ctx: SumoServerContext): McpServer {
   server.registerTool(
     'list_basho',
     {
-      title: 'List basho（場所一覧）',
-      annotations: READ_ONLY_TOOL_ANNOTATIONS,
+      title: TOOL_TITLES.list_basho,
+      annotations: readOnlyToolAnnotations(TOOL_TITLES.list_basho),
       description: 'List current and archived Grand Sumo basho available in o-sumo, along with their page URLs and API endpoints.',
       inputSchema: z.object({}),
     },
