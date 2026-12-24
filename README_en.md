@@ -68,9 +68,9 @@ Sumo data has been available to end users through MCP since November 4, 2026. [S
   - Kimarite: `/kimarite`
   - Basho analytics: `/analytics/`
 - Current route examples:
-  - `/202611-banzuke/`
-  - `/202611-torikumi/`
-  - `/20261108-yotei/`
+  - `/202701-banzuke/`
+  - `/202701-torikumi/`
+  - `/20270110-yotei/`
   - `/compare/?ids=3842,4227`
   - `/kimarite`
 - Stories: `https://blog.osada.us/`
@@ -87,7 +87,7 @@ Sumo data has been available to end users through MCP since November 4, 2026. [S
   - `/api/v1/yobidashi/{id}.json`
   - `/api/v1/news.json`
   - `/api/v1/blog.json`
-  - `/api/v1/archive/{YYYYMM}.json` (past basho banzuke and torikumi: `202603` / `202605` / `202607` / `202609`)
+  - `/api/v1/archive/{YYYYMM}.json` (past basho banzuke and torikumi: `202603` / `202605` / `202607` / `202609` / `202611`)
 - `/api` and `/api/v1` are x402 demonstration endpoints that always return HTTP 402 (see below).
 
 Related docs:
@@ -133,14 +133,14 @@ and daily schedule/result pages present in the published datasets support `Accep
 Unsupported routes, including individual profile pages, fall back to HTML.
 
 The read-only sumo data server uses Streamable HTTP (`https://osada.us/mcp`) and exposes `search_rikishi`,
-`get_rikishi_profile`, `get_banzuke`, `get_torikumi`, and `list_basho`.
+`get_rikishi_profile`, `search_officials`, `get_official_profile`, `get_banzuke`, `get_torikumi`, and `list_basho`.
 The [client setup guide](./mcp/README.md#english) lists connection methods and labels developer templates.
 
 ```bash
 curl -fsS https://osada.us/.well-known/agent-skills/index.json
 curl -fsS https://osada.us/mcp/server-card
 curl -fsS https://osada.us/api/v1/torikumi.json
-curl -i -H 'Accept: text/markdown' https://osada.us/20261108-yotei/
+curl -i -H 'Accept: text/markdown' https://osada.us/20270110-yotei/
 ```
 
 Supported browsers also register four WebMCP tools within the page: `search_rikishi`,
@@ -243,10 +243,6 @@ npm run archive:generate
 # Verify the delivery flow (production routing and data sync)
 npm run verify:delivery-flow
 
-# Check / rebuild the self-hosted webfonts for missing glyphs
-npm run fonts:check
-npm run fonts:subset
-
 # Validate the Claude Code plugin
 npm run plugin:check
 ```
@@ -333,13 +329,13 @@ python scripts/update_official_profiles_test.py
 
 See `docs/official-profile-refresh-runbook.md` for generated-file and pre-publish integrity checks.
 
-The September basho is final and retained as immutable snapshots in `app/lib/september2026-data.ts` and `app/lib/september2026-banzuke-data.ts`. The current `/api/v1/banzuke.json` and `/api/v1/torikumi.json` serve November; September remains available as an archive. Four past basho are available (March, May, July, September) through both the immutable snapshots in `app/lib/{march,may,july,september}2026-*.ts` and `/api/v1/archive/{YYYYMM}.json`.
+The November 2026 basho is final and retained as immutable snapshots in `app/lib/november2026-data.ts` and `app/lib/november2026-banzuke-data.ts`. The current `/api/v1/banzuke.json` and `/api/v1/torikumi.json` serve January 2027; November remains available as an archive. Five past basho from 2026 are available (March, May, July, September, November) through both the immutable snapshots in `app/lib/{march,may,july,september,november}2026-*.ts` and `/api/v1/archive/{YYYYMM}.json`.
 
-Run `npm run preflight:current-data` before switching current data. It fetches the official annual schedule and banzuke, then checks current banzuke/torikumi, archives, routes, sitemap, and workflow consistency without writing files. The November 2026 switch used `--current-month 202609 --target-month 202611`. It prints `READY` and exits 0 only when every gate is `[OK]`; official publication/fetch failures and contract mismatches print `BLOCKED` and exit 1. The generator is not run, and data, routes, sitemap, redirects, and workflow schedules are not changed.
+Run `npm run preflight:current-data` before switching current data. It fetches the official annual schedule and banzuke, then checks current banzuke/torikumi, archives, routes, sitemap, and workflow consistency without writing files. For example, the switch from November 2026 to January 2027 takes `--current-month 202611 --target-month 202701`. It prints `READY` and exits 0 only when every gate is `[OK]`; official publication/fetch failures and contract mismatches print `BLOCKED` and exit 1. The generator is not run, and data, routes, sitemap, redirects, and workflow schedules are not changed.
 
 To check a different basho month, pass arguments after `--` so npm forwards them to the script: `npm run preflight:current-data -- --current-month YYYYMM --target-month YYYYMM` (npm 8+). You can also invoke the script directly: `python scripts/preflight_current_basho.py --current-month YYYYMM --target-month YYYYMM`. The npm script keeps the hard-coded defaults, so subsequent switches must specify the months explicitly.
 
-For the next basho switch, preserve the current November data and the immutable September snapshots, and switch banzuke, torikumi, public JSON, monthly routes, and sitemap together only after validating the new official data.
+For the next basho switch, save the current January data as immutable snapshots, leave the existing past-basho snapshots unchanged, and switch banzuke, torikumi, public JSON, monthly routes, and sitemap together only after validating the new official data.
 
 Generated outputs:
 
@@ -357,7 +353,7 @@ Generated outputs:
 
 Past-basho outputs (written by `npm run archive:generate`, or by `archiveJsonPlugin` during `npm run build`):
 
-- `public/api/v1/archive/{YYYYMM}.json` (banzuke and torikumi for `202603` / `202605` / `202607` / `202609`)
+- `public/api/v1/archive/{YYYYMM}.json` (banzuke and torikumi for `202603` / `202605` / `202607` / `202609` / `202611`)
 - `app/lib/archive-route-index.generated.ts` (route index for monthly URL resolution; do not edit by hand)
 
 Key validations:
@@ -428,7 +424,7 @@ GitHub Actions (`.github/workflows/ci.yml`) runs the following on pull requests 
 - `npm ci` on Node.js 22
 - `npm run typecheck`
 - `npm test`
-- Python 3.12 with `scripts/ci/requirements.txt`, then `python -m unittest` for data parsers and CI helpers (`scripts.update_sumo_data_parser_test`, `scripts.ci.validate_torikumi_test`, `scripts.ci.validate_news_test`, `scripts.ci.workflow_summary_test`, `scripts.ci.workflow_config_test`, `scripts.update_news_feed_test`, `scripts.ci.news_state_test`, `scripts.ci.run_data_update_test`, `scripts.ci.data_publish_test`, `scripts.ci.check_data_delivery_test`, `scripts.fonts.check_webfont_coverage_test`)
+- Python 3.12 with `scripts/ci/requirements.txt`, then `python -m unittest` for data parsers and CI helpers (`scripts.update_sumo_data_parser_test`, `scripts.ci.validate_torikumi_test`, `scripts.ci.validate_news_test`, `scripts.ci.workflow_summary_test`, `scripts.ci.workflow_config_test`, `scripts.update_news_feed_test`, `scripts.ci.news_state_test`, `scripts.ci.run_data_update_test`, `scripts.ci.data_publish_test`, `scripts.ci.check_data_delivery_test`)
 - `bash scripts/ci/push_realtime_update_test.sh`
 - `npm run blog:generate` and a diff check on `public/api/v1/blog.json` (a stale feed fails the run)
 - `npm run build`
@@ -499,6 +495,8 @@ GitHub Actions (`.github/workflows/ci.yml`) runs the following on pull requests 
 - `app/lib/july2026-banzuke-data.ts`: immutable July 2026 banzuke snapshot
 - `app/lib/september2026-data.ts`: immutable September 2026 (Aki) basho snapshot
 - `app/lib/september2026-banzuke-data.ts`: immutable September 2026 banzuke snapshot
+- `app/lib/november2026-data.ts`: immutable November 2026 (Kyushu) basho snapshot
+- `app/lib/november2026-banzuke-data.ts`: immutable November 2026 banzuke snapshot
 - `app/lib/archive-basho-data.ts`: aggregated past + current basho data
 - `app/lib/archive-months.ts` / `app/lib/archive-client.ts`: past basho month keys and loading of `/api/v1/archive/{YYYYMM}.json`
 - `app/lib/archive-route-index.generated.ts`: monthly route index generated by `scripts/build_archive_json.ts` (do not edit by hand)

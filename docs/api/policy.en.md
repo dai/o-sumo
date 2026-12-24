@@ -19,7 +19,7 @@ Current update flows:
 - Updates use the serialized `data-update.yml` workflow and `scripts/ci/run_data_update.py`.
 - News acquisition state is kept on `automation/news-state`; the selected validated snapshot is published to `main` according to `scripts/ci/news_state.py`. See those files for publication and retry rules.
 
-The current JSON APIs serve November 2026. September is an immutable archive. Scheduled runs may be delayed by GitHub Actions; use the payload timestamps and publication status to assess freshness.
+The current JSON APIs serve January 2027. November 2026 is an immutable archive. Scheduled runs may be delayed by GitHub Actions; use the payload timestamps and publication status to assess freshness.
 
 See the GitHub Actions workflows for the exact implementation.
 

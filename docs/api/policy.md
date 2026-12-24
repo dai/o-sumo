@@ -17,7 +17,7 @@ o-sumo API は個人運用のベストエフォート提供です。商用 SLA �
 - 更新は `data-update.yml` と `scripts/ci/run_data_update.py` で直列化します。
 - ニュースの取得状態は `automation/news-state` に保持し、`scripts/ci/news_state.py` の判定で選んだ検証済みスナップショットを `main` に公開します。公開時刻・再試行の詳細は実装を参照してください。
 
-現在のJSON APIは2026年十一月場所を返します。九月場所は不変アーカイブです。GitHub Actionsの起動は遅れることがあるため、データの更新日時と掲載状況で鮮度を判断してください。
+現在のJSON APIは2027年一月場所を返します。2026年十一月場所は不変アーカイブです。GitHub Actionsの起動は遅れることがあるため、データの更新日時と掲載状況で鮮度を判断してください。
 
 詳細は GitHub Actions workflow を参照してください。
 
