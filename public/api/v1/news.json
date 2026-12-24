@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-23T10:13:45.174072+00:00",
+  "updatedAt": "2026-12-24T10:12:50.772573+00:00",
   "sources": [
     {
       "id": "sumo-association",
@@ -9,6 +9,15 @@
     }
   ],
   "items": [
+    {
+      "id": "sumo-association-771",
+      "title": "「大相撲展」開催に関するお知らせ",
+      "url": "https://www.sumo.or.jp/IrohaKyokaiInformation/detail?id=771",
+      "publishedAt": "2026-12-24",
+      "publishedAtRaw": "令和8年12月24日",
+      "sourceId": "sumo-association",
+      "sourceLabel": "日本相撲協会"
+    },
     {
       "id": "sumo-association-769",
       "title": "日本大相撲トーナメント　第五十一回大会",
@@ -24,15 +33,6 @@
       "url": "https://www.sumo.or.jp/IrohaKyokaiInformation/detail?id=768",
       "publishedAt": "2026-12-02",
       "publishedAtRaw": "令和8年12月2日",
-      "sourceId": "sumo-association",
-      "sourceLabel": "日本相撲協会"
-    },
-    {
-      "id": "sumo-association-764",
-      "title": "「大相撲バンコク公演」開催に関するお知らせを更新しました",
-      "url": "https://www.sumo.or.jp/IrohaKyokaiInformation/detail?id=764",
-      "publishedAt": "2026-12-01",
-      "publishedAtRaw": "令和8年12月1日",
       "sourceId": "sumo-association",
       "sourceLabel": "日本相撲協会"
     }
