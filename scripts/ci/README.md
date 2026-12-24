@@ -29,7 +29,7 @@ python scripts/ci/validate_news.py
 
 `daily-data-update.yml` と `realtime-torikumi-direct-update.yml` は、場所中は `schedule` を有効にし、場所外は `schedule` を削除して `workflow_dispatch`（手動実行）のみで運用します。場所外の定期実行は GitHub Actions の実行リソースを無駄にします。
 
-- 現在の状態: 両ワークフローとも `schedule` は削除済みで、`workflow_dispatch` のみです。
+- 現在の状態: 2027年一月場所のため、両ワークフローとも `schedule` を有効にしています。場所終了後に下記の手順で無効化します。
 - `news-feed-update.yml` は場所の内外を問わず JST 09:05 と 19:05 に実行します。ニュースの公開は 19:05 の実行時です。
 
 ### 有効化（場所中）
