@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "latestGood": {
-    "updatedAt": "2026-12-24T00:29:06.265015+00:00",
+    "updatedAt": "2026-12-24T10:12:50.772573+00:00",
     "sources": [
       {
         "id": "sumo-association",
@@ -18,47 +18,56 @@
     ],
     "items": [
       {
-        "id": "dmenu-docomo-tokyosports-414256",
-        "title": "【大相撲】力士のしこ名はどう決まる？　秀ノ山親方が解説　エストニア新弟子は「闘瑠」と命名",
-        "url": "https://topics.smt.docomo.ne.jp/article/tokyosports/sports/tokyosports-414256",
+        "id": "sumo-association-771",
+        "title": "「大相撲展」開催に関するお知らせ",
+        "url": "https://www.sumo.or.jp/IrohaKyokaiInformation/detail?id=771",
         "publishedAt": "2026-12-24",
-        "publishedAtRaw": "東スポWEB　12月24日 6時00分",
+        "publishedAtRaw": "令和8年12月24日",
+        "sourceId": "sumo-association",
+        "sourceLabel": "日本相撲協会"
+      },
+      {
+        "id": "dmenu-docomo-f-bt-tp1-261224-202612240001869",
+        "title": "またも行司の不祥事…仮払金をボートレースに使い込む　昨年は2000万円超着服で懲戒解雇",
+        "url": "https://topics.smt.docomo.ne.jp/article/nikkansports/sports/f-bt-tp1-261224-202612240001869",
+        "publishedAt": "2026-12-24",
+        "publishedAtRaw": "日刊スポーツ　12月24日 18時57分",
         "sourceId": "dmenu-docomo",
         "sourceLabel": "dmenuスポーツ"
       },
       {
-        "id": "dmenu-docomo-hochi-20261223-OHT1T51286",
-        "title": "６３歳早すぎる…元関脇・琴ケ梅の北山聡さん死去　北勝海、双羽黒、小錦、寺尾ら「花のサンパチ組」",
-        "url": "https://topics.smt.docomo.ne.jp/article/hochi/sports/hochi-20261223-OHT1T51286",
+        "id": "dmenu-docomo-f-bt-tp1-261224-202612240001814",
+        "title": "広報部長の藤島親方「とんでもない話」55万円詐取の行司を懲戒解雇　協会関係者は依存症に言及",
+        "url": "https://topics.smt.docomo.ne.jp/article/nikkansports/sports/f-bt-tp1-261224-202612240001814",
         "publishedAt": "2026-12-24",
-        "publishedAtRaw": "スポーツ報知　12月24日 6時00分",
+        "publishedAtRaw": "日刊スポーツ　12月24日 18時50分",
         "sourceId": "dmenu-docomo",
         "sourceLabel": "dmenuスポーツ"
       },
       {
-        "id": "dmenu-docomo-20261224000",
-        "title": "若元春　大の里撃破へ再始動　九州場所の悔しさ糧に「横綱に自分の色を少しも出せなかった」　いきなり大の里戦も「もっと研究しなきゃ」",
-        "url": "https://topics.smt.docomo.ne.jp/article/dailysports/sports/20261224000",
+        "id": "dmenu-docomo-sankei-_sports_sumo_DYMMXDY2HNN5BC5JNVBGRK5ZBY",
+        "title": "55万円詐取、競艇に使い込んだ行司を懲戒解雇　日本相撲協会「あるまじき行為」",
+        "url": "https://topics.smt.docomo.ne.jp/article/sankei/sports/sankei-_sports_sumo_DYMMXDY2HNN5BC5JNVBGRK5ZBY",
         "publishedAt": "2026-12-24",
-        "publishedAtRaw": "デイリースポーツ　12月24日 5時00分",
+        "publishedAtRaw": "産経ニュース　12月24日 18時42分",
         "sourceId": "dmenu-docomo",
         "sourceLabel": "dmenuスポーツ"
       },
       {
-        "id": "dmenu-docomo-f-bt-tp1-261224-202612230001581",
-        "title": "【日刊スポーツ大相撲大賞】三賞総なめの藤ノ川　うれしかったのは「技能賞っすね」その理由は…",
-        "url": "https://topics.smt.docomo.ne.jp/article/nikkansports/sports/f-bt-tp1-261224-202612230001581",
+        "id": "dmenu-docomo-kyodo_nor-2026122401001721",
+        "title": "八角理事長「寂しいね」　元琴ケ梅死去に角界悲しみ",
+        "url": "https://topics.smt.docomo.ne.jp/article/kyodo_nor/sports/kyodo_nor-2026122401001721",
         "publishedAt": "2026-12-24",
-        "publishedAtRaw": "日刊スポーツ　12月24日 5時00分",
+        "publishedAtRaw": "共同通信　12月24日 18時33分",
         "sourceId": "dmenu-docomo",
         "sourceLabel": "dmenuスポーツ"
       },
       {
-        "id": "dmenu-docomo-sponichi-spngoo-20261224-0014",
-        "title": "熱海富士　関取最重量タイ205キロVだ!　過去に曙、武蔵丸らが大台突破　逸ノ城は22年名古屋場所V",
-        "url": "https://topics.smt.docomo.ne.jp/article/sponichi/sports/sponichi-spngoo-20261224-0014",
+        "id": "dmenu-docomo-sponichi-spngoo-20261224-0313",
+        "title": "来年6・18から3日間「大相撲展」開催発表　両国国技館で3万点の中から「できる限りのものを」",
+        "url": "https://topics.smt.docomo.ne.jp/article/sponichi/sports/sponichi-spngoo-20261224-0313",
         "publishedAt": "2026-12-24",
-        "publishedAtRaw": "スポニチアネックス　12月24日 4時00分",
+        "publishedAtRaw": "スポニチアネックス　12月24日 18時16分",
         "sourceId": "dmenu-docomo",
         "sourceLabel": "dmenuスポーツ"
       },
@@ -79,21 +88,12 @@
         "publishedAtRaw": "令和8年12月2日",
         "sourceId": "sumo-association",
         "sourceLabel": "日本相撲協会"
-      },
-      {
-        "id": "sumo-association-764",
-        "title": "「大相撲バンコク公演」開催に関するお知らせを更新しました",
-        "url": "https://www.sumo.or.jp/IrohaKyokaiInformation/detail?id=764",
-        "publishedAt": "2026-12-01",
-        "publishedAtRaw": "令和8年12月1日",
-        "sourceId": "sumo-association",
-        "sourceLabel": "日本相撲協会"
       }
     ],
     "lastFailureStreak": 0
   },
-  "lastAttemptAt": "2026-12-24T00:29:06.275691+00:00",
-  "lastSuccessAt": "2026-12-24T00:29:06.265015+00:00",
+  "lastAttemptAt": "2026-12-24T10:12:50.781460+00:00",
+  "lastSuccessAt": "2026-12-24T10:12:50.772573+00:00",
   "consecutiveFailures": 0,
   "processedRuns": {
     "35048162526": {
@@ -1399,9 +1399,13 @@
     "51473323852": {
       "attemptedAt": "2026-12-24T00:29:06.275691+00:00",
       "outcome": "success"
+    },
+    "51563086650": {
+      "attemptedAt": "2026-12-24T10:12:50.781460+00:00",
+      "outcome": "success"
     }
   },
-  "lastRunId": "51473323852",
+  "lastRunId": "51563086650",
   "lastPublishedDate": "2026-12-23",
   "lastPublishedSha": "e4c9ae07ab24482b4b058b0545ed2198f3fac7dc",
   "initializedAt": "2026-09-16T02:29:25.410449+00:00"
