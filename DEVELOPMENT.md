@@ -48,16 +48,10 @@ npm run preview
 
 # データ再生成
 python scripts/update_sumo_data.py
-
-# 自前フォントのカバレッジ確認（表示文字の不足チェック）
-npm run fonts:check
-
-# 表示文字を足したあとの自前フォント再生成（fonts:check / app/webfont.test.ts が落ちたらこれ）
-npm run fonts:subset
 ```
 
 > **完了条件（UI文言の追加・データ更新の共通ルール）**:
-> UI 文言・ブログ記事・各種 JSON データを更新したときは、PR 作成前（または更新コミット前）に必ず `npm run fonts:check`（または `npm test`）を実行してください。不足文字が検出された場合は、同じ PR／同じ更新内で `npm run fonts:subset` を実行し、`public/fonts/*.woff2` と `scripts/fonts/coverage.txt` / `unsupported.txt` の再生成差分も含めてください。
+> UI 文言・ブログ記事・各種 JSON データを更新したときは、PR 作成前（または更新コミット前）に必ず `npm test` を実行してください。
 
 ## 今日のみどころの状態プレビュー
 
@@ -84,7 +78,7 @@ python scripts/update_sumo_data.py --torikumi-only --torikumi-scope schedule
 
 場所ごとの力士プロフィール更新手順は `docs/rikishi-profile-refresh-runbook.md` を参照してください。
 
-現在の番付と取組のJSONは2026年十一月場所を配信しています。九月場所は不変スナップショットとして保持しています。過去場所は `app/lib/{march,may,july,september}2026-*.ts` の不変スナップショットと `public/api/v1/archive/{YYYYMM}.json`（`npm run archive:generate` で再生成）の両方で参照できます。現行と過去場所の参照方法は[API仕様](./docs/api/v1.md)、切り替え手順は[README](./README.md#場所切替と更新運用)を参照してください。
+現在の番付と取組のJSONは2027年一月場所を配信しています。2026年十一月場所は不変スナップショットとして保持しています。過去場所は `app/lib/{march,may,july,september,november}2026-*.ts` の不変スナップショットと `public/api/v1/archive/{YYYYMM}.json`（`npm run archive:generate` で再生成）の両方で参照できます。現行と過去場所の参照方法は[API仕様](./docs/api/v1.md)、切り替え手順は[README](./README.md#場所切替と更新運用)を参照してください。
 
 ローカル確認先:
 

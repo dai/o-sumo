@@ -68,9 +68,9 @@ o-sumo は、大相撲の番付、取組、力士・行司・呼出名鑑を配�
   - 決まり手: `/kimarite`
   - 場所ステータス分析: `/analytics/`
 - 現行ルート例:
-  - `/202611-banzuke/`
-  - `/202611-torikumi/`
-  - `/20261108-yotei/`
+  - `/202701-banzuke/`
+  - `/202701-torikumi/`
+  - `/20270110-yotei/`
   - `/compare/?ids=3842,4227`
   - `/kimarite`
 - 読みもの: `https://blog.osada.us/`
@@ -87,7 +87,7 @@ o-sumo は、大相撲の番付、取組、力士・行司・呼出名鑑を配�
   - `/api/v1/yobidashi/{id}.json`
   - `/api/v1/news.json`
   - `/api/v1/blog.json`
-  - `/api/v1/archive/{YYYYMM}.json`（過去場所の番付・取組。`202603` / `202605` / `202607` / `202609`）
+  - `/api/v1/archive/{YYYYMM}.json`（過去場所の番付・取組。`202603` / `202605` / `202607` / `202609` / `202611`）
 - `/api` と `/api/v1` は x402 のデモ用エンドポイントで、常に HTTP 402 を返します（後述）。
 
 関連ドキュメント:
@@ -128,14 +128,14 @@ Skill 公開:
 `Accept: text/markdown` で取得できます。個別人物ページなど未対応ルートはHTMLを返します。
 
 相撲データ用 MCP は Streamable HTTP（`https://osada.us/mcp`）の読み取り専用サーバーで、`search_rikishi`、
-`get_rikishi_profile`、`get_banzuke`、`get_torikumi`、`list_basho` を提供します。
+`get_rikishi_profile`、`search_officials`、`get_official_profile`、`get_banzuke`、`get_torikumi`、`list_basho` を提供します。
 [クライアント別の導入手順](./mcp/README.md#日本語)で、接続方法と開発者向け設定例を確認できます。
 
 ```bash
 curl -fsS https://osada.us/.well-known/agent-skills/index.json
 curl -fsS https://osada.us/mcp/server-card
 curl -fsS https://osada.us/api/v1/torikumi.json
-curl -i -H 'Accept: text/markdown' https://osada.us/20261108-yotei/
+curl -i -H 'Accept: text/markdown' https://osada.us/20270110-yotei/
 ```
 
 対応ブラウザーでは別途 WebMCP の4ツール（`search_rikishi`、`list_basho`、
@@ -238,10 +238,6 @@ npm run archive:generate
 # 配信フローの検証（本番 URL のルーティング・データ同期）
 npm run verify:delivery-flow
 
-# 自前フォントの不足文字チェック / 再生成
-npm run fonts:check
-npm run fonts:subset
-
 # Claude Code プラグインの検証
 npm run plugin:check
 ```
@@ -328,13 +324,13 @@ python scripts/update_official_profiles_test.py
 
 生成内容と公開前の整合確認は `docs/official-profile-refresh-runbook.md` を参照してください。
 
-九月場所は確定済みで、`app/lib/september2026-data.ts` と `app/lib/september2026-banzuke-data.ts` に不変スナップショットを保持しています。現在の `/api/v1/banzuke.json` と `/api/v1/torikumi.json` は十一月場所を返し、九月場所はアーカイブとして参照できます。過去場所は三月・五月・七月・九月の 4 場所で、`app/lib/{march,may,july,september}2026-*.ts` の不変スナップショットと `/api/v1/archive/{YYYYMM}.json` の両方で参照できます。
+2026年十一月場所は確定済みで、`app/lib/november2026-data.ts` と `app/lib/november2026-banzuke-data.ts` に不変スナップショットを保持しています。現在の `/api/v1/banzuke.json` と `/api/v1/torikumi.json` は2027年一月場所を返し、十一月場所はアーカイブとして参照できます。過去場所は2026年の三月・五月・七月・九月・十一月の 5 場所で、`app/lib/{march,may,july,september,november}2026-*.ts` の不変スナップショットと `/api/v1/archive/{YYYYMM}.json` の両方で参照できます。
 
-場所切替前の確認は `npm run preflight:current-data` で実行します。公式年間日程と公式番付を取得し、現行の番付・取組、archive、ルート、sitemap、workflow の整合性を読み取り専用で検査します。今回の十一月場所切替では `--current-month 202609 --target-month 202611` を使用しました。すべてのゲートが `[OK]` のときだけ `READY`（exit code 0）、公式公開前・取得失敗・不整合がある場合は `BLOCKED`（exit code 1）になります。生成器は実行せず、データ・ルート・sitemap・redirect・workflow は変更しません。
+場所切替前の確認は `npm run preflight:current-data` で実行します。公式年間日程と公式番付を取得し、現行の番付・取組、archive、ルート、sitemap、workflow の整合性を読み取り専用で検査します。例えば十一月場所から一月場所への切替では `--current-month 202611 --target-month 202701` を指定します。すべてのゲートが `[OK]` のときだけ `READY`（exit code 0）、公式公開前・取得失敗・不整合がある場合は `BLOCKED`（exit code 1）になります。生成器は実行せず、データ・ルート・sitemap・redirect・workflow は変更しません。
 
 別の月を確認するときは `npm run preflight:current-data -- --current-month YYYYMM --target-month YYYYMM` のように npm 経由で `--` 以降に引数を渡してください（npm 8.x 以降）。あるいは `python scripts/preflight_current_basho.py --current-month YYYYMM --target-month YYYYMM` を直接呼び出すこともできます。npm script は固定の既定値のままなので、次回以降の切替時は月引数を毎回指定してください。
 
-次の場所への切替では、現行の十一月場所データと九月場所の不変スナップショットを変更せず、`banzuke.json` と `torikumi.json` を新しい場所の確定データへ同時に切り替えます。切替前には、番付・取組・公開JSON・月別ルート・sitemapの整合性を検証します。
+次の場所への切替では、現行の一月場所データの不変スナップショットを作成し、既存の過去場所スナップショットは変更せず、`banzuke.json` と `torikumi.json` を新しい場所の確定データへ同時に切り替えます。切替前には、番付・取組・公開JSON・月別ルート・sitemapの整合性を検証します。
 
 生成・更新対象:
 
@@ -352,7 +348,7 @@ python scripts/update_official_profiles_test.py
 
 過去場所の生成物（`npm run archive:generate`、または `npm run build` 時の `archiveJsonPlugin` が実行）:
 
-- `public/api/v1/archive/{YYYYMM}.json`（`202603` / `202605` / `202607` / `202609` の番付・取組）
+- `public/api/v1/archive/{YYYYMM}.json`（`202603` / `202605` / `202607` / `202609` / `202611` の番付・取組）
 - `app/lib/archive-route-index.generated.ts`（月別ルート解決用の索引。手で編集しない）
 
 主な検証内容:
@@ -425,7 +421,7 @@ GitHub Actions（`.github/workflows/ci.yml`）では PR（`pull_request`）と `
 - Node.js 22 で `npm ci`
 - `npm run typecheck`
 - `npm test`
-- Python 3.12 と `scripts/ci/requirements.txt` を導入し、`python -m unittest` でデータパーサーと CI ヘルパーを検証（`scripts.update_sumo_data_parser_test`、`scripts.ci.validate_torikumi_test`、`scripts.ci.validate_news_test`、`scripts.ci.workflow_summary_test`、`scripts.ci.workflow_config_test`、`scripts.update_news_feed_test`、`scripts.ci.news_state_test`、`scripts.ci.run_data_update_test`、`scripts.ci.data_publish_test`、`scripts.ci.check_data_delivery_test`、`scripts.fonts.check_webfont_coverage_test`）
+- Python 3.12 と `scripts/ci/requirements.txt` を導入し、`python -m unittest` でデータパーサーと CI ヘルパーを検証（`scripts.update_sumo_data_parser_test`、`scripts.ci.validate_torikumi_test`、`scripts.ci.validate_news_test`、`scripts.ci.workflow_summary_test`、`scripts.ci.workflow_config_test`、`scripts.update_news_feed_test`、`scripts.ci.news_state_test`、`scripts.ci.run_data_update_test`、`scripts.ci.data_publish_test`、`scripts.ci.check_data_delivery_test`）
 - `bash scripts/ci/push_realtime_update_test.sh`
 - `npm run blog:generate` と `public/api/v1/blog.json` の差分検査（更新漏れを失敗扱い）
 - `npm run build`
@@ -496,6 +492,8 @@ GitHub Actions（`.github/workflows/ci.yml`）では PR（`pull_request`）と `
 - `app/lib/july2026-banzuke-data.ts`: 七月場所番付不変スナップショット
 - `app/lib/september2026-data.ts`: 九月場所（秋）不変スナップショット
 - `app/lib/september2026-banzuke-data.ts`: 九月場所番付不変スナップショット
+- `app/lib/november2026-data.ts`: 十一月場所（九州）不変スナップショット
+- `app/lib/november2026-banzuke-data.ts`: 十一月場所番付不変スナップショット
 - `app/lib/archive-basho-data.ts`: 過去場所・現行場所の集約データ
 - `app/lib/archive-months.ts` / `app/lib/archive-client.ts`: 過去場所の月キーと `/api/v1/archive/{YYYYMM}.json` の読み込み
 - `app/lib/archive-route-index.generated.ts`: `scripts/build_archive_json.ts` が生成する月別ルート索引（手で編集しない）
