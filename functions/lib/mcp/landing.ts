@@ -2,12 +2,10 @@ import { MCP_SERVER_DESCRIPTION, MCP_SERVER_TITLE } from './server-card';
 
 const endpointUrl = 'https://osada.us/mcp';
 const serverCardUrl = 'https://osada.us/mcp/server-card';
-const installLinks = {
-  cursor: 'https://cursor.com/install-mcp?name=o-sumo&config=eyJ1cmwiOiJodHRwczovL29zYWRhLnVzL21jcCJ9',
-  vscode: 'https://vscode.dev/redirect?url=vscode%3Amcp/install%3F%257B%2522name%2522%253A%2522o-sumo%2522%252C%2522type%2522%253A%2522http%2522%252C%2522url%2522%253A%2522https%253A//osada.us/mcp%2522%257D',
-  claude: 'https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=o-sumo&connectorUrl=https%3A//osada.us/mcp',
-} as const;
-const claudeCodeCommand = 'claude mcp add --transport http o-sumo https://osada.us/mcp';
+const mcpRegistryName = 'us.osada/o-sumo';
+const mcpInstallScriptPath = '/vendor/mcp-install/button.js';
+const mcpInstallRegistryPath = '/vendor/mcp-install/clients.json';
+const mcpInstallLicensePath = '/vendor/mcp-install/LICENSE';
 const landingPaths = { ja: '/mcp', en: '/mcp/en' } as const;
 export type McpLandingLanguage = keyof typeof landingPaths;
 
@@ -33,12 +31,9 @@ const landingCopy = {
     copy: 'URLをコピー',
     copied: 'コピー完了 ✓',
     installTitle: 'ワンクリック追加',
-    installDescription: '対応クライアントに o-sumo MCP サーバーを追加します。',
-    installGroupLabel: 'インストール方法',
-    installCursor: 'Add to Cursor',
-    installVscode: 'Add to VS Code',
-    installClaude: 'Add to Claude',
-    installClaudeCode: 'Claude Code コマンドをコピー',
+    installDescription: '対応クライアントを選んで o-sumo MCP サーバーを追加します（Cursor / VS Code などのディープリンク、CLI コマンド、設定スニペット、Web コネクタ手順）。',
+    installButtonLabel: 'MCP サーバーを追加',
+    installNote: `ボタンは公式 MCP レジストリの <code>${mcpRegistryName}</code> と自前ホストの <code>clients.json</code>（<a href="${mcpInstallLicensePath}">api-commons/mcp-install / Apache 2.0</a>）を参照します。ボタンが動作しない環境では、上の接続 URL または下のクライアント別追加手順をご利用ください。`,
     serverCard: `※ SEP-2127 準拠のサーバーカードは <a href="${serverCardUrl}">${serverCardUrl}</a> で提供されています。`,
     toolsTitle: '公開ツール一覧 (7 Tools)',
     toolsDescription: 'AI アシスタントはこのエンドポイントに接続することで、以下の7つのツールを自動的に呼び出すことができます。',
@@ -98,12 +93,9 @@ const landingCopy = {
     copy: 'Copy URL',
     copied: 'Copied ✓',
     installTitle: 'One-click install',
-    installDescription: 'Add the o-sumo MCP server to a supported client.',
-    installGroupLabel: 'Install options',
-    installCursor: 'Add to Cursor',
-    installVscode: 'Add to VS Code',
-    installClaude: 'Add to Claude',
-    installClaudeCode: 'Copy Claude Code command',
+    installDescription: 'Pick a client to add the o-sumo MCP server (one-click deep links, CLI commands, config snippets, and connector steps).',
+    installButtonLabel: 'Install MCP Server',
+    installNote: `The button resolves <code>${mcpRegistryName}</code> from the official MCP Registry using a self-hosted <code>clients.json</code> (<a href="${mcpInstallLicensePath}">api-commons/mcp-install / Apache 2.0</a>). If the button does not load, use the connection URL above or the manual client instructions below.`,
     serverCard: `The SEP-2127 Server Card is available at <a href="${serverCardUrl}">${serverCardUrl}</a>.`,
     toolsTitle: 'Available tools (7)',
     toolsDescription: 'Once connected, your AI assistant can call these seven tools.',
@@ -145,25 +137,6 @@ const landingCopy = {
   },
 } as const;
 
-function escapeHtmlAttribute(value: string): string {
-  return value.replace(/[&<>"']/g, (char) => {
-    switch (char) {
-      case '&':
-        return '&amp;';
-      case '<':
-        return '&lt;';
-      case '>':
-        return '&gt;';
-      case '"':
-        return '&quot;';
-      case "'":
-        return '&#39;';
-      default:
-        return char;
-    }
-  });
-}
-
 function languageLink(target: McpLandingLanguage, current: McpLandingLanguage): string {
   const label = target === 'ja' ? '日本語' : 'English';
   return `<a href="${landingPaths[target]}" lang="${target}" hreflang="${target}"${target === current ? ' aria-current="page"' : ''}>${label}</a>`;
@@ -195,6 +168,7 @@ export function renderMcpLandingHtml(language: McpLandingLanguage): string {
   <link rel="alternate" hreflang="en" href="${endpointUrl}/en">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;500;600;700;800&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600;8..60,700;8..60,800&display=swap">
+  <script src="${mcpInstallScriptPath}" async></script>
   <script>
     (function () {
       var theme = 'light';
@@ -472,8 +446,7 @@ export function renderMcpLandingHtml(language: McpLandingLanguage): string {
       background: #e6c14f;
     }
 
-    .copy-btn.copied,
-    .install-btn.copied {
+    .copy-btn.copied {
       background: #2e7d32 !important;
       color: #ffffff !important;
     }
@@ -621,42 +594,40 @@ export function renderMcpLandingHtml(language: McpLandingLanguage): string {
       border-color: var(--secondary);
     }
 
-    .install-btn {
+    .mcp-install-mount {
       display: flex;
       align-items: center;
-      justify-content: center;
-      width: 100%;
-      min-width: 0;
-      min-height: 44px;
-      padding: 0.75rem 1rem;
-      font-family: inherit;
-      font-size: 0.9rem;
-      font-weight: 600;
-      line-height: 1.4;
-      text-align: center;
-      white-space: normal;
-      cursor: pointer;
-      text-decoration: none;
-      color: var(--ink);
-      background: var(--surface-container);
-      border: 1px solid var(--border-subtle);
-      transition: background 0.15s ease, border-color 0.15s ease;
-    }
-
-    .install-btn:hover {
-      background: var(--surface-card);
-      border-color: var(--secondary);
-    }
-
-    .install-btn:focus-visible {
-      outline: 2px solid var(--secondary);
-      outline-offset: 2px;
-    }
-
-    .install-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      flex-wrap: wrap;
       gap: 0.75rem;
+      position: relative;
+    }
+
+    mcp-install-button {
+      display: inline-block;
+      max-width: 100%;
+      font-family: 'Source Serif 4', 'Shippori Mincho', serif;
+      --mcp-btn-bg: #1a1a1a;
+      --mcp-btn-bg-hover: #333333;
+      --mcp-btn-color: #ffffff;
+      --mcp-btn-radius: 0;
+      --mcp-btn-pad-y: 0.7rem;
+      --mcp-btn-pad-x: 1.25rem;
+      --mcp-btn-font-size: 0.95rem;
+      --mcp-btn-line-height: 1.4;
+      --mcp-accent: #735c00;
+    }
+
+    [data-theme='dark'] mcp-install-button {
+      --mcp-btn-bg: #fed65b;
+      --mcp-btn-bg-hover: #e6c14f;
+      --mcp-btn-color: #111319;
+      --mcp-accent: #735c00;
+    }
+
+    .install-note {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin: 0;
     }
 
     .mcp-footer {
@@ -677,13 +648,13 @@ export function renderMcpLandingHtml(language: McpLandingLanguage): string {
         justify-content: center;
       }
       .mcp-container {
-        padding: 1.5rem 1rem 3rem;
+        padding: 1.5rem 0.75rem 3rem;
         gap: 2rem;
       }
-      .client-grid {
-        grid-template-columns: 1fr;
+      .mcp-section {
+        padding: 1.25rem 1rem;
       }
-      .install-grid {
+      .client-grid {
         grid-template-columns: 1fr;
       }
     }
@@ -754,12 +725,16 @@ export function renderMcpLandingHtml(language: McpLandingLanguage): string {
       <p class="mcp-section-desc">
         ${t.installDescription}
       </p>
-      <div class="install-grid" role="group" aria-label="${t.installGroupLabel}">
-        <a class="mcp-link-btn install-btn" href="${escapeHtmlAttribute(installLinks.cursor)}" target="_blank" rel="noopener noreferrer">${t.installCursor}</a>
-        <a class="mcp-link-btn install-btn" href="${escapeHtmlAttribute(installLinks.vscode)}" target="_blank" rel="noopener noreferrer">${t.installVscode}</a>
-        <a class="mcp-link-btn install-btn" href="${escapeHtmlAttribute(installLinks.claude)}" target="_blank" rel="noopener noreferrer">${t.installClaude}</a>
-        <button id="claude-code-copy-btn" class="mcp-link-btn install-btn" type="button" onclick="copyClaudeCode()" data-copy-text="${escapeHtmlAttribute(claudeCodeCommand)}" data-copied-label="${t.copied}">${t.installClaudeCode}</button>
+      <div class="mcp-install-mount">
+        <mcp-install-button
+          name="${mcpRegistryName}"
+          registry="${mcpInstallRegistryPath}"
+          label="${t.installButtonLabel}"
+        ></mcp-install-button>
       </div>
+      <p class="mcp-section-desc install-note">
+        ${t.installNote}
+      </p>
     </section>
 
     <!-- 3. 公開ツール一覧（7点） -->
@@ -999,11 +974,6 @@ export function renderMcpLandingHtml(language: McpLandingLanguage): string {
 
     function copyEndpoint() {
       copyText("${endpointUrl}", document.getElementById('copy-btn'), document.getElementById('endpoint-input'));
-    }
-
-    function copyClaudeCode() {
-      var button = document.getElementById('claude-code-copy-btn');
-      copyText(button.dataset.copyText, button, null);
     }
   </script>
 </body>
