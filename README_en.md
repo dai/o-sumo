@@ -386,10 +386,10 @@ Shared helpers under `scripts/ci/`:
 Workflows:
 
 - Daily update: `.github/workflows/daily-data-update.yml`
-  - current trigger: `workflow_dispatch` only (the `schedule` block is removed off-season; see the [cron configuration runbook](./scripts/ci/README.md) for re-enabling it during a basho)
+  - current trigger: `schedule` (JST 13:00, 15:00, 17:00, and 19:00) and `workflow_dispatch` (see the [cron configuration runbook](./scripts/ci/README.md) for removing `schedule` after the basho)
   - updates torikumi schedules only (`--torikumi-only --torikumi-scope schedule --skip-rikishi-fetch --strict-torikumi-fetch`)
 - Realtime results update: `.github/workflows/realtime-torikumi-direct-update.yml`
-  - current trigger: `workflow_dispatch` only (the `schedule` block is removed off-season)
+  - current trigger: `schedule` (every 3 minutes, JST 15:00-18:57) and `workflow_dispatch`
   - updates torikumi results only (`--torikumi-only --torikumi-scope result --skip-rikishi-fetch --strict-torikumi-fetch`)
   - logs: GitHub Actions job summary aggregates step results, commit state, and the run URL
 - News update: `.github/workflows/news-feed-update.yml`
@@ -444,7 +444,7 @@ GitHub Actions (`.github/workflows/ci.yml`) runs the following on pull requests 
 
 - Check the current basho from `bashoName` / `updatedAt` in `public/api/v1/banzuke.json` and `public/api/v1/torikumi.json`. Past basho are kept in the immutable snapshots and `/api/v1/archive/{YYYYMM}.json`, never in the current data.
 - Run `npm run preflight:current-data -- --current-month YYYYMM --target-month YYYYMM` before switching (see [Data Updates](#data-updates)). It is a transition-only safety gate that requires paused workflows, not an in-tournament readiness check. The validator permits only the precise fusen exception and generation preserves old data on partial fetch failure.
-- The schedule and result workflows currently run on manual dispatch only (their `schedule` blocks are removed). The [cron configuration runbook](./scripts/ci/README.md) covers enabling scheduled runs for a basho and removing them afterwards. GitHub Actions runs can be delayed, or skipped.
+- The schedule and result workflows currently run both on cron and on manual dispatch for the January 2027 basho. The [cron configuration runbook](./scripts/ci/README.md) covers enabling scheduled runs for a basho and removing them afterwards. GitHub Actions runs can be delayed, or skipped.
 - After the official torikumi publication, run `gh workflow run daily-data-update.yml -R dai/o-sumo --ref main`, watch the run, then verify the published commit, the JSON on `main`, and production JSON. If both divisions are empty before the official announcement, the run ends without publishing new data.
 - Verify publication with the published commit and the production `updatedAt` in `https://osada.us/api/v1/torikumi.json`, not only with the workflow summary.
 - Manual runs can be started with `gh workflow run daily-data-update.yml -R dai/o-sumo --ref main`, `gh workflow run realtime-torikumi-direct-update.yml -R dai/o-sumo --ref main`, or `gh workflow run news-feed-update.yml -R dai/o-sumo --ref main`.

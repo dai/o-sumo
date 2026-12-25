@@ -130,12 +130,12 @@ npx wrangler pages deploy dist --project-name o-sumo --branch main
 ### データ更新
 
 - Workflow: `.github/workflows/daily-data-update.yml`
-- 現在のトリガー: `workflow_dispatch`（手動実行）。`schedule` は場所外のため削除済みで、場所中に追加する手順は `scripts/ci/README.md` を参照
+- 現在のトリガー: `schedule`（JST 13:00・15:00・17:00・19:00）と `workflow_dispatch`（手動実行）。場所終了後に `schedule` を削除する手順は `scripts/ci/README.md` を参照
 - 更新対象: 取組予定のみ（`--torikumi-only --torikumi-scope schedule --skip-rikishi-fetch --strict-torikumi-fetch`）
 - 共通の `data-update.yml` が差分を検証し、`main` へ直接公開
 
 - Workflow: `.github/workflows/realtime-torikumi-direct-update.yml`
-- 現在のトリガー: `workflow_dispatch`（手動実行）。`schedule` は場所外のため削除済み
+- 現在のトリガー: `schedule`（JST 15:00〜18:57 の3分間隔）と `workflow_dispatch`（手動実行）
 - 更新対象: 取組結果のみ（`--torikumi-only --torikumi-scope result --skip-rikishi-fetch --strict-torikumi-fetch`）
 - 変更がある場合は検証後に `main` へ直接 push。競合時は rebase を中止して手動再実行
 - 実行ログへ `github.event.schedule` / JST現在時刻 / `resultUpdatedAt` / `scheduleUpdatedAt` を出力

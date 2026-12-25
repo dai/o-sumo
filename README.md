@@ -381,11 +381,11 @@ GitHub Actions では取組予定、取組結果、ニュースを別々に取�
 ワークフロー一覧:
 
 - 日次更新: `.github/workflows/daily-data-update.yml`
-  - 現在のトリガー: `workflow_dispatch`（手動実行のみ。`schedule` は場所外のため削除済み。場所中に追加する手順は[場所ごとの cron 設定手順](./scripts/ci/README.md)を参照）
+  - 現在のトリガー: `schedule`（JST 13:00・15:00・17:00・19:00）と `workflow_dispatch`（手動実行）。場所終了後に `schedule` を削除する手順は[場所ごとの cron 設定手順](./scripts/ci/README.md)を参照
   - 実行内容: 取組予定のみ更新（`--torikumi-only --torikumi-scope schedule --skip-rikishi-fetch --strict-torikumi-fetch`）
   - 手動実行: GitHub Actions の `Run workflow` または `gh workflow run daily-data-update.yml -R dai/o-sumo --ref main`
 - 結果更新: `.github/workflows/realtime-torikumi-direct-update.yml`
-  - 現在のトリガー: `workflow_dispatch`（手動実行のみ。`schedule` は場所外のため削除済み）
+  - 現在のトリガー: `schedule`（JST 15:00〜18:57 の3分間隔）と `workflow_dispatch`（手動実行）
   - 実行内容: 取組結果のみ更新（`--torikumi-only --torikumi-scope result --skip-rikishi-fetch --strict-torikumi-fetch`）
   - 手動実行: GitHub Actions の `Run workflow` または `gh workflow run realtime-torikumi-direct-update.yml -R dai/o-sumo --ref main`
   - ログ: GitHub Actions の Job Summary に step result / committed / event / run URL を集約
@@ -441,7 +441,7 @@ GitHub Actions（`.github/workflows/ci.yml`）では PR（`pull_request`）と `
 
 - 現行の current API は `public/api/v1/banzuke.json` と `public/api/v1/torikumi.json` の `bashoName` / `updatedAt` で確認します。過去の場所は不変スナップショットと `/api/v1/archive/{YYYYMM}.json` で保持し、current データには含めません。
 - 場所切替前の確認は `npm run preflight:current-data -- --current-month YYYYMM --target-month YYYYMM` で行います（詳細は[データ更新](#データ更新)）。workflow 停止中に行う場所切替専用の安全 gate で、場所中の readiness check ではありません。`不戦` は validator の限定的例外で、取得の部分失敗時は旧データを保持します。
-- 取組予定・結果のワークフローは現在、手動実行のみです（`schedule` は削除済み）。場所中に定期実行を有効にする手順と、終了後に削除する手順は[場所ごとの cron 設定手順](./scripts/ci/README.md)にあります。GitHub Actions の実行が遅れたり、スキップされたりする場合があります。
+- 取組予定・結果のワークフローは現在、2027年一月場所のため定期実行と手動実行の両方が有効です。場所中に定期実行を有効にする手順と、終了後に削除する手順は[場所ごとの cron 設定手順](./scripts/ci/README.md)にあります。GitHub Actions の実行が遅れたり、スキップされたりする場合があります。
 - 公式取組発表後は `gh workflow run daily-data-update.yml -R dai/o-sumo --ref main` を手動実行し、実行結果、公開コミット、`main` の JSON、本番 JSON を順に確認します。公式発表前に両部門が空の場合は、公開データを更新せずに終了します。
 - 公開確認はワークフローのサマリーだけでなく、公開コミットと本番反映（`https://osada.us/api/v1/torikumi.json` の `updatedAt`）で行います。
 - CLI では `gh workflow run daily-data-update.yml -R dai/o-sumo --ref main` / `gh workflow run realtime-torikumi-direct-update.yml -R dai/o-sumo --ref main` / `gh workflow run news-feed-update.yml -R dai/o-sumo --ref main` を使えます。

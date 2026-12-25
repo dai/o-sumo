@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Resumed cron for `daily-data-update.yml` (JST 13/15/17/19) and `realtime-torikumi-direct-update.yml` (every 3 minutes, JST 15:00-18:57) for the January 2027 basho (no API schema changes)
 - `nameHistory` on gyoji and yobidashi profiles is an optional field included only when the official profile lists a name history row, and profile pages and SEO output now show it only with two or more entries (a single name is hidden). Yobidashi history appears on regeneration after the official site publishes it
 - Consolidated AI Search into the website chat bubble, removing the header search and public semantic MCP discovery entry. Chat answers can show links to retrieved pages. The five read-only Tatezuna tools and public JSON APIs are unchanged.
 
