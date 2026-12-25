@@ -33,6 +33,9 @@ const landingCopy = {
     installTitle: 'ワンクリック追加',
     installDescription: '対応クライアントを選んで o-sumo MCP サーバーを追加します（Cursor / VS Code などのディープリンク、CLI コマンド、設定スニペット、Web コネクタ手順）。',
     installButtonLabel: 'MCP サーバーを追加',
+    installPanelTitle: 'クライアントを選択',
+    installCloseLabel: '閉じる',
+    installManualLabel: '手動設定手順へ ↓',
     installNote: `ボタンは公式 MCP レジストリの <code>${mcpRegistryName}</code> と自前ホストの <code>clients.json</code>（<a href="${mcpInstallLicensePath}">api-commons/mcp-install / Apache 2.0</a>）を参照します。ボタンが動作しない環境では、上の接続 URL または下のクライアント別追加手順をご利用ください。`,
     serverCard: `※ SEP-2127 準拠のサーバーカードは <a href="${serverCardUrl}">${serverCardUrl}</a> で提供されています。`,
     toolsTitle: '公開ツール一覧 (7 Tools)',
@@ -95,6 +98,9 @@ const landingCopy = {
     installTitle: 'One-click install',
     installDescription: 'Pick a client to add the o-sumo MCP server (one-click deep links, CLI commands, config snippets, and connector steps).',
     installButtonLabel: 'Install MCP Server',
+    installPanelTitle: 'Choose a client',
+    installCloseLabel: 'Close',
+    installManualLabel: 'Manual setup ↓',
     installNote: `The button resolves <code>${mcpRegistryName}</code> from the official MCP Registry using a self-hosted <code>clients.json</code> (<a href="${mcpInstallLicensePath}">api-commons/mcp-install / Apache 2.0</a>). If the button does not load, use the connection URL above or the manual client instructions below.`,
     serverCard: `The SEP-2127 Server Card is available at <a href="${serverCardUrl}">${serverCardUrl}</a>.`,
     toolsTitle: 'Available tools (7)',
@@ -358,6 +364,7 @@ export function renderMcpLandingHtml(language: McpLandingLanguage): string {
       display: flex;
       flex-direction: column;
       gap: 1.25rem;
+      scroll-margin-top: 1rem;
     }
 
     .mcp-section-title {
@@ -730,6 +737,10 @@ export function renderMcpLandingHtml(language: McpLandingLanguage): string {
           name="${mcpRegistryName}"
           registry="${mcpInstallRegistryPath}"
           label="${t.installButtonLabel}"
+          panel-title="${t.installPanelTitle}"
+          close-label="${t.installCloseLabel}"
+          manual-href="#setup"
+          manual-label="${t.installManualLabel}"
         ></mcp-install-button>
       </div>
       <p class="mcp-section-desc install-note">
@@ -832,7 +843,7 @@ export function renderMcpLandingHtml(language: McpLandingLanguage): string {
     </section>
 
     <!-- 4. クライアント別追加手順 -->
-    <section class="mcp-section">
+    <section id="setup" class="mcp-section">
       <h2 class="mcp-section-title">${t.setupTitle}</h2>
       <p class="mcp-section-desc">
         ${t.setup}
