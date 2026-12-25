@@ -527,6 +527,9 @@ describe('MCP Server Card (SEP-2127)', () => {
         heading: 'ワンクリック追加',
         description: '対応クライアントを選んで o-sumo MCP サーバーを追加します',
         label: 'MCP サーバーを追加',
+        panelTitle: 'クライアントを選択',
+        closeLabel: '閉じる',
+        manualLabel: '手動設定手順へ ↓',
       },
       {
         path: '/mcp/en',
@@ -534,6 +537,9 @@ describe('MCP Server Card (SEP-2127)', () => {
         heading: 'One-click install',
         description: 'Pick a client to add the o-sumo MCP server',
         label: 'Install MCP Server',
+        panelTitle: 'Choose a client',
+        closeLabel: 'Close',
+        manualLabel: 'Manual setup ↓',
       },
     ];
 
@@ -565,8 +571,13 @@ describe('MCP Server Card (SEP-2127)', () => {
       expect(button?.getAttribute('name')).toBe('us.osada/o-sumo');
       expect(button?.getAttribute('registry')).toBe('/vendor/mcp-install/clients.json');
       expect(button?.getAttribute('label')).toBe(testCase.label);
+      expect(button?.getAttribute('panel-title')).toBe(testCase.panelTitle);
+      expect(button?.getAttribute('close-label')).toBe(testCase.closeLabel);
+      expect(button?.getAttribute('manual-href')).toBe('#setup');
+      expect(button?.getAttribute('manual-label')).toBe(testCase.manualLabel);
       expect(button?.getAttribute('config')).toBeNull();
       expect(button?.getAttribute('server')).toBeNull();
+      expect(doc.querySelector('#setup')).not.toBeNull();
 
       expect(doc.querySelector('a[href="/vendor/mcp-install/LICENSE"]')).not.toBeNull();
       expect(html).toContain('>' + testCase.heading + '</h2>');
