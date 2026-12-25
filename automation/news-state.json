@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "latestGood": {
-    "updatedAt": "2026-12-24T10:12:50.772573+00:00",
+    "updatedAt": "2026-12-25T00:29:38.857308+00:00",
     "sources": [
       {
         "id": "sumo-association",
@@ -18,6 +18,24 @@
     ],
     "items": [
       {
+        "id": "dmenu-docomo-sponichi-spngoo-20261225-0087",
+        "title": "【大相撲】大の里　稽古を再開　初場所で自身初の3場所連続優勝へ　来年1・10初日",
+        "url": "https://topics.smt.docomo.ne.jp/article/sponichi/sports/sponichi-spngoo-20261225-0087",
+        "publishedAt": "2026-12-25",
+        "publishedAtRaw": "スポニチアネックス　12月25日 5時30分",
+        "sourceId": "dmenu-docomo",
+        "sourceLabel": "dmenuスポーツ"
+      },
+      {
+        "id": "dmenu-docomo-f-bt-tp1-261225-202612240001637",
+        "title": "【日刊スポーツ大相撲大賞】朝乃山が「カムバック賞」初場所再入幕→53勝で来年初場所は関脇",
+        "url": "https://topics.smt.docomo.ne.jp/article/nikkansports/sports/f-bt-tp1-261225-202612240001637",
+        "publishedAt": "2026-12-25",
+        "publishedAtRaw": "日刊スポーツ　12月25日 5時00分",
+        "sourceId": "dmenu-docomo",
+        "sourceLabel": "dmenuスポーツ"
+      },
+      {
         "id": "sumo-association-771",
         "title": "「大相撲展」開催に関するお知らせ",
         "url": "https://www.sumo.or.jp/IrohaKyokaiInformation/detail?id=771",
@@ -27,47 +45,29 @@
         "sourceLabel": "日本相撲協会"
       },
       {
-        "id": "dmenu-docomo-f-bt-tp1-261224-202612240001869",
-        "title": "またも行司の不祥事…仮払金をボートレースに使い込む　昨年は2000万円超着服で懲戒解雇",
-        "url": "https://topics.smt.docomo.ne.jp/article/nikkansports/sports/f-bt-tp1-261224-202612240001869",
+        "id": "dmenu-docomo-tvasahinews-000557742",
+        "title": "日本相撲協会が詐欺行為の行司を懲戒解雇　退職金は全額支給なし　臨時理事会で決定",
+        "url": "https://topics.smt.docomo.ne.jp/article/tvasahinews/sports/tvasahinews-000557742",
         "publishedAt": "2026-12-24",
-        "publishedAtRaw": "日刊スポーツ　12月24日 18時57分",
+        "publishedAtRaw": "テレ朝NEWS　12月24日 20時20分",
         "sourceId": "dmenu-docomo",
         "sourceLabel": "dmenuスポーツ"
       },
       {
-        "id": "dmenu-docomo-f-bt-tp1-261224-202612240001814",
-        "title": "広報部長の藤島親方「とんでもない話」55万円詐取の行司を懲戒解雇　協会関係者は依存症に言及",
-        "url": "https://topics.smt.docomo.ne.jp/article/nikkansports/sports/f-bt-tp1-261224-202612240001814",
+        "id": "dmenu-docomo-kyodo_nor-2026122401001919",
+        "title": "幕下以下の行司を懲戒解雇　55万円詐取、相撲協会",
+        "url": "https://topics.smt.docomo.ne.jp/article/kyodo_nor/sports/kyodo_nor-2026122401001919",
         "publishedAt": "2026-12-24",
-        "publishedAtRaw": "日刊スポーツ　12月24日 18時50分",
+        "publishedAtRaw": "共同通信　12月24日 20時11分",
         "sourceId": "dmenu-docomo",
         "sourceLabel": "dmenuスポーツ"
       },
       {
-        "id": "dmenu-docomo-sankei-_sports_sumo_DYMMXDY2HNN5BC5JNVBGRK5ZBY",
-        "title": "55万円詐取、競艇に使い込んだ行司を懲戒解雇　日本相撲協会「あるまじき行為」",
-        "url": "https://topics.smt.docomo.ne.jp/article/sankei/sports/sankei-_sports_sumo_DYMMXDY2HNN5BC5JNVBGRK5ZBY",
+        "id": "dmenu-docomo-jiji-2026122401107",
+        "title": "幕下以下の行司を懲戒解雇＝５５万円詐取、ギャンブルに―相撲協会",
+        "url": "https://topics.smt.docomo.ne.jp/article/jiji/sports/jiji-2026122401107",
         "publishedAt": "2026-12-24",
-        "publishedAtRaw": "産経ニュース　12月24日 18時42分",
-        "sourceId": "dmenu-docomo",
-        "sourceLabel": "dmenuスポーツ"
-      },
-      {
-        "id": "dmenu-docomo-kyodo_nor-2026122401001721",
-        "title": "八角理事長「寂しいね」　元琴ケ梅死去に角界悲しみ",
-        "url": "https://topics.smt.docomo.ne.jp/article/kyodo_nor/sports/kyodo_nor-2026122401001721",
-        "publishedAt": "2026-12-24",
-        "publishedAtRaw": "共同通信　12月24日 18時33分",
-        "sourceId": "dmenu-docomo",
-        "sourceLabel": "dmenuスポーツ"
-      },
-      {
-        "id": "dmenu-docomo-sponichi-spngoo-20261224-0313",
-        "title": "来年6・18から3日間「大相撲展」開催発表　両国国技館で3万点の中から「できる限りのものを」",
-        "url": "https://topics.smt.docomo.ne.jp/article/sponichi/sports/sponichi-spngoo-20261224-0313",
-        "publishedAt": "2026-12-24",
-        "publishedAtRaw": "スポニチアネックス　12月24日 18時16分",
+        "publishedAtRaw": "時事通信　12月24日 19時57分",
         "sourceId": "dmenu-docomo",
         "sourceLabel": "dmenuスポーツ"
       },
@@ -92,8 +92,8 @@
     ],
     "lastFailureStreak": 0
   },
-  "lastAttemptAt": "2026-12-24T10:12:50.781460+00:00",
-  "lastSuccessAt": "2026-12-24T10:12:50.772573+00:00",
+  "lastAttemptAt": "2026-12-25T00:29:38.867326+00:00",
+  "lastSuccessAt": "2026-12-25T00:29:38.857308+00:00",
   "consecutiveFailures": 0,
   "processedRuns": {
     "35048162526": {
@@ -1403,9 +1403,13 @@
     "51563086650": {
       "attemptedAt": "2026-12-24T10:12:50.781460+00:00",
       "outcome": "success"
+    },
+    "51694175102": {
+      "attemptedAt": "2026-12-25T00:29:38.867326+00:00",
+      "outcome": "success"
     }
   },
-  "lastRunId": "51563086650",
+  "lastRunId": "51694175102",
   "lastPublishedDate": "2026-12-24",
   "lastPublishedSha": "c3cffea5b93cc36015db6da830e2bd8990a6183d",
   "initializedAt": "2026-09-16T02:29:25.410449+00:00"
