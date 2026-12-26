@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "latestGood": {
-    "updatedAt": "2026-12-26T00:29:38.177005+00:00",
+    "updatedAt": "2026-12-26T10:11:28.691296+00:00",
     "sources": [
       {
         "id": "sumo-association",
@@ -18,47 +18,47 @@
     ],
     "items": [
       {
+        "id": "dmenu-docomo-chuspo-1358741",
+        "title": "もう1回初心に帰ろう…獅司、2度目の手術を受け挑む初場所へ高まる気持ち「自分の相撲を取りたい」【大相撲】",
+        "url": "https://topics.smt.docomo.ne.jp/article/chuspo/sports/chuspo-1358741",
+        "publishedAt": "2026-12-26",
+        "publishedAtRaw": "中日スポーツ　12月26日 17時34分",
+        "sourceId": "dmenu-docomo",
+        "sourceLabel": "dmenuスポーツ"
+      },
+      {
+        "id": "dmenu-docomo-kyodo_nor-2026122601000547",
+        "title": "躍進の藤ノ川「いい1年」　新十両の弟、大碇に助言も",
+        "url": "https://topics.smt.docomo.ne.jp/article/kyodo_nor/sports/kyodo_nor-2026122601000547",
+        "publishedAt": "2026-12-26",
+        "publishedAtRaw": "共同通信　12月26日 15時39分",
+        "sourceId": "dmenu-docomo",
+        "sourceLabel": "dmenuスポーツ"
+      },
+      {
+        "id": "dmenu-docomo-hochi-20261226-OHT1T51084",
+        "title": "３６歳・高安、来年は「期待に応えたい」　膝などのけがで冬巡業休場も状態は上向き",
+        "url": "https://topics.smt.docomo.ne.jp/article/hochi/sports/hochi-20261226-OHT1T51084",
+        "publishedAt": "2026-12-26",
+        "publishedAtRaw": "スポーツ報知　12月26日 13時40分",
+        "sourceId": "dmenu-docomo",
+        "sourceLabel": "dmenuスポーツ"
+      },
+      {
+        "id": "dmenu-docomo-ans-769345",
+        "title": "「総理少し戸惑っている」　改めて判明した大の里の“手”に衝撃「ホントに大きい…」高市首相と対面",
+        "url": "https://topics.smt.docomo.ne.jp/article/ans/sports/ans-769345",
+        "publishedAt": "2026-12-26",
+        "publishedAtRaw": "THE ANSWER　12月26日 9時19分",
+        "sourceId": "dmenu-docomo",
+        "sourceLabel": "dmenuスポーツ"
+      },
+      {
         "id": "dmenu-docomo-tbs-3183601",
         "title": "【大相撲】鼻血滲ませた千秋楽　熱海富士、年間61勝と飛躍も大関に届かず「まだ全部足りない」見えた後半戦の課題",
         "url": "https://topics.smt.docomo.ne.jp/article/tbs/sports/tbs-3183601",
         "publishedAt": "2026-12-26",
         "publishedAtRaw": "TBS NEWS DIG　12月26日 6時30分",
-        "sourceId": "dmenu-docomo",
-        "sourceLabel": "dmenuスポーツ"
-      },
-      {
-        "id": "dmenu-docomo-tokyosports-414481",
-        "title": "【大相撲】炎鵬が明かす壮絶なリハビリ生活「今だから言いますけど…めちゃくちゃウソついてた」",
-        "url": "https://topics.smt.docomo.ne.jp/article/tokyosports/sports/tokyosports-414481",
-        "publishedAt": "2026-12-26",
-        "publishedAtRaw": "東スポWEB　12月26日 6時00分",
-        "sourceId": "dmenu-docomo",
-        "sourceLabel": "dmenuスポーツ"
-      },
-      {
-        "id": "dmenu-docomo-sponichi-spngoo-20261226-0054",
-        "title": "豊昇龍　3日ぶり稽古「問題ない」　勝負の初場所へ「年明けから出稽古に行くかなと」",
-        "url": "https://topics.smt.docomo.ne.jp/article/sponichi/sports/sponichi-spngoo-20261226-0054",
-        "publishedAt": "2026-12-26",
-        "publishedAtRaw": "スポニチアネックス　12月26日 4時00分",
-        "sourceId": "dmenu-docomo",
-        "sourceLabel": "dmenuスポーツ"
-      },
-      {
-        "id": "dmenu-docomo-chuspo-1358451",
-        "title": "【大相撲】横綱豊昇龍、3日ぶりに稽古再開　番付発表後初めて相撲取りコンディションに問題なし「年明けから出稽古に行こうかなと」",
-        "url": "https://topics.smt.docomo.ne.jp/article/chuspo/sports/chuspo-1358451",
-        "publishedAt": "2026-12-25",
-        "publishedAtRaw": "中日スポーツ　12月25日 21時23分",
-        "sourceId": "dmenu-docomo",
-        "sourceLabel": "dmenuスポーツ"
-      },
-      {
-        "id": "dmenu-docomo-sanspo-_sports_sumo_7D5HIPWASJKN5MNZ2ND3FBKIHE",
-        "title": "横綱豊昇龍、相撲を取る稽古再開　金星配給の藤島部屋に初出稽古へ「絶対、行く」",
-        "url": "https://topics.smt.docomo.ne.jp/article/sanspo/sports/sanspo-_sports_sumo_7D5HIPWASJKN5MNZ2ND3FBKIHE",
-        "publishedAt": "2026-12-25",
-        "publishedAtRaw": "SANSPO　12月25日 17時25分",
         "sourceId": "dmenu-docomo",
         "sourceLabel": "dmenuスポーツ"
       },
@@ -92,8 +92,8 @@
     ],
     "lastFailureStreak": 0
   },
-  "lastAttemptAt": "2026-12-26T00:29:38.186676+00:00",
-  "lastSuccessAt": "2026-12-26T00:29:38.177005+00:00",
+  "lastAttemptAt": "2026-12-26T10:11:28.701035+00:00",
+  "lastSuccessAt": "2026-12-26T10:11:28.691296+00:00",
   "consecutiveFailures": 0,
   "processedRuns": {
     "35048162526": {
@@ -1415,9 +1415,13 @@
     "51870969424": {
       "attemptedAt": "2026-12-26T00:29:38.186676+00:00",
       "outcome": "success"
+    },
+    "51932860600": {
+      "attemptedAt": "2026-12-26T10:11:28.701035+00:00",
+      "outcome": "success"
     }
   },
-  "lastRunId": "51870969424",
+  "lastRunId": "51932860600",
   "lastPublishedDate": "2026-12-25",
   "lastPublishedSha": "8318a79bf298a36648d4917cb72859d2bd8c2db5",
   "initializedAt": "2026-09-16T02:29:25.410449+00:00"
