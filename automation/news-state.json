@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "latestGood": {
-    "updatedAt": "2026-12-27T00:31:55.771119+00:00",
+    "updatedAt": "2026-12-27T10:11:24.438892+00:00",
     "sources": [
       {
         "id": "sumo-association",
@@ -18,47 +18,47 @@
     ],
     "items": [
       {
-        "id": "dmenu-docomo-f-bt-tp1-261227-202612260002021",
-        "title": "元横綱貴乃花、極寒の地で白いひげに眼鏡、黒のコートでダンディーな装い「いい顔してるよ！！」",
-        "url": "https://topics.smt.docomo.ne.jp/article/nikkansports/sports/f-bt-tp1-261227-202612260002021",
+        "id": "dmenu-docomo-kyodo_nor-2026122701000437",
+        "title": "八角理事長、涙の弔辞　元琴ケ梅、葬儀で最後の別れ",
+        "url": "https://topics.smt.docomo.ne.jp/article/kyodo_nor/sports/kyodo_nor-2026122701000437",
         "publishedAt": "2026-12-27",
-        "publishedAtRaw": "日刊スポーツ　12月27日 5時55分",
+        "publishedAtRaw": "共同通信　12月27日 18時36分",
         "sourceId": "dmenu-docomo",
         "sourceLabel": "dmenuスポーツ"
       },
       {
-        "id": "dmenu-docomo-sponichi-spngoo-20261227-0108",
-        "title": "元関脇・琴ケ梅の通夜　200人がしのぶ　「花のサンパチ組」八角理事長ら参列",
-        "url": "https://topics.smt.docomo.ne.jp/article/sponichi/sports/sponichi-spngoo-20261227-0108",
+        "id": "dmenu-docomo-kyodo_nor-2026122701000462",
+        "title": "大の里「来年はいい思いを」　師匠とともにトークショー",
+        "url": "https://topics.smt.docomo.ne.jp/article/kyodo_nor/sports/kyodo_nor-2026122701000462",
         "publishedAt": "2026-12-27",
-        "publishedAtRaw": "スポニチアネックス　12月27日 5時10分",
+        "publishedAtRaw": "共同通信　12月27日 17時35分",
         "sourceId": "dmenu-docomo",
         "sourceLabel": "dmenuスポーツ"
       },
       {
-        "id": "dmenu-docomo-thedigestweb-124498",
-        "title": "「ホントいい顔してます」元横綱・貴乃花氏の“ダンディーすぎる最新ショット”に反響続々 「絵になります」「ヒゲが渋い」",
-        "url": "https://topics.smt.docomo.ne.jp/article/thedigestweb/sports/thedigestweb-124498",
+        "id": "dmenu-docomo-sponichi-spngoo-20261227-0280",
+        "title": "大碇　「自分の方が上の番付に」　新十両パーティーで兄の藤ノ川とやりあう",
+        "url": "https://topics.smt.docomo.ne.jp/article/sponichi/sports/sponichi-spngoo-20261227-0280",
         "publishedAt": "2026-12-27",
-        "publishedAtRaw": "THE DIGEST　12月27日 4時23分",
+        "publishedAtRaw": "スポニチアネックス　12月27日 17時16分",
         "sourceId": "dmenu-docomo",
         "sourceLabel": "dmenuスポーツ"
       },
       {
-        "id": "dmenu-docomo-20261226111",
-        "title": "元琴ケ梅さん通夜に参列の阿炎、先代師匠の寺尾さんと親友だった恩人悼む「師匠が亡くなってからも怒ってくれました」【大相撲】",
-        "url": "https://topics.smt.docomo.ne.jp/article/dailysports/sports/20261226111",
-        "publishedAt": "2026-12-26",
-        "publishedAtRaw": "デイリースポーツ　12月26日 21時21分",
+        "id": "dmenu-docomo-sponichi-spngoo-20261227-0210",
+        "title": "「花のサンパチ組」八角理事長が涙の弔辞「本当に悔しいです…」　元関脇・琴ケ梅の北山聡さん葬儀・告別式",
+        "url": "https://topics.smt.docomo.ne.jp/article/sponichi/sports/sponichi-spngoo-20261227-0210",
+        "publishedAt": "2026-12-27",
+        "publishedAtRaw": "スポニチアネックス　12月27日 15時05分",
         "sourceId": "dmenu-docomo",
         "sourceLabel": "dmenuスポーツ"
       },
       {
-        "id": "dmenu-docomo-kyodo_nor-2026122601000846",
-        "title": "元琴ケ梅を八角理事長らしのぶ　兄弟子・元琴風「順番が逆だよ」",
-        "url": "https://topics.smt.docomo.ne.jp/article/kyodo_nor/sports/kyodo_nor-2026122601000846",
-        "publishedAt": "2026-12-26",
-        "publishedAtRaw": "共同通信　12月26日 20時49分",
+        "id": "dmenu-docomo-hochi-20261227-OHT1T51128",
+        "title": "元関脇・琴ケ梅さん告別式　約１５０人が最後の別れ　佐渡ケ嶽親方「私の目標だった」　大関・琴桜「残念な気持ちでいっぱい」",
+        "url": "https://topics.smt.docomo.ne.jp/article/hochi/sports/hochi-20261227-OHT1T51128",
+        "publishedAt": "2026-12-27",
+        "publishedAtRaw": "スポーツ報知　12月27日 14時21分",
         "sourceId": "dmenu-docomo",
         "sourceLabel": "dmenuスポーツ"
       },
@@ -92,8 +92,8 @@
     ],
     "lastFailureStreak": 0
   },
-  "lastAttemptAt": "2026-12-27T00:31:55.782545+00:00",
-  "lastSuccessAt": "2026-12-27T00:31:55.771119+00:00",
+  "lastAttemptAt": "2026-12-27T10:11:24.450712+00:00",
+  "lastSuccessAt": "2026-12-27T10:11:24.438892+00:00",
   "consecutiveFailures": 0,
   "processedRuns": {
     "35048162526": {
@@ -1423,9 +1423,13 @@
     "52031915458": {
       "attemptedAt": "2026-12-27T00:31:55.782545+00:00",
       "outcome": "success"
+    },
+    "52092980410": {
+      "attemptedAt": "2026-12-27T10:11:24.450712+00:00",
+      "outcome": "success"
     }
   },
-  "lastRunId": "52031915458",
+  "lastRunId": "52092980410",
   "lastPublishedDate": "2026-12-26",
   "lastPublishedSha": "3de594d28d73aea7d48d99a13565ab107e4c8aa1",
   "initializedAt": "2026-09-16T02:29:25.410449+00:00"
