@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "latestGood": {
-    "updatedAt": "2026-12-26T10:11:28.691296+00:00",
+    "updatedAt": "2026-12-27T00:31:55.771119+00:00",
     "sources": [
       {
         "id": "sumo-association",
@@ -18,47 +18,47 @@
     ],
     "items": [
       {
-        "id": "dmenu-docomo-chuspo-1358741",
-        "title": "もう1回初心に帰ろう…獅司、2度目の手術を受け挑む初場所へ高まる気持ち「自分の相撲を取りたい」【大相撲】",
-        "url": "https://topics.smt.docomo.ne.jp/article/chuspo/sports/chuspo-1358741",
-        "publishedAt": "2026-12-26",
-        "publishedAtRaw": "中日スポーツ　12月26日 17時34分",
+        "id": "dmenu-docomo-f-bt-tp1-261227-202612260002021",
+        "title": "元横綱貴乃花、極寒の地で白いひげに眼鏡、黒のコートでダンディーな装い「いい顔してるよ！！」",
+        "url": "https://topics.smt.docomo.ne.jp/article/nikkansports/sports/f-bt-tp1-261227-202612260002021",
+        "publishedAt": "2026-12-27",
+        "publishedAtRaw": "日刊スポーツ　12月27日 5時55分",
         "sourceId": "dmenu-docomo",
         "sourceLabel": "dmenuスポーツ"
       },
       {
-        "id": "dmenu-docomo-kyodo_nor-2026122601000547",
-        "title": "躍進の藤ノ川「いい1年」　新十両の弟、大碇に助言も",
-        "url": "https://topics.smt.docomo.ne.jp/article/kyodo_nor/sports/kyodo_nor-2026122601000547",
-        "publishedAt": "2026-12-26",
-        "publishedAtRaw": "共同通信　12月26日 15時39分",
+        "id": "dmenu-docomo-sponichi-spngoo-20261227-0108",
+        "title": "元関脇・琴ケ梅の通夜　200人がしのぶ　「花のサンパチ組」八角理事長ら参列",
+        "url": "https://topics.smt.docomo.ne.jp/article/sponichi/sports/sponichi-spngoo-20261227-0108",
+        "publishedAt": "2026-12-27",
+        "publishedAtRaw": "スポニチアネックス　12月27日 5時10分",
         "sourceId": "dmenu-docomo",
         "sourceLabel": "dmenuスポーツ"
       },
       {
-        "id": "dmenu-docomo-hochi-20261226-OHT1T51084",
-        "title": "３６歳・高安、来年は「期待に応えたい」　膝などのけがで冬巡業休場も状態は上向き",
-        "url": "https://topics.smt.docomo.ne.jp/article/hochi/sports/hochi-20261226-OHT1T51084",
-        "publishedAt": "2026-12-26",
-        "publishedAtRaw": "スポーツ報知　12月26日 13時40分",
+        "id": "dmenu-docomo-thedigestweb-124498",
+        "title": "「ホントいい顔してます」元横綱・貴乃花氏の“ダンディーすぎる最新ショット”に反響続々 「絵になります」「ヒゲが渋い」",
+        "url": "https://topics.smt.docomo.ne.jp/article/thedigestweb/sports/thedigestweb-124498",
+        "publishedAt": "2026-12-27",
+        "publishedAtRaw": "THE DIGEST　12月27日 4時23分",
         "sourceId": "dmenu-docomo",
         "sourceLabel": "dmenuスポーツ"
       },
       {
-        "id": "dmenu-docomo-ans-769345",
-        "title": "「総理少し戸惑っている」　改めて判明した大の里の“手”に衝撃「ホントに大きい…」高市首相と対面",
-        "url": "https://topics.smt.docomo.ne.jp/article/ans/sports/ans-769345",
+        "id": "dmenu-docomo-20261226111",
+        "title": "元琴ケ梅さん通夜に参列の阿炎、先代師匠の寺尾さんと親友だった恩人悼む「師匠が亡くなってからも怒ってくれました」【大相撲】",
+        "url": "https://topics.smt.docomo.ne.jp/article/dailysports/sports/20261226111",
         "publishedAt": "2026-12-26",
-        "publishedAtRaw": "THE ANSWER　12月26日 9時19分",
+        "publishedAtRaw": "デイリースポーツ　12月26日 21時21分",
         "sourceId": "dmenu-docomo",
         "sourceLabel": "dmenuスポーツ"
       },
       {
-        "id": "dmenu-docomo-tbs-3183601",
-        "title": "【大相撲】鼻血滲ませた千秋楽　熱海富士、年間61勝と飛躍も大関に届かず「まだ全部足りない」見えた後半戦の課題",
-        "url": "https://topics.smt.docomo.ne.jp/article/tbs/sports/tbs-3183601",
+        "id": "dmenu-docomo-kyodo_nor-2026122601000846",
+        "title": "元琴ケ梅を八角理事長らしのぶ　兄弟子・元琴風「順番が逆だよ」",
+        "url": "https://topics.smt.docomo.ne.jp/article/kyodo_nor/sports/kyodo_nor-2026122601000846",
         "publishedAt": "2026-12-26",
-        "publishedAtRaw": "TBS NEWS DIG　12月26日 6時30分",
+        "publishedAtRaw": "共同通信　12月26日 20時49分",
         "sourceId": "dmenu-docomo",
         "sourceLabel": "dmenuスポーツ"
       },
@@ -92,8 +92,8 @@
     ],
     "lastFailureStreak": 0
   },
-  "lastAttemptAt": "2026-12-26T10:11:28.701035+00:00",
-  "lastSuccessAt": "2026-12-26T10:11:28.691296+00:00",
+  "lastAttemptAt": "2026-12-27T00:31:55.782545+00:00",
+  "lastSuccessAt": "2026-12-27T00:31:55.771119+00:00",
   "consecutiveFailures": 0,
   "processedRuns": {
     "35048162526": {
@@ -1419,9 +1419,13 @@
     "51932860600": {
       "attemptedAt": "2026-12-26T10:11:28.701035+00:00",
       "outcome": "success"
+    },
+    "52031915458": {
+      "attemptedAt": "2026-12-27T00:31:55.782545+00:00",
+      "outcome": "success"
     }
   },
-  "lastRunId": "51932860600",
+  "lastRunId": "52031915458",
   "lastPublishedDate": "2026-12-26",
   "lastPublishedSha": "3de594d28d73aea7d48d99a13565ab107e4c8aa1",
   "initializedAt": "2026-09-16T02:29:25.410449+00:00"
