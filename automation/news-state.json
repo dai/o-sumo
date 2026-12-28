@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "latestGood": {
-    "updatedAt": "2026-12-27T10:11:24.438892+00:00",
+    "updatedAt": "2026-12-28T00:32:49.606431+00:00",
     "sources": [
       {
         "id": "sumo-association",
@@ -18,47 +18,47 @@
     ],
     "items": [
       {
-        "id": "dmenu-docomo-kyodo_nor-2026122701000437",
-        "title": "八角理事長、涙の弔辞　元琴ケ梅、葬儀で最後の別れ",
-        "url": "https://topics.smt.docomo.ne.jp/article/kyodo_nor/sports/kyodo_nor-2026122701000437",
-        "publishedAt": "2026-12-27",
-        "publishedAtRaw": "共同通信　12月27日 18時36分",
+        "id": "dmenu-docomo-sponichi-spngoo-20261228-0084",
+        "title": "元関脇・琴ケ梅、北山聡さん葬儀・告別式に150人参列　八角理事長が涙の弔辞「本当に悔しいです」",
+        "url": "https://topics.smt.docomo.ne.jp/article/sponichi/sports/sponichi-spngoo-20261228-0084",
+        "publishedAt": "2026-12-28",
+        "publishedAtRaw": "スポニチアネックス　12月28日 5時15分",
         "sourceId": "dmenu-docomo",
         "sourceLabel": "dmenuスポーツ"
       },
       {
-        "id": "dmenu-docomo-kyodo_nor-2026122701000462",
-        "title": "大の里「来年はいい思いを」　師匠とともにトークショー",
-        "url": "https://topics.smt.docomo.ne.jp/article/kyodo_nor/sports/kyodo_nor-2026122701000462",
-        "publishedAt": "2026-12-27",
-        "publishedAtRaw": "共同通信　12月27日 17時35分",
+        "id": "dmenu-docomo-sponichi-spngoo-20261228-0085",
+        "title": "大の里「来年はたくさん優勝したい」大学時代の思い出の地、茨城県・土浦で来年春巡業",
+        "url": "https://topics.smt.docomo.ne.jp/article/sponichi/sports/sponichi-spngoo-20261228-0085",
+        "publishedAt": "2026-12-28",
+        "publishedAtRaw": "スポニチアネックス　12月28日 5時14分",
         "sourceId": "dmenu-docomo",
         "sourceLabel": "dmenuスポーツ"
       },
       {
-        "id": "dmenu-docomo-sponichi-spngoo-20261227-0280",
-        "title": "大碇　「自分の方が上の番付に」　新十両パーティーで兄の藤ノ川とやりあう",
-        "url": "https://topics.smt.docomo.ne.jp/article/sponichi/sports/sponichi-spngoo-20261227-0280",
-        "publishedAt": "2026-12-27",
-        "publishedAtRaw": "スポニチアネックス　12月27日 17時16分",
+        "id": "dmenu-docomo-hochi-20261227-OHT1T51353",
+        "title": "霧島　来年の目標は「横綱に上がること」　色紙には「幸」の１文字「幸せになりたい」...２度目の報知年間最優秀力士賞",
+        "url": "https://topics.smt.docomo.ne.jp/article/hochi/sports/hochi-20261227-OHT1T51353",
+        "publishedAt": "2026-12-28",
+        "publishedAtRaw": "スポーツ報知　12月28日 5時00分",
         "sourceId": "dmenu-docomo",
         "sourceLabel": "dmenuスポーツ"
       },
       {
-        "id": "dmenu-docomo-sponichi-spngoo-20261227-0210",
-        "title": "「花のサンパチ組」八角理事長が涙の弔辞「本当に悔しいです…」　元関脇・琴ケ梅の北山聡さん葬儀・告別式",
-        "url": "https://topics.smt.docomo.ne.jp/article/sponichi/sports/sponichi-spngoo-20261227-0210",
+        "id": "dmenu-docomo-sponichi-spngoo-20261227-0378",
+        "title": "大の里が2冠に輝いた国体会場での巡業に「楽しみ」　「阿見・土浦場所」開催決定トークショー",
+        "url": "https://topics.smt.docomo.ne.jp/article/sponichi/sports/sponichi-spngoo-20261227-0378",
         "publishedAt": "2026-12-27",
-        "publishedAtRaw": "スポニチアネックス　12月27日 15時05分",
+        "publishedAtRaw": "スポニチアネックス　12月27日 20時52分",
         "sourceId": "dmenu-docomo",
         "sourceLabel": "dmenuスポーツ"
       },
       {
-        "id": "dmenu-docomo-hochi-20261227-OHT1T51128",
-        "title": "元関脇・琴ケ梅さん告別式　約１５０人が最後の別れ　佐渡ケ嶽親方「私の目標だった」　大関・琴桜「残念な気持ちでいっぱい」",
-        "url": "https://topics.smt.docomo.ne.jp/article/hochi/sports/hochi-20261227-OHT1T51128",
+        "id": "dmenu-docomo-f-bt-tp1-261227-202612270001998",
+        "title": "大の里「苦しいこと多かった」けがに苦しんだ26年を振り返る…二所ノ関親方が２連覇の要因分析",
+        "url": "https://topics.smt.docomo.ne.jp/article/nikkansports/sports/f-bt-tp1-261227-202612270001998",
         "publishedAt": "2026-12-27",
-        "publishedAtRaw": "スポーツ報知　12月27日 14時21分",
+        "publishedAtRaw": "日刊スポーツ　12月27日 19時50分",
         "sourceId": "dmenu-docomo",
         "sourceLabel": "dmenuスポーツ"
       },
@@ -92,8 +92,8 @@
     ],
     "lastFailureStreak": 0
   },
-  "lastAttemptAt": "2026-12-27T10:11:24.450712+00:00",
-  "lastSuccessAt": "2026-12-27T10:11:24.438892+00:00",
+  "lastAttemptAt": "2026-12-28T00:32:49.617182+00:00",
+  "lastSuccessAt": "2026-12-28T00:32:49.606431+00:00",
   "consecutiveFailures": 0,
   "processedRuns": {
     "35048162526": {
@@ -1427,9 +1427,13 @@
     "52092980410": {
       "attemptedAt": "2026-12-27T10:11:24.450712+00:00",
       "outcome": "success"
+    },
+    "52195630475": {
+      "attemptedAt": "2026-12-28T00:32:49.617182+00:00",
+      "outcome": "success"
     }
   },
-  "lastRunId": "52092980410",
+  "lastRunId": "52195630475",
   "lastPublishedDate": "2026-12-27",
   "lastPublishedSha": "e363d2a7786cb054bd5e2e966da1088f627fcf03",
   "initializedAt": "2026-09-16T02:29:25.410449+00:00"
