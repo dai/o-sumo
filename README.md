@@ -1,5 +1,7 @@
 # o-sumo
 
+[![縦綱 Tatezuna — o-sumo — listed on Serverdex](https://serverdex.io/brand/badge.svg)](https://serverdex.io/server/us-osada-o-sumo?utm_source=badge)
+
 Agentsの対応状況は[こちら](https://isitagentready.com/osada.us)
 
 [English README](./README_en.md)
