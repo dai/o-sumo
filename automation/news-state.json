@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "latestGood": {
-    "updatedAt": "2026-12-28T00:32:49.606431+00:00",
+    "updatedAt": "2026-12-28T10:13:27.791260+00:00",
     "sources": [
       {
         "id": "sumo-association",
@@ -18,47 +18,47 @@
     ],
     "items": [
       {
-        "id": "dmenu-docomo-sponichi-spngoo-20261228-0084",
-        "title": "元関脇・琴ケ梅、北山聡さん葬儀・告別式に150人参列　八角理事長が涙の弔辞「本当に悔しいです」",
-        "url": "https://topics.smt.docomo.ne.jp/article/sponichi/sports/sponichi-spngoo-20261228-0084",
+        "id": "dmenu-docomo-kyodo_nor-2026122801001234",
+        "title": "豊昇龍、新しい綱で横綱初Vへ　「新鮮な気持ちに戻る」",
+        "url": "https://topics.smt.docomo.ne.jp/article/kyodo_nor/sports/kyodo_nor-2026122801001234",
         "publishedAt": "2026-12-28",
-        "publishedAtRaw": "スポニチアネックス　12月28日 5時15分",
+        "publishedAtRaw": "共同通信　12月28日 18時10分",
         "sourceId": "dmenu-docomo",
         "sourceLabel": "dmenuスポーツ"
       },
       {
-        "id": "dmenu-docomo-sponichi-spngoo-20261228-0085",
-        "title": "大の里「来年はたくさん優勝したい」大学時代の思い出の地、茨城県・土浦で来年春巡業",
-        "url": "https://topics.smt.docomo.ne.jp/article/sponichi/sports/sponichi-spngoo-20261228-0085",
+        "id": "dmenu-docomo-kyodo_nor-2026122801001172",
+        "title": "朝乃山20番「元日も四股」　32場所ぶり関脇に意地も",
+        "url": "https://topics.smt.docomo.ne.jp/article/kyodo_nor/sports/kyodo_nor-2026122801001172",
         "publishedAt": "2026-12-28",
-        "publishedAtRaw": "スポニチアネックス　12月28日 5時14分",
+        "publishedAtRaw": "共同通信　12月28日 17時56分",
         "sourceId": "dmenu-docomo",
         "sourceLabel": "dmenuスポーツ"
       },
       {
-        "id": "dmenu-docomo-hochi-20261227-OHT1T51353",
-        "title": "霧島　来年の目標は「横綱に上がること」　色紙には「幸」の１文字「幸せになりたい」...２度目の報知年間最優秀力士賞",
-        "url": "https://topics.smt.docomo.ne.jp/article/hochi/sports/hochi-20261227-OHT1T51353",
+        "id": "dmenu-docomo-hochi-20261228-OHT1T51203",
+        "title": "関脇復帰の朝乃山が２０番　同じ富山出身で２３日に亡くなった元関脇・琴ケ梅の北山聡さんをしのぶ",
+        "url": "https://topics.smt.docomo.ne.jp/article/hochi/sports/hochi-20261228-OHT1T51203",
         "publishedAt": "2026-12-28",
-        "publishedAtRaw": "スポーツ報知　12月28日 5時00分",
+        "publishedAtRaw": "スポーツ報知　12月28日 17時16分",
         "sourceId": "dmenu-docomo",
         "sourceLabel": "dmenuスポーツ"
       },
       {
-        "id": "dmenu-docomo-sponichi-spngoo-20261227-0378",
-        "title": "大の里が2冠に輝いた国体会場での巡業に「楽しみ」　「阿見・土浦場所」開催決定トークショー",
-        "url": "https://topics.smt.docomo.ne.jp/article/sponichi/sports/sponichi-spngoo-20261227-0378",
-        "publishedAt": "2026-12-27",
-        "publishedAtRaw": "スポニチアネックス　12月27日 20時52分",
+        "id": "dmenu-docomo-f-bt-tp1-261228-202612280001351",
+        "title": "武蔵川部屋にまさかの大物スターが来訪「夢のようなひととき」力士たちと笑顔でポーズを決める",
+        "url": "https://topics.smt.docomo.ne.jp/article/nikkansports/sports/f-bt-tp1-261228-202612280001351",
+        "publishedAt": "2026-12-28",
+        "publishedAtRaw": "日刊スポーツ　12月28日 16時47分",
         "sourceId": "dmenu-docomo",
         "sourceLabel": "dmenuスポーツ"
       },
       {
-        "id": "dmenu-docomo-f-bt-tp1-261227-202612270001998",
-        "title": "大の里「苦しいこと多かった」けがに苦しんだ26年を振り返る…二所ノ関親方が２連覇の要因分析",
-        "url": "https://topics.smt.docomo.ne.jp/article/nikkansports/sports/f-bt-tp1-261227-202612270001998",
-        "publishedAt": "2026-12-27",
-        "publishedAtRaw": "日刊スポーツ　12月27日 19時50分",
+        "id": "dmenu-docomo-jiji-202612280094809275",
+        "title": "横綱を新調する豊昇龍　大相撲",
+        "url": "https://topics.smt.docomo.ne.jp/article/jiji/sports/jiji-202612280094809275",
+        "publishedAt": "2026-12-28",
+        "publishedAtRaw": "時事通信　12月28日 15時50分",
         "sourceId": "dmenu-docomo",
         "sourceLabel": "dmenuスポーツ"
       },
@@ -92,8 +92,8 @@
     ],
     "lastFailureStreak": 0
   },
-  "lastAttemptAt": "2026-12-28T00:32:49.617182+00:00",
-  "lastSuccessAt": "2026-12-28T00:32:49.606431+00:00",
+  "lastAttemptAt": "2026-12-28T10:13:27.800678+00:00",
+  "lastSuccessAt": "2026-12-28T10:13:27.791260+00:00",
   "consecutiveFailures": 0,
   "processedRuns": {
     "35048162526": {
@@ -1431,9 +1431,13 @@
     "52195630475": {
       "attemptedAt": "2026-12-28T00:32:49.617182+00:00",
       "outcome": "success"
+    },
+    "52273491511": {
+      "attemptedAt": "2026-12-28T10:13:27.800678+00:00",
+      "outcome": "success"
     }
   },
-  "lastRunId": "52195630475",
+  "lastRunId": "52273491511",
   "lastPublishedDate": "2026-12-27",
   "lastPublishedSha": "e363d2a7786cb054bd5e2e966da1088f627fcf03",
   "initializedAt": "2026-09-16T02:29:25.410449+00:00"
