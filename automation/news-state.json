@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "latestGood": {
-    "updatedAt": "2026-12-28T10:13:27.791260+00:00",
+    "updatedAt": "2026-12-29T00:34:00.935723+00:00",
     "sources": [
       {
         "id": "sumo-association",
@@ -18,47 +18,47 @@
     ],
     "items": [
       {
+        "id": "dmenu-docomo-jiji-2026122900166",
+        "title": "中日新人賞に藤凌駕＝大相撲",
+        "url": "https://topics.smt.docomo.ne.jp/article/jiji/sports/jiji-2026122900166",
+        "publishedAt": "2026-12-29",
+        "publishedAtRaw": "時事通信　12月29日 6時01分",
+        "sourceId": "dmenu-docomo",
+        "sourceLabel": "dmenuスポーツ"
+      },
+      {
+        "id": "dmenu-docomo-tokyosports-414215",
+        "title": "【大相撲】朝乃山　まさかの取材打ち切り…普段は穏やかな男がのぞかせた勝負師としての素顔",
+        "url": "https://topics.smt.docomo.ne.jp/article/tokyosports/sports/tokyosports-414215",
+        "publishedAt": "2026-12-29",
+        "publishedAtRaw": "東スポWEB　12月29日 6時00分",
+        "sourceId": "dmenu-docomo",
+        "sourceLabel": "dmenuスポーツ"
+      },
+      {
+        "id": "dmenu-docomo-chuspo-1359536",
+        "title": "藤凌駕「光栄です」中日スポーツ、東京中日スポーツ制定の幕内最優秀新人賞に選出　文句なしの満場一致【大相撲】",
+        "url": "https://topics.smt.docomo.ne.jp/article/chuspo/sports/chuspo-1359536",
+        "publishedAt": "2026-12-29",
+        "publishedAtRaw": "中日スポーツ　12月29日 6時00分",
+        "sourceId": "dmenu-docomo",
+        "sourceLabel": "dmenuスポーツ"
+      },
+      {
+        "id": "dmenu-docomo-sponichi-spngoo-20261229-0062",
+        "title": "朝乃山　朝白龍らと20番で手応え「体が温まって動きは良くなった」",
+        "url": "https://topics.smt.docomo.ne.jp/article/sponichi/sports/sponichi-spngoo-20261229-0062",
+        "publishedAt": "2026-12-29",
+        "publishedAtRaw": "スポニチアネックス　12月29日 4時10分",
+        "sourceId": "dmenu-docomo",
+        "sourceLabel": "dmenuスポーツ"
+      },
+      {
         "id": "dmenu-docomo-kyodo_nor-2026122801001234",
         "title": "豊昇龍、新しい綱で横綱初Vへ　「新鮮な気持ちに戻る」",
         "url": "https://topics.smt.docomo.ne.jp/article/kyodo_nor/sports/kyodo_nor-2026122801001234",
         "publishedAt": "2026-12-28",
         "publishedAtRaw": "共同通信　12月28日 18時10分",
-        "sourceId": "dmenu-docomo",
-        "sourceLabel": "dmenuスポーツ"
-      },
-      {
-        "id": "dmenu-docomo-kyodo_nor-2026122801001172",
-        "title": "朝乃山20番「元日も四股」　32場所ぶり関脇に意地も",
-        "url": "https://topics.smt.docomo.ne.jp/article/kyodo_nor/sports/kyodo_nor-2026122801001172",
-        "publishedAt": "2026-12-28",
-        "publishedAtRaw": "共同通信　12月28日 17時56分",
-        "sourceId": "dmenu-docomo",
-        "sourceLabel": "dmenuスポーツ"
-      },
-      {
-        "id": "dmenu-docomo-hochi-20261228-OHT1T51203",
-        "title": "関脇復帰の朝乃山が２０番　同じ富山出身で２３日に亡くなった元関脇・琴ケ梅の北山聡さんをしのぶ",
-        "url": "https://topics.smt.docomo.ne.jp/article/hochi/sports/hochi-20261228-OHT1T51203",
-        "publishedAt": "2026-12-28",
-        "publishedAtRaw": "スポーツ報知　12月28日 17時16分",
-        "sourceId": "dmenu-docomo",
-        "sourceLabel": "dmenuスポーツ"
-      },
-      {
-        "id": "dmenu-docomo-f-bt-tp1-261228-202612280001351",
-        "title": "武蔵川部屋にまさかの大物スターが来訪「夢のようなひととき」力士たちと笑顔でポーズを決める",
-        "url": "https://topics.smt.docomo.ne.jp/article/nikkansports/sports/f-bt-tp1-261228-202612280001351",
-        "publishedAt": "2026-12-28",
-        "publishedAtRaw": "日刊スポーツ　12月28日 16時47分",
-        "sourceId": "dmenu-docomo",
-        "sourceLabel": "dmenuスポーツ"
-      },
-      {
-        "id": "dmenu-docomo-jiji-202612280094809275",
-        "title": "横綱を新調する豊昇龍　大相撲",
-        "url": "https://topics.smt.docomo.ne.jp/article/jiji/sports/jiji-202612280094809275",
-        "publishedAt": "2026-12-28",
-        "publishedAtRaw": "時事通信　12月28日 15時50分",
         "sourceId": "dmenu-docomo",
         "sourceLabel": "dmenuスポーツ"
       },
@@ -92,8 +92,8 @@
     ],
     "lastFailureStreak": 0
   },
-  "lastAttemptAt": "2026-12-28T10:13:27.800678+00:00",
-  "lastSuccessAt": "2026-12-28T10:13:27.791260+00:00",
+  "lastAttemptAt": "2026-12-29T00:34:00.946299+00:00",
+  "lastSuccessAt": "2026-12-29T00:34:00.935723+00:00",
   "consecutiveFailures": 0,
   "processedRuns": {
     "35048162526": {
@@ -1435,9 +1435,13 @@
     "52273491511": {
       "attemptedAt": "2026-12-28T10:13:27.800678+00:00",
       "outcome": "success"
+    },
+    "52417866323": {
+      "attemptedAt": "2026-12-29T00:34:00.946299+00:00",
+      "outcome": "success"
     }
   },
-  "lastRunId": "52273491511",
+  "lastRunId": "52417866323",
   "lastPublishedDate": "2026-12-28",
   "lastPublishedSha": "beefb0927192e58528399019c42b70ced6cda534",
   "initializedAt": "2026-09-16T02:29:25.410449+00:00"
