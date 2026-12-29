@@ -130,12 +130,12 @@ npx wrangler pages deploy dist --project-name o-sumo --branch main
 ### Data Updates
 
 - Workflow: `.github/workflows/daily-data-update.yml`
-- Current trigger: `workflow_dispatch` (manual). The `schedule` block is removed off-season; see `scripts/ci/README.md` for re-enabling it during a basho
+- Current trigger: `schedule` (JST 13:00, 15:00, 17:00, and 19:00) and `workflow_dispatch` (manual). See `scripts/ci/README.md` for removing `schedule` after the basho
 - Scope: torikumi schedule only (`--torikumi-only --torikumi-scope schedule --skip-rikishi-fetch --strict-torikumi-fetch`)
 - The shared `data-update.yml` workflow validates and publishes changes directly to `main`.
 
 - Workflow: `.github/workflows/realtime-torikumi-direct-update.yml`
-- Current trigger: `workflow_dispatch` (manual). The `schedule` block is removed off-season
+- Current trigger: `schedule` (every 3 minutes, JST 15:00-18:57) and `workflow_dispatch` (manual)
 - Scope: torikumi results only (`--torikumi-only --torikumi-scope result --skip-rikishi-fetch --strict-torikumi-fetch`)
 - If files change, it validates and pushes directly to `main`; rebase conflicts fail closed for a fresh manual rerun
 - Always logs `github.event.schedule`, current JST time, `resultUpdatedAt`, and `scheduleUpdatedAt`
