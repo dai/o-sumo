@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "latestGood": {
-    "updatedAt": "2026-12-29T00:34:00.935723+00:00",
+    "updatedAt": "2026-12-29T10:13:41.894357+00:00",
     "sources": [
       {
         "id": "sumo-association",
@@ -18,47 +18,47 @@
     ],
     "items": [
       {
-        "id": "dmenu-docomo-jiji-2026122900166",
-        "title": "中日新人賞に藤凌駕＝大相撲",
-        "url": "https://topics.smt.docomo.ne.jp/article/jiji/sports/jiji-2026122900166",
+        "id": "dmenu-docomo-kyodo_nor-2026122901000724",
+        "title": "大の里「横綱で成長した1年」　年内の稽古終了、漂う充実感",
+        "url": "https://topics.smt.docomo.ne.jp/article/kyodo_nor/sports/kyodo_nor-2026122901000724",
         "publishedAt": "2026-12-29",
-        "publishedAtRaw": "時事通信　12月29日 6時01分",
+        "publishedAtRaw": "共同通信　12月29日 17時45分",
         "sourceId": "dmenu-docomo",
         "sourceLabel": "dmenuスポーツ"
       },
       {
-        "id": "dmenu-docomo-tokyosports-414215",
-        "title": "【大相撲】朝乃山　まさかの取材打ち切り…普段は穏やかな男がのぞかせた勝負師としての素顔",
-        "url": "https://topics.smt.docomo.ne.jp/article/tokyosports/sports/tokyosports-414215",
+        "id": "dmenu-docomo-jiji-202612290094819728",
+        "title": "朝乃山「より良い年に」",
+        "url": "https://topics.smt.docomo.ne.jp/article/jiji/sports/jiji-202612290094819728",
         "publishedAt": "2026-12-29",
-        "publishedAtRaw": "東スポWEB　12月29日 6時00分",
+        "publishedAtRaw": "時事通信　12月29日 17時03分",
         "sourceId": "dmenu-docomo",
         "sourceLabel": "dmenuスポーツ"
       },
       {
-        "id": "dmenu-docomo-chuspo-1359536",
-        "title": "藤凌駕「光栄です」中日スポーツ、東京中日スポーツ制定の幕内最優秀新人賞に選出　文句なしの満場一致【大相撲】",
-        "url": "https://topics.smt.docomo.ne.jp/article/chuspo/sports/chuspo-1359536",
+        "id": "dmenu-docomo-sponichi-spngoo-20261229-0189",
+        "title": "横綱・大の里「一年通して元気な姿を大相撲ファンの皆さんに…」　来年は皆勤必ず　幕下以下の力士と12番",
+        "url": "https://topics.smt.docomo.ne.jp/article/sponichi/sports/sponichi-spngoo-20261229-0189",
         "publishedAt": "2026-12-29",
-        "publishedAtRaw": "中日スポーツ　12月29日 6時00分",
+        "publishedAtRaw": "スポニチアネックス　12月29日 15時44分",
         "sourceId": "dmenu-docomo",
         "sourceLabel": "dmenuスポーツ"
       },
       {
-        "id": "dmenu-docomo-sponichi-spngoo-20261229-0062",
-        "title": "朝乃山　朝白龍らと20番で手応え「体が温まって動きは良くなった」",
-        "url": "https://topics.smt.docomo.ne.jp/article/sponichi/sports/sponichi-spngoo-20261229-0062",
+        "id": "dmenu-docomo-hochi-20261229-OHT1T51127",
+        "title": "新十両の大碇　２６年を振り返り「だいぶ力が付いたと思う」　２７年の目標は新入幕「兄は４場所で上がっているので、それより早く」",
+        "url": "https://topics.smt.docomo.ne.jp/article/hochi/sports/hochi-20261229-OHT1T51127",
         "publishedAt": "2026-12-29",
-        "publishedAtRaw": "スポニチアネックス　12月29日 4時10分",
+        "publishedAtRaw": "スポーツ報知　12月29日 15時19分",
         "sourceId": "dmenu-docomo",
         "sourceLabel": "dmenuスポーツ"
       },
       {
-        "id": "dmenu-docomo-kyodo_nor-2026122801001234",
-        "title": "豊昇龍、新しい綱で横綱初Vへ　「新鮮な気持ちに戻る」",
-        "url": "https://topics.smt.docomo.ne.jp/article/kyodo_nor/sports/kyodo_nor-2026122801001234",
-        "publishedAt": "2026-12-28",
-        "publishedAtRaw": "共同通信　12月28日 18時10分",
+        "id": "dmenu-docomo-hochi-20261229-OHT1T51055",
+        "title": "小結・藤ノ川が大碇らと１３番を取って１２勝「いい感じ」　２７年の目標は「まずは三役定着」",
+        "url": "https://topics.smt.docomo.ne.jp/article/hochi/sports/hochi-20261229-OHT1T51055",
+        "publishedAt": "2026-12-29",
+        "publishedAtRaw": "スポーツ報知　12月29日 12時36分",
         "sourceId": "dmenu-docomo",
         "sourceLabel": "dmenuスポーツ"
       },
@@ -92,8 +92,8 @@
     ],
     "lastFailureStreak": 0
   },
-  "lastAttemptAt": "2026-12-29T00:34:00.946299+00:00",
-  "lastSuccessAt": "2026-12-29T00:34:00.935723+00:00",
+  "lastAttemptAt": "2026-12-29T10:13:41.904855+00:00",
+  "lastSuccessAt": "2026-12-29T10:13:41.894357+00:00",
   "consecutiveFailures": 0,
   "processedRuns": {
     "35048162526": {
@@ -1439,9 +1439,13 @@
     "52417866323": {
       "attemptedAt": "2026-12-29T00:34:00.946299+00:00",
       "outcome": "success"
+    },
+    "52498646222": {
+      "attemptedAt": "2026-12-29T10:13:41.904855+00:00",
+      "outcome": "success"
     }
   },
-  "lastRunId": "52417866323",
+  "lastRunId": "52498646222",
   "lastPublishedDate": "2026-12-28",
   "lastPublishedSha": "beefb0927192e58528399019c42b70ced6cda534",
   "initializedAt": "2026-09-16T02:29:25.410449+00:00"
