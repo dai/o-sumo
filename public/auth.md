@@ -90,5 +90,5 @@ corrections. Do not send credentials or private key material.
 
 - 2026-08-04 — Published anonymous public-access registration metadata.
 - 2026-08-10 — Published Web Bot Auth signature directory.
-- 2026-08-10 — Removed `/.well-known/openid-configuration` (404 is now the expected state) and minimized `/.well-known/oauth-protected-resource` to `{ resource, resource_documentation }`. `/.well-known/oauth-authorization-server` is intentionally kept as a metadata-only AS declaration per Lesson #5. Discovery now flows from PRM to this page directly.
+- 2026-08-10 — Removed `/.well-known/openid-configuration` (404 is now the expected state) and reduced `/.well-known/oauth-protected-resource` to `{ resource, resource_documentation }`. The current PRM also publishes `authorization_servers`, `bearer_methods_supported`, and `scopes_supported` (five keys total) for discovery scanners. `/.well-known/oauth-authorization-server` is intentionally kept as a metadata-only AS declaration per Lesson #5. Discovery now flows from PRM to this page directly.
 - 2026-10-21 — Published `/.well-known/poppy.json` (Personal Agent Protocol, website-only declaration; `auth` deliberately omitted so no OAuth authorization server is implied).

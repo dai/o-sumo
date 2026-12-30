@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Added `search_officials` and `get_official_profile` to the MCP server for gyoji and yobidashi, bringing it to seven tools. Updated the public `osumo-content` / `osumo-discovery` skills and client documentation to match
+- Synchronized the API v1 specification with actual data: removed the nonexistent `source` field and documented nullable `today` / `tomorrow`, the Gregorian `dayHead` format, kana `eastName` / `westName` and how to resolve kanji names, the two `rank` formats, `shikonaHistory`, the `photoUrl` fallback URL, and the five archive months (no schema change)
+- Fixed past-basho daily Markdown views that returned empty match lists
+- Unknown month or day slugs (for example `/202612-torikumi/`) now return HTTP 404 instead of a 200 SPA shell
 - `nameHistory` on gyoji and yobidashi profiles is an optional field included only when the official profile lists a name history row, and profile pages and SEO output now show it only with two or more entries (a single name is hidden). Yobidashi history appears on regeneration after the official site publishes it
 - Consolidated AI Search into the website chat bubble, removing the header search and public semantic MCP discovery entry. Chat answers can show links to retrieved pages. The five read-only Tatezuna tools and public JSON APIs are unchanged.
 

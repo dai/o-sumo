@@ -152,6 +152,24 @@ describe('daily Markdown contract', () => {
     });
   }
 
+  it('renders past-basho daily pages with the archived matches', () => {
+    const archive = JSON.parse(
+      readFileSync(resolve(publicDir, 'api/v1/archive/202611.json'), 'utf8'),
+    ) as { torikumi: typeof document };
+    for (const mode of ['result', 'schedule'] as const) {
+      const suffix = mode === 'result' ? 'torikumi' : 'yotei';
+      for (const day of archive.torikumi[`${mode}Days`]) {
+        const page = pages.find((entry) => entry.outDir === `${day.pathDate}-${suffix}/`);
+        expect(page, `${day.pathDate}-${suffix}`).toBeDefined();
+        expect(page!.content).not.toContain('掲載されている取組はありません。');
+        const matches = day.data.makuuchi.matches;
+        if (day.status === 'published' && matches.length) {
+          expect(page!.content).toContain(matches[0].eastName);
+        }
+      }
+    }
+  });
+
   it('uses each historical basho for banzuke instead of the live snapshot', () => {
     expect(pages.find((page) => page.outDir === '202607-banzuke/')!.content).toContain('七月場所');
     expect(pages.find((page) => page.outDir === '202603-banzuke/')!.content).toContain('三月場所');

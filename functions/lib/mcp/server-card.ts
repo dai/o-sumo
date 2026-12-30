@@ -40,7 +40,7 @@ Call search_rikishi with a 四股名 (kanji) or 読み (hiragana) to resolve the
 
 Call search_officials with a name, reading, real name, rank, affiliation, or recorded former name (and optional kind: "gyoji" | "yobidashi" | "all"; omit query to list all) to find gyoji (行司) and yobidashi (呼出), then call get_official_profile with kind and id. Do not guess unrecorded former names.
 
-Basho keys are YYYYMM (e.g. 202609) and day keys are YYYYMMDD (e.g. 20260927); call list_basho to see which keys exist. get_banzuke returns the makuuchi and juryo rankings. get_torikumi returns one day of bouts; use mode: schedule for bouts that have not been fought yet.
+Basho keys are YYYYMM (e.g. 202609) and day keys are YYYYMMDD (e.g. 20260927); call list_basho to see which keys exist. get_banzuke returns the makuuchi and juryo rankings. get_torikumi returns one day of bouts; use mode: schedule for bouts that have not been fought yet. In get_torikumi, eastName/westName are kana shikona (resolve kanji via the profile URL ID and get_banzuke), and eastRank/westRank look like 前頭十六枚目 while get_banzuke ranks look like 前頭16.
 
 This is a public snapshot, not live results, and it is not an official Japan Sumo Association service. Use only what the tools return; when a tool reports an error or an empty result, say so instead of filling the gap.
 

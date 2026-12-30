@@ -137,7 +137,7 @@ TARGET_URL=http://127.0.0.1:3002 node scripts/verify_web_bot_auth_signature.mjs
 
 ## MCP endpoint and rate limiting — `mcp/[[path]].ts`
 
-`POST /mcp` is the stateless Streamable HTTP MCP server (5 read-only Grand Sumo
+`POST /mcp` is the stateless Streamable HTTP MCP server (7 read-only Grand Sumo
 tools). `GET /mcp/server-card` serves the SEP-2127 Server Card and `GET /mcp` /
 `GET /mcp/en` with `Accept: text/html` serve the Japanese / English landing pages. `Host` and `Origin` are
 validated before the handler runs, and the `403` responses carry the same CORS

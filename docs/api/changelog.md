@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- MCP に行司・呼出向けの `search_officials` と `get_official_profile` を追加し、7 ツール化。公開スキル `osumo-content` / `osumo-discovery` とクライアント別ドキュメントも追随
+- API v1 仕様書を実データに同期。存在しない `source` 項目を削除し、`today` / `tomorrow` の `null`、`dayHead` の西暦形式、`eastName` / `westName` のかな表記と漢字名の解決方法、`rank` の 2 形式、`shikonaHistory`、`photoUrl` のフォールバック URL、archive の 5 場所を明記（スキーマ変更なし）
+- 過去場所の日別 Markdown ビューが取組を含まず空になっていた不具合を修正
+- 存在しない月・日スラッグ（例 `/202612-torikumi/`）を SPA の 200 シェルではなく HTTP 404 で返すよう変更
 - 行司・呼出プロフィールの `nameHistory` は公式プロフィールに履歴行がある場合のみ掲載する任意項目とし、個別ページとSEO出力では2件以上のときだけ表示するよう変更。1件のみ（改名なし）は非表示。呼出は協会が履歴行を公開した後の再生成で反映
 - AI検索の入口をチャットバブルに集約。虫眼鏡のAI検索と別の公開AI Search MCPの案内を終了。チャットに参照ページのリンクを追加し、縦綱の読み取り専用5ツールと公開JSON APIは維持。
 

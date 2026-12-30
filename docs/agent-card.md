@@ -55,9 +55,13 @@ the extension as required.
 
 ## Maintenance
 
-- Static fields (name, description, skills, provider, supportedInterfaces)
-  live in `public/.well-known/agent-card.json`. Edit the template, then
-  run `npm run build`.
+- Static fields (name, description, provider, supportedInterfaces) live in
+  `public/.well-known/agent-card.json`. Edit the template, then run
+  `npm run build`.
+- `skills[]` is generated at build time from `SKILL_MANIFEST` in
+  `app/lib/agent-skills.ts` (tags and examples come from
+  `app/lib/a2a-agent-card.ts`). Edit the manifest, not the template, to
+  change the advertised skills.
 - `version` is sourced from `package.json` — bump the package version when
   shipping new skills or metadata.
 - The `/a2a` JSON-RPC stub lives in `functions/a2a/[[path]].ts`. Keep it

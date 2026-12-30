@@ -61,7 +61,15 @@ function loadTorikumi(publicDir: string, monthKey: string): TorikumiDocument {
   if (currentMonthKey(live) === monthKey) return live;
   const archive = getAllArchiveRouteConfigs().find((config) => config.monthKey === monthKey);
   if (!archive) throw new Error(`Unknown basho: ${monthKey}`);
-  return archive.archive;
+  // Past months are published as immutable snapshots in `api/v1/archive/`.
+  // Route configs fall back to an index-only shell at build time because the
+  // runtime archive loader is not available here, so read the snapshot itself.
+  const snapshot = readJson<{ torikumi?: TorikumiDocument }>(
+    publicDir,
+    `api/v1/archive/${monthKey}.json`,
+  );
+  if (!snapshot.torikumi) throw new Error(`Archive snapshot has no torikumi: ${monthKey}`);
+  return snapshot.torikumi;
 }
 
 const SITE = 'https://osada.us';

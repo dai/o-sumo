@@ -5,16 +5,16 @@
     {
       "name": "osumo-content",
       "type": "skill-md",
-      "description": "Fetch official 大相撲 banzuke, torikumi, and rikishi data from the public o-sumo JSON API (https://osada.us/api/v1/*.json).",
+      "description": "Fetch official 大相撲 banzuke, torikumi, rikishi, gyoji, and yobidashi data from the public o-sumo JSON API (https://osada.us/api/v1/*.json).",
       "url": "https://osada.us/.well-known/agent-skills/osumo-content/SKILL.md",
-      "digest": "sha256:5a0843d5866a3b104ff173c631f0a590e544409e3aa0f6037d207c09ed4e0338"
+      "digest": "sha256:8b44fc859b5b1ead0babbea2486119a73954abf03e106ef6df4d6f0f319dd5d0"
     },
     {
       "name": "osumo-discovery",
       "type": "skill-md",
-      "description": "Locate the right page on https://osada.us/ for a given basho (YYYYMM), torikumi day (YYYYMMDD), rikishi (id or shikona), kimarite, or analytics view.",
+      "description": "Locate the right page on https://osada.us/ for a given basho (YYYYMM), torikumi day (YYYYMMDD), rikishi (id or shikona), gyoji or yobidashi (id), kimarite, or analytics view.",
       "url": "https://osada.us/.well-known/agent-skills/osumo-discovery/SKILL.md",
-      "digest": "sha256:18af1b1c7975589ceaf2fa305c8dd4e359878b8c3f9299015a9a965021232bf9"
+      "digest": "sha256:742fdae6269b43d30ddbf7c3f0d83c003e0445c556be8177382e6e044d4cf433"
     }
   ]
 }

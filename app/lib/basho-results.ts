@@ -31,8 +31,11 @@ export const BASHO_RESULTS_ARCHIVE: Record<string, BashoResultsData> = {
   '202611': {
     bashoId: '202611',
     bashoName: '令和八年十一月場所',
-    status: 'pending',
-    winners: [],
+    status: 'announced',
+    winners: [
+      { id: 'makuuchi-yusho-oonosato', category: 'makuuchiYusho', rikishi: '大の里', record: '13勝2敗', note: '優勝決定戦' },
+      { id: 'juryo-yusho-wakatakakage', category: 'juryoYusho', rikishi: '若隆景', record: '14勝1敗' },
+    ],
   },
   '202609': {
     bashoId: '202609',

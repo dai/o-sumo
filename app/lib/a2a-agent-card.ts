@@ -86,8 +86,8 @@ export interface A2aAgentExtension {
  * back to empty arrays so the builder never throws on a missing key.
  */
 const TAGS_BY_NAME: Record<string, readonly string[]> = {
-  'osumo-content': ['sumo', 'banzuke', 'torikumi', 'rikishi', 'json-api'],
-  'osumo-discovery': ['sumo', 'site-map', 'url-resolution', 'navigation'],
+  'osumo-content': ['sumo', 'banzuke', 'torikumi', 'rikishi', 'gyoji', 'yobidashi', 'json-api'],
+  'osumo-discovery': ['sumo', 'site-map', 'url-resolution', 'navigation', 'gyoji', 'yobidashi'],
 };
 
 const EXAMPLES_BY_NAME: Record<string, readonly string[]> = {

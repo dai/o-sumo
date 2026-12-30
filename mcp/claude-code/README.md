@@ -36,6 +36,8 @@ o-sumoで大の里のプロフィールと生涯成績を調べて
 | `get_banzuke` | 最新または指定場所（`YYYYMM`）の番付を取得 |
 | `get_torikumi` | 指定日（`YYYYMMDD`）の取組結果または予定を取得 |
 | `list_basho` | 現在・過去の場所一覧を取得 |
+| `search_officials` | 名前・読み・本名・階級・所属・改名履歴から行司・呼出を検索（`kind` 任意） |
+| `get_official_profile` | 種別とIDから行司・呼出のプロフィールを取得 |
 
 ### 注意
 
@@ -84,6 +86,8 @@ Use o-sumo to look up Onosato (大の里) and his career record.
 | `get_banzuke` | Get the latest or a historical (`YYYYMM`) banzuke |
 | `get_torikumi` | Get results or the schedule for a day (`YYYYMMDD`) |
 | `list_basho` | List current and archived basho |
+| `search_officials` | Search gyoji and yobidashi by name, reading, real name, rank, affiliation, or former name (optional `kind`) |
+| `get_official_profile` | Get a gyoji or yobidashi profile by kind and ID |
 
 ### Notes
 

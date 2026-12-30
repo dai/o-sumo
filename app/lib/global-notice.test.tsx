@@ -84,7 +84,7 @@ describe('global release notice', () => {
   it('renders the January 2027 basho banner in Japanese by default', () => {
     renderBanner();
     expect(screen.getByRole('status')).toHaveTextContent(
-      '20261221: 令和9年1月場所の番付を更新しました。',
+      '20261221: 令和九年一月場所の番付を更新しました。',
     );
   });
 

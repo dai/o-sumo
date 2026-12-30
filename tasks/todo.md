@@ -4,7 +4,7 @@
 - [x] `/rikishi/4227/` だけ静的本文の除去を止め、他パスのブラウザー向け除去を維持する。
 - [x] 対象パスの User-Agent、Sec-Fetch、分類判定、既存本文の有無、補完注入の実施有無、除去スキップを一時ログに記録する。
 - [x] 対象 middleware テスト、全テスト、型検査、ビルドを実行する。
-- [ ] デプロイ後、新規 AI Search インスタンスの初回クロールで `/rikishi/4227/` のチャンク本文を確認する。
+- [ ] デプロイ後、新規 AI Search インスタンスの初回クロールで `/rikishi/4227/` のチャンク本文を確認する（2026-12-30 時点で未確認）。
 
 ### Review
 
@@ -809,13 +809,13 @@ exhaustion and left unrelated packages incomplete.
 
 マージ済み PR #698（`052e774b`）のレビューで判明した不具合の修正。
 
-- [ ] i18n の9月文言を十一月場所に差し替える（`analytics.results.pendingDescription` / `highlights.monomosuDefaultText` の ja/en）
-- [ ] アーカイブ日別ページの noscript で漢字名が失われる回帰を修正する（`seo-noscript.ts` の `renderDayRoute`）
-- [ ] `getBanzukeDataByMonthKey` の未知月キー fallback を current ではなく null にする
-- [ ] テストの緩みを撤回する（`seo-noscript.test.ts` の published 日保証 / `analytics/page.test.tsx` の9月実績統合テスト）
-- [ ] ドキュメント4系統（README / DEVELOPMENT ja/en / API policy ja/en / rikishi-profile-refresh-runbook）を十一月場所に同期する
-- [ ] 変更箇所の回帰テストを追加する
-- [ ] 型チェック・全テスト・ビルド・差分検査を実行する
+- [x] i18n の9月文言を十一月場所に差し替える（`analytics.results.pendingDescription` / `highlights.monomosuDefaultText` の ja/en）
+- [x] アーカイブ日別ページの noscript で漢字名が失われる回帰を修正する（`seo-noscript.ts` の `renderDayRoute`）
+- [x] `getBanzukeDataByMonthKey` の未知月キー fallback を current ではなく null にする
+- [x] テストの緩みを撤回する（`seo-noscript.test.ts` の published 日保証 / `analytics/page.test.tsx` の9月実績統合テスト）
+- [x] ドキュメント4系統（README / DEVELOPMENT ja/en / API policy ja/en / rikishi-profile-refresh-runbook）を十一月場所に同期する
+- [x] 変更箇所の回帰テストを追加する
+- [x] 型チェック・全テスト・ビルド・差分検査を実行する
 
 # README and public guide sync (2026-11-05)
 
