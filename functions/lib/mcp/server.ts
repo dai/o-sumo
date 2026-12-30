@@ -175,7 +175,7 @@ export function createSumoMcpServer(ctx: SumoServerContext): McpServer {
     {
       title: TOOL_TITLES.get_torikumi,
       annotations: readOnlyToolAnnotations(TOOL_TITLES.get_torikumi),
-      description: 'Get torikumi match results or schedule for a specific day (pathDate in YYYYMMDD format). Use division to return a single division.',
+      description: 'Get torikumi match results or schedule for a specific day (pathDate in YYYYMMDD format). Use division to return a single division. eastName/westName are kana shikona; match the profile URL ID against get_banzuke for kanji names. eastRank/westRank use the 前頭十六枚目 format.',
       inputSchema: z.object({
         pathDate: z.string().regex(/^\d{8}$/).describe('Date key in YYYYMMDD format (e.g. "20260927")'),
         mode: z.enum(['result', 'schedule']).optional().default('result').describe('Whether to fetch "result" (completed bouts) or "schedule" (scheduled bouts). Defaults to "result".'),

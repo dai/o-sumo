@@ -1225,3 +1225,63 @@ describe('onRequest invalid rikushi ID handling', () => {
     expect(headCalls).toHaveLength(0);
   });
 });
+
+describe('onRequest unknown basho and day slugs', () => {
+  const notFoundHtml = '<!DOCTYPE html><html><body>404</body></html>';
+
+  function makeContext(request: Request, mockNext: ReturnType<typeof vi.fn>) {
+    return {
+      request,
+      env: {
+        ASSETS: {
+          fetch: vi.fn(async (url: URL) => {
+            if (url.pathname === '/404.html') {
+              return new Response(notFoundHtml, {
+                status: 200,
+                headers: { 'Content-Type': 'text/html; charset=utf-8' },
+              });
+            }
+            return new Response('null', { status: 200 });
+          }),
+        },
+      },
+      next: mockNext,
+    };
+  }
+
+  it.each([
+    '/202612-torikumi/',
+    '/209901-banzuke/',
+    '/20270125-torikumi/',
+    '/20260731-yotei/',
+  ])('returns 404 for unknown slug %s', async (pathname) => {
+    const request = new Request(`https://osada.us${pathname}`, {
+      headers: { Accept: 'text/html' },
+    });
+    const mockNext = vi.fn();
+    const response = await onRequest(makeContext(request, mockNext));
+
+    expect(response.status).toBe(404);
+    expect(mockNext).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    '/202701-banzuke/',
+    '/202611-torikumi/',
+    '/20261122-torikumi/',
+    '/20261108-yotei/',
+    '/20270110-yotei/',
+  ])('keeps serving known slug %s', async (pathname) => {
+    const request = new Request(`https://osada.us${pathname}`, {
+      headers: { Accept: 'text/html' },
+    });
+    const mockNext = vi.fn().mockResolvedValue(new Response('<!DOCTYPE html><html><body></body></html>', {
+      status: 200,
+      headers: { 'Content-Type': 'text/html; charset=utf-8' },
+    }));
+    const response = await onRequest(makeContext(request, mockNext));
+
+    expect(response.status).toBe(200);
+    expect(mockNext).toHaveBeenCalled();
+  });
+});

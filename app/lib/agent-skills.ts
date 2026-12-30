@@ -28,7 +28,7 @@ export const SKILL_MANIFEST: ReadonlyArray<Omit<AgentSkillEntry, 'digest'> & { p
     name: 'osumo-content',
     type: 'skill-md',
     description:
-      'Fetch official 大相撲 banzuke, torikumi, and rikishi data from the public o-sumo JSON API (https://osada.us/api/v1/*.json).',
+      'Fetch official 大相撲 banzuke, torikumi, rikishi, gyoji, and yobidashi data from the public o-sumo JSON API (https://osada.us/api/v1/*.json).',
     url: 'https://osada.us/.well-known/agent-skills/osumo-content/SKILL.md',
   },
   {
@@ -36,7 +36,7 @@ export const SKILL_MANIFEST: ReadonlyArray<Omit<AgentSkillEntry, 'digest'> & { p
     name: 'osumo-discovery',
     type: 'skill-md',
     description:
-      'Locate the right page on https://osada.us/ for a given basho (YYYYMM), torikumi day (YYYYMMDD), rikishi (id or shikona), kimarite, or analytics view.',
+      'Locate the right page on https://osada.us/ for a given basho (YYYYMM), torikumi day (YYYYMMDD), rikishi (id or shikona), gyoji or yobidashi (id), kimarite, or analytics view.',
     url: 'https://osada.us/.well-known/agent-skills/osumo-discovery/SKILL.md',
   },
 ];

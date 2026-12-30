@@ -34,8 +34,9 @@
 - `updatedAt: YYYY-MM-DD`
 - `resultUpdatedAt: YYYY-MM-DD`
 - `scheduleUpdatedAt: YYYY-MM-DD`
-- `today: { makuuchi: DivisionCard, juryo: DivisionCard }`
-- `tomorrow: { makuuchi: DivisionCard, juryo: DivisionCard }`
+- `today: { makuuchi: DivisionCard, juryo: DivisionCard } | null`
+- `tomorrow: { makuuchi: DivisionCard, juryo: DivisionCard } | null`
+  - `null` before opening day or when there is no bout day
 - `resultDays: DayArchive[]`
 - `scheduleDays: DayArchive[]`
 
@@ -43,7 +44,7 @@
 
 - `day: number`
 - `dayName: string`
-- `dayHead: string`
+- `dayHead: string` (e.g. `"初日： 2027年1月10日(日)"`; Gregorian year)
 - `division: string`
 - `matches: Match[]`
 
@@ -51,8 +52,11 @@
 
 - `division: string`
 - `boutNo: number`
-- `eastName/eastYomi/eastEnglish/eastRank/eastProfileUrl`
-- `westName/westYomi/westEnglish/westRank/westProfileUrl`
+- `eastName/westName: string` (kana shikona, e.g. `"たまわし"`; resolve kanji via profile URL ID + `banzuke.json`)
+- `eastYomi/westYomi: string` (currently empty)
+- `eastEnglish/westEnglish: string` (currently empty)
+- `eastRank/westRank: string` (e.g. `"前頭十六枚目"`; `banzuke.json` uses `"前頭16"`)
+- `eastProfileUrl/westProfileUrl: string`
 - `kimarite: string`
 - `winner: "east" | "west" | null`
 

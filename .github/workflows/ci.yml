@@ -2,9 +2,8 @@ name: Test
 
 # Runs unit, type, blog, and build checks on PRs and protected branch pushes.
 # GitHub blocks `pull_request_target` by default in public repos from 2026-12-02
-# (startup_failure, 0s, no jobs). This file is `ci.yml` so it is a new workflow
-# record; `.github/workflows/test.yml` on main still fires the blocked event
-# until this lands. `automation/data-updates` keeps the data-bot branch green.
+# (startup_failure, 0s, no jobs). `automation/data-updates` keeps the data-bot
+# branch green.
 on:
   pull_request:
   push:

@@ -1,7 +1,7 @@
 {
   "name": "o-sumo",
   "title": "大相撲アーカイブ (o-sumo)",
-  "description": "Grand Sumo banzuke, torikumi results, and rikishi profile data.",
+  "description": "Grand Sumo banzuke, torikumi results, rikishi profiles, and gyoji/yobidashi directory data.",
   "transport": "streamable-http",
   "url": "https://osada.us/mcp",
   "auth": {
@@ -12,6 +12,8 @@
     "get_rikishi_profile",
     "get_banzuke",
     "get_torikumi",
-    "list_basho"
+    "list_basho",
+    "search_officials",
+    "get_official_profile"
   ]
 }

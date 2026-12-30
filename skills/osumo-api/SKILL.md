@@ -35,7 +35,9 @@ const [banzuke, torikumi] = await Promise.all([
 3. `status = "pending"` の日は空状態を表示し、エラー扱いしない
 4. `winner` は `null` の可能性があるため、必ずフォールバック表示を用意する
 5. `resultUpdatedAt` と `scheduleUpdatedAt` は別管理なので、結果と予定の更新日を混同しない
-6. `dayHead` は開催名ではなく `"{N日目}： 令和X年M月D日(曜)"` 形式として扱う
+6. `dayHead` は開催名ではなく `"{日ラベル}： YYYY年M月D日(曜)"` 形式（年は西暦）として扱う
+7. `today` / `tomorrow` は開幕前など該当日がない場合 `null` になる前提で扱う
+8. `matches[].eastName` / `westName` はかな表記。漢字の四股名は `eastProfileUrl` などの ID を `banzuke.json` の `id` と突合して取得する
 
 ## フィールド詳細
 

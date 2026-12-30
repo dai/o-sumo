@@ -3,6 +3,7 @@
  * server-rendered social metadata on named detail pages.
  */
 
+import { ARCHIVE_ROUTE_INDEX } from '../app/lib/archive-route-index.generated';
 import { prefersMarkdown } from '../app/lib/content-negotiation';
 import {
   prepareShareMetadataHeaders,
@@ -12,11 +13,41 @@ import {
 } from '../app/lib/share-meta-response';
 import type { ShareMetaOverride } from '../app/lib/share-meta';
 import { resolvePageMeta, type ImageMeta } from '../app/lib/page-meta';
+import { torikumiArchive, torikumiMonthKey } from '../app/lib/torikumi-data';
 import { applySecurityHeaders } from './lib/security-headers';
 import { buildSeoStaticContainerHtml, type SeoNoscriptContext } from '../app/lib/seo-noscript';
 
 const CRAWLER_USER_AGENT_PATTERN =
   /Cloudflare-AI-Search|Cloudflare-AutoRAG|CloudflareBrowserRenderingCrawler|HeadlessChrome|Googlebot|Bingbot|Slurp|DuckDuckBot|Baiduspider|YandexBot|Applebot|OAI-SearchBot|GPTBot|ChatGPT-User|ClaudeBot|Claude-Web|anthropic-ai|PerplexityBot|Amazonbot|Bytespider|PetalBot|facebookexternalhit|Twitterbot|LinkedInBot|Slackbot|Discordbot|WhatsApp|bot\b|crawler|spider|curl|wget|python-requests|httpie|undici|node-fetch|axios/i;
+
+const VALID_BASHO_MONTH_KEYS = new Set([
+  torikumiMonthKey,
+  ...ARCHIVE_ROUTE_INDEX.map((entry) => entry.monthKey),
+]);
+
+function monthKeyHasDays(monthKey: string, mode: 'result' | 'schedule', pathDate?: string): boolean {
+  if (monthKey === torikumiMonthKey) {
+    const days = mode === 'result' ? torikumiArchive.resultDays : torikumiArchive.scheduleDays;
+    if (!days) return false;
+    return pathDate ? days.some((day) => day.pathDate === pathDate) : days.length > 0;
+  }
+  const entry = ARCHIVE_ROUTE_INDEX.find((item) => item.monthKey === monthKey);
+  if (!entry) return false;
+  const days = mode === 'result' ? entry.resultDays : entry.scheduleDays;
+  return pathDate ? days.some((day) => day.pathDate === pathDate) : days.length > 0;
+}
+
+/** Returns true when a basho/day slug names a published or current month/day. */
+function isKnownBashoSlug(pathname: string): boolean {
+  const monthMatch = pathname.match(/^\/(\d{6})-(?:banzuke|banduke|o-sumo|torikumi|yotei)\/?$/);
+  if (monthMatch) return VALID_BASHO_MONTH_KEYS.has(monthMatch[1]);
+  const dayMatch = pathname.match(/^\/(\d{8})-(torikumi|yotei)\/?$/);
+  if (dayMatch) {
+    const mode = dayMatch[2] === 'torikumi' ? 'result' : 'schedule';
+    return monthKeyHasDays(dayMatch[1].slice(0, 6), mode, dayMatch[1]);
+  }
+  return true;
+}
 
 /**
  * Headers that mark a request as a crawler regardless of User-Agent.
@@ -339,6 +370,11 @@ export const onRequest = async (context: any): Promise<Response> => {
         'Cache-Control': 'public, max-age=3600',
       },
     });
+  }
+
+  // Unknown basho or day slugs → 404 instead of a soft-404 SPA shell.
+  if (!isKnownBashoSlug(pathname)) {
+    return buildErrorResponse(context, requestUrl, 404, 'Not Found');
   }
 
   // Invalid rikushi ID → 404.

@@ -1,7 +1,7 @@
 ---
 name: osumo-discovery
 type: skill-md
-description: Locate the right page on https://osada.us/ for a given basho (YYYYMM), torikumi day (YYYYMMDD), rikishi (id or shikona), kimarite, or analytics view.
+description: Locate the right page on https://osada.us/ for a given basho (YYYYMM), torikumi day (YYYYMMDD), rikishi (id or shikona), gyoji or yobidashi (id), kimarite, or analytics view.
 ---
 
 # o-sumo Site Discovery Skill
@@ -10,6 +10,7 @@ description: Locate the right page on https://osada.us/ for a given basho (YYYYM
 
 - 「2026 年 7 月場所の番付ページ」のような **人間向け URL** を見つけたい
 - 力士名（例: 「照ノ富士」）から **プロフィールページ** を特定したい
+- 行司・呼出の ID から **プロフィールページ** を特定したい
 - 「決まり手」「分析」など **機能別ページ** の URL を解決したい
 - サイトマップ (`/sitemap.xml`) から **クロール可能なページ一覧** を取得したい
 
@@ -34,6 +35,10 @@ description: Locate the right page on https://osada.us/ for a given basho (YYYYM
 | 日別 取組結果 | `https://osada.us/{YYYYMMDD}-torikumi/` |
 | 日別 取組予定 | `https://osada.us/{YYYYMMDD}-yotei/` |
 | 力士プロフィール | `https://osada.us/rikishi/{id}/` |
+| 行司一覧 | `https://osada.us/gyoji/` |
+| 行司プロフィール | `https://osada.us/gyoji/{id}/` |
+| 呼出一覧 | `https://osada.us/yobidashi/` |
+| 呼出プロフィール | `https://osada.us/yobidashi/{id}/` |
 
 ## 解決アルゴリズム
 
@@ -42,6 +47,8 @@ type Target =
   | { kind: 'basho'; monthKey: string; view: 'banzuke' | 'result' | 'schedule' }
   | { kind: 'day'; pathDate: string; view: 'result' | 'schedule' }
   | { kind: 'rikishi'; id: number }
+  | { kind: 'gyoji'; id: number }
+  | { kind: 'yobidashi'; id: number }
   | { kind: 'kimarite' }
   | { kind: 'analytics' };
 
@@ -59,6 +66,10 @@ function resolve(target: Target): string {
       }/`;
     case 'rikishi':
       return `${base}/rikishi/${target.id}/`;
+    case 'gyoji':
+      return `${base}/gyoji/${target.id}/`;
+    case 'yobidashi':
+      return `${base}/yobidashi/${target.id}/`;
     case 'kimarite':
       return `${base}/kimarite/`;
     case 'analytics':
@@ -74,7 +85,7 @@ function resolve(target: Target): string {
 3. **対応月を固定しない**。過去場所は `/sitemap.xml` または `/archives/` に存在するURLから選ぶ。現在の JSON API を過去場所のデータとして扱わない。
 4. **日別ページ** は API の `pathDate` をそのまま使う。予定は `scheduleDays` → `yotei`、結果は `resultDays` → `torikumi`。`pending` は未掲載であり、取組なしや休場を意味しない。
 5. 「今日」「昨日」は **Asia/Tokyo（JST）** の日付と `isoDate` を照合する。「千秋楽」は対象配列の `day` が最大の項目を選ぶ。該当日がなければ別の日を今日として返さない。
-6. **力士 ID** は正の整数。四股名から探すときは `/api/v1/rikishi.json` の一覧で ID を解決し、`/rikishi/{id}/` を作る。
+6. **力士 ID** は正の整数。四股名から探すときは `/api/v1/rikishi.json` の一覧で ID を解決し、`/rikishi/{id}/` を作る。行司・呼出も同様に `/api/v1/gyoji.json` / `/api/v1/yobidashi.json` の `officials[].id` で解決し、種別ごとに `/gyoji/{id}/` または `/yobidashi/{id}/` を作る。数値 ID は種別をまたいで共有されない。
 7. ページURLには **トレイリングスラッシュ** を含める。返す前にサイトマップ・APIの日付と整合することを確認する。HTTP 200 だけではSPAのフォールバックと区別できないため、本文の日付・タイトルも確認する。
 8. データそのものを求められたら、まず **公開 JSON API** を使う。出典URLと、結果は `resultUpdatedAt`、予定は `scheduleUpdatedAt` を併記する。
 
@@ -83,7 +94,8 @@ function resolve(target: Target): string {
 - トレイリングスラッシュを忘れて 301 リダイレクトを踏む
 - 月キーと年/月の表記を混同する（例: `2026/07` は無効）
 - 取組予定 (`yotei`) と取組結果 (`torikumi`) を取り違える
-- 力士 ID ではなく四股名で URL を作ろうとする（ID でなければならない）
+- 力士・行司・呼出の ID ではなく名前で URL を作ろうとする（ID でなければならない）
+- 行司と呼出で同じ数値 ID を同じ種別として扱う
 
 ## Markdown ネゴシエーション
 

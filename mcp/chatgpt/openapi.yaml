@@ -18,6 +18,8 @@ paths:
         - "get_banzuke": Retrieve banzuke rankings (e.g. {"monthKey": "202609"} or empty arguments for current).
         - "get_torikumi": Retrieve match results or schedule (e.g. {"pathDate": "20260927", "mode": "result"}).
         - "list_basho": List available tournaments and archives (empty arguments).
+        - "search_officials": Search gyoji and yobidashi by name, reading, real name, rank, affiliation, or former name (e.g. {"query": "木村"} or {"kind": "gyoji"}).
+        - "get_official_profile": Retrieve a gyoji or yobidashi profile by kind and numeric ID (e.g. {"kind": "gyoji", "id": 1986}).
       parameters:
         - name: Accept
           in: header
@@ -63,16 +65,18 @@ paths:
                         - get_banzuke
                         - get_torikumi
                         - list_basho
+                        - search_officials
+                        - get_official_profile
                     arguments:
                       type: object
                       description: Tool arguments map
                       properties:
                         query:
                           type: string
-                          description: Rikishi shikona or reading for search_rikishi
+                          description: Rikishi shikona or reading for search_rikishi; name, reading, real name, rank, affiliation, or former name for search_officials (optional for search_officials)
                         id:
                           type: integer
-                          description: Rikishi numeric ID for get_rikishi_profile
+                          description: Numeric ID for get_rikishi_profile or get_official_profile
                         monthKey:
                           type: string
                           description: Basho month key YYYYMM for get_banzuke
@@ -83,6 +87,10 @@ paths:
                           type: string
                           enum: ["result", "schedule"]
                           description: Bout mode for get_torikumi
+                        kind:
+                          type: string
+                          enum: ["gyoji", "yobidashi", "all"]
+                          description: Official profile kind for search_officials (optional) or get_official_profile (required)
       responses:
         '200':
           description: Tool execution response
