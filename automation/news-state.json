@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "latestGood": {
-    "updatedAt": "2026-12-30T00:29:39.011480+00:00",
+    "updatedAt": "2026-12-30T10:13:10.856897+00:00",
     "sources": [
       {
         "id": "sumo-association",
@@ -18,6 +18,33 @@
     ],
     "items": [
       {
+        "id": "dmenu-docomo-hochi-20261230-OHT1T51121",
+        "title": "東前頭筆頭の藤凌駕が２６年稽古納め　今年の漢字は「飛躍」　「人生が変わった」取組も明かす",
+        "url": "https://topics.smt.docomo.ne.jp/article/hochi/sports/hochi-20261230-OHT1T51121",
+        "publishedAt": "2026-12-30",
+        "publishedAtRaw": "スポーツ報知　12月30日 16時55分",
+        "sourceId": "dmenu-docomo",
+        "sourceLabel": "dmenuスポーツ"
+      },
+      {
+        "id": "dmenu-docomo-jiji-202612300094830260",
+        "title": "汗を流した藤ノ川",
+        "url": "https://topics.smt.docomo.ne.jp/article/jiji/sports/jiji-202612300094830260",
+        "publishedAt": "2026-12-30",
+        "publishedAtRaw": "時事通信　12月30日 15時28分",
+        "sourceId": "dmenu-docomo",
+        "sourceLabel": "dmenuスポーツ"
+      },
+      {
+        "id": "dmenu-docomo-jiji-2026123000590",
+        "title": "藤ノ川、躍進の一年＝大相撲",
+        "url": "https://topics.smt.docomo.ne.jp/article/jiji/sports/jiji-2026123000590",
+        "publishedAt": "2026-12-30",
+        "publishedAtRaw": "時事通信　12月30日 15時24分",
+        "sourceId": "dmenu-docomo",
+        "sourceLabel": "dmenuスポーツ"
+      },
+      {
         "id": "dmenu-docomo-tokyosports-414217",
         "title": "【大相撲】炎鵬が歩んだ奇跡の復活劇　幕内復帰も射程圏「今日の自分より強くなれるように」",
         "url": "https://topics.smt.docomo.ne.jp/article/tokyosports/sports/tokyosports-414217",
@@ -32,33 +59,6 @@
         "url": "https://topics.smt.docomo.ne.jp/article/tbs/sports/tbs-3185233",
         "publishedAt": "2026-12-30",
         "publishedAtRaw": "TBS NEWS DIG　12月30日 6時00分",
-        "sourceId": "dmenu-docomo",
-        "sourceLabel": "dmenuスポーツ"
-      },
-      {
-        "id": "dmenu-docomo-sponichi-spngoo-20261230-0081",
-        "title": "大の里　来年は皆勤宣言「一年通して元気な姿をファンの皆さんに届けることが一番」",
-        "url": "https://topics.smt.docomo.ne.jp/article/sponichi/sports/sponichi-spngoo-20261230-0081",
-        "publishedAt": "2026-12-30",
-        "publishedAtRaw": "スポニチアネックス　12月30日 5時19分",
-        "sourceId": "dmenu-docomo",
-        "sourceLabel": "dmenuスポーツ"
-      },
-      {
-        "id": "dmenu-docomo-kyodo_nor-2026122901000724",
-        "title": "大の里「横綱で成長した1年」　年内の稽古終了、漂う充実感",
-        "url": "https://topics.smt.docomo.ne.jp/article/kyodo_nor/sports/kyodo_nor-2026122901000724",
-        "publishedAt": "2026-12-29",
-        "publishedAtRaw": "共同通信　12月29日 17時45分",
-        "sourceId": "dmenu-docomo",
-        "sourceLabel": "dmenuスポーツ"
-      },
-      {
-        "id": "dmenu-docomo-jiji-202612290094819728",
-        "title": "朝乃山「より良い年に」",
-        "url": "https://topics.smt.docomo.ne.jp/article/jiji/sports/jiji-202612290094819728",
-        "publishedAt": "2026-12-29",
-        "publishedAtRaw": "時事通信　12月29日 17時03分",
         "sourceId": "dmenu-docomo",
         "sourceLabel": "dmenuスポーツ"
       },
@@ -92,8 +92,8 @@
     ],
     "lastFailureStreak": 0
   },
-  "lastAttemptAt": "2026-12-30T00:29:39.019717+00:00",
-  "lastSuccessAt": "2026-12-30T00:29:39.011480+00:00",
+  "lastAttemptAt": "2026-12-30T10:13:10.867440+00:00",
+  "lastSuccessAt": "2026-12-30T10:13:10.856897+00:00",
   "consecutiveFailures": 0,
   "processedRuns": {
     "35048162526": {
@@ -1447,9 +1447,13 @@
     "52646160377": {
       "attemptedAt": "2026-12-30T00:29:39.019717+00:00",
       "outcome": "success"
+    },
+    "52728452050": {
+      "attemptedAt": "2026-12-30T10:13:10.867440+00:00",
+      "outcome": "success"
     }
   },
-  "lastRunId": "52646160377",
+  "lastRunId": "52728452050",
   "lastPublishedDate": "2026-12-29",
   "lastPublishedSha": "55afef84019d5f559bf2d44d52ecc6dccdd68b77",
   "initializedAt": "2026-09-16T02:29:25.410449+00:00"
