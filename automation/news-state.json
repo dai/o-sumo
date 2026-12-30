@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "latestGood": {
-    "updatedAt": "2026-12-29T10:13:41.894357+00:00",
+    "updatedAt": "2026-12-30T00:29:39.011480+00:00",
     "sources": [
       {
         "id": "sumo-association",
@@ -18,6 +18,33 @@
     ],
     "items": [
       {
+        "id": "dmenu-docomo-tokyosports-414217",
+        "title": "【大相撲】炎鵬が歩んだ奇跡の復活劇　幕内復帰も射程圏「今日の自分より強くなれるように」",
+        "url": "https://topics.smt.docomo.ne.jp/article/tokyosports/sports/tokyosports-414217",
+        "publishedAt": "2026-12-30",
+        "publishedAtRaw": "東スポWEB　12月30日 6時00分",
+        "sourceId": "dmenu-docomo",
+        "sourceLabel": "dmenuスポーツ"
+      },
+      {
+        "id": "dmenu-docomo-tbs-3185233",
+        "title": "【大相撲】大関霧島を追い詰めた軽量125kgの藤ノ川　大型化と稽古量減少が叫ばれる角界で、1分超の激闘が証明した鍛錬の成果",
+        "url": "https://topics.smt.docomo.ne.jp/article/tbs/sports/tbs-3185233",
+        "publishedAt": "2026-12-30",
+        "publishedAtRaw": "TBS NEWS DIG　12月30日 6時00分",
+        "sourceId": "dmenu-docomo",
+        "sourceLabel": "dmenuスポーツ"
+      },
+      {
+        "id": "dmenu-docomo-sponichi-spngoo-20261230-0081",
+        "title": "大の里　来年は皆勤宣言「一年通して元気な姿をファンの皆さんに届けることが一番」",
+        "url": "https://topics.smt.docomo.ne.jp/article/sponichi/sports/sponichi-spngoo-20261230-0081",
+        "publishedAt": "2026-12-30",
+        "publishedAtRaw": "スポニチアネックス　12月30日 5時19分",
+        "sourceId": "dmenu-docomo",
+        "sourceLabel": "dmenuスポーツ"
+      },
+      {
         "id": "dmenu-docomo-kyodo_nor-2026122901000724",
         "title": "大の里「横綱で成長した1年」　年内の稽古終了、漂う充実感",
         "url": "https://topics.smt.docomo.ne.jp/article/kyodo_nor/sports/kyodo_nor-2026122901000724",
@@ -32,33 +59,6 @@
         "url": "https://topics.smt.docomo.ne.jp/article/jiji/sports/jiji-202612290094819728",
         "publishedAt": "2026-12-29",
         "publishedAtRaw": "時事通信　12月29日 17時03分",
-        "sourceId": "dmenu-docomo",
-        "sourceLabel": "dmenuスポーツ"
-      },
-      {
-        "id": "dmenu-docomo-sponichi-spngoo-20261229-0189",
-        "title": "横綱・大の里「一年通して元気な姿を大相撲ファンの皆さんに…」　来年は皆勤必ず　幕下以下の力士と12番",
-        "url": "https://topics.smt.docomo.ne.jp/article/sponichi/sports/sponichi-spngoo-20261229-0189",
-        "publishedAt": "2026-12-29",
-        "publishedAtRaw": "スポニチアネックス　12月29日 15時44分",
-        "sourceId": "dmenu-docomo",
-        "sourceLabel": "dmenuスポーツ"
-      },
-      {
-        "id": "dmenu-docomo-hochi-20261229-OHT1T51127",
-        "title": "新十両の大碇　２６年を振り返り「だいぶ力が付いたと思う」　２７年の目標は新入幕「兄は４場所で上がっているので、それより早く」",
-        "url": "https://topics.smt.docomo.ne.jp/article/hochi/sports/hochi-20261229-OHT1T51127",
-        "publishedAt": "2026-12-29",
-        "publishedAtRaw": "スポーツ報知　12月29日 15時19分",
-        "sourceId": "dmenu-docomo",
-        "sourceLabel": "dmenuスポーツ"
-      },
-      {
-        "id": "dmenu-docomo-hochi-20261229-OHT1T51055",
-        "title": "小結・藤ノ川が大碇らと１３番を取って１２勝「いい感じ」　２７年の目標は「まずは三役定着」",
-        "url": "https://topics.smt.docomo.ne.jp/article/hochi/sports/hochi-20261229-OHT1T51055",
-        "publishedAt": "2026-12-29",
-        "publishedAtRaw": "スポーツ報知　12月29日 12時36分",
         "sourceId": "dmenu-docomo",
         "sourceLabel": "dmenuスポーツ"
       },
@@ -92,8 +92,8 @@
     ],
     "lastFailureStreak": 0
   },
-  "lastAttemptAt": "2026-12-29T10:13:41.904855+00:00",
-  "lastSuccessAt": "2026-12-29T10:13:41.894357+00:00",
+  "lastAttemptAt": "2026-12-30T00:29:39.019717+00:00",
+  "lastSuccessAt": "2026-12-30T00:29:39.011480+00:00",
   "consecutiveFailures": 0,
   "processedRuns": {
     "35048162526": {
@@ -1443,9 +1443,13 @@
     "52498646222": {
       "attemptedAt": "2026-12-29T10:13:41.904855+00:00",
       "outcome": "success"
+    },
+    "52646160377": {
+      "attemptedAt": "2026-12-30T00:29:39.019717+00:00",
+      "outcome": "success"
     }
   },
-  "lastRunId": "52498646222",
+  "lastRunId": "52646160377",
   "lastPublishedDate": "2026-12-29",
   "lastPublishedSha": "55afef84019d5f559bf2d44d52ecc6dccdd68b77",
   "initializedAt": "2026-09-16T02:29:25.410449+00:00"
