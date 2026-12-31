@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "latestGood": {
-    "updatedAt": "2026-12-31T00:29:01.815110+00:00",
+    "updatedAt": "2026-12-31T10:13:29.148518+00:00",
     "sources": [
       {
         "id": "sumo-association",
@@ -18,47 +18,47 @@
     ],
     "items": [
       {
-        "id": "dmenu-docomo-tokyosports-414219",
-        "title": "【大相撲】若隆景　力士生命の危機を克服…兄・若元春に対する感謝の思い「気遣ってもらった」",
-        "url": "https://topics.smt.docomo.ne.jp/article/tokyosports/sports/tokyosports-414219",
+        "id": "dmenu-docomo-20261231083",
+        "title": "スダリオ剛が涙の１回ＴＫＯ勝ち！“怪物”エドポロキングとの壮絶打撃戦、劇的逆転で制す　ヘビー級初代王者に「諦めずに立ち向かえば勝てるっていうところをみせられてよかった」",
+        "url": "https://topics.smt.docomo.ne.jp/article/dailysports/sports/20261231083",
         "publishedAt": "2026-12-31",
-        "publishedAtRaw": "東スポWEB　12月31日 6時00分",
+        "publishedAtRaw": "デイリースポーツ　12月31日 18時24分",
         "sourceId": "dmenu-docomo",
         "sourceLabel": "dmenuスポーツ"
       },
       {
-        "id": "dmenu-docomo-hochi-20261230-OHT1T51121",
-        "title": "東前頭筆頭の藤凌駕が２６年稽古納め　今年の漢字は「飛躍」　「人生が変わった」取組も明かす",
-        "url": "https://topics.smt.docomo.ne.jp/article/hochi/sports/hochi-20261230-OHT1T51121",
-        "publishedAt": "2026-12-30",
-        "publishedAtRaw": "スポーツ報知　12月30日 16時55分",
+        "id": "dmenu-docomo-sponichi-spngoo-20261231-0269",
+        "title": "【RIZIN】スダリオ剛が涙のヘビー級日本一！「諦めずにここまで…」　無敗のエドポロに衝撃TKO勝利",
+        "url": "https://topics.smt.docomo.ne.jp/article/sponichi/sports/sponichi-spngoo-20261231-0269",
+        "publishedAt": "2026-12-31",
+        "publishedAtRaw": "スポニチアネックス　12月31日 18時23分",
         "sourceId": "dmenu-docomo",
         "sourceLabel": "dmenuスポーツ"
       },
       {
-        "id": "dmenu-docomo-jiji-202612300094830260",
-        "title": "汗を流した藤ノ川",
-        "url": "https://topics.smt.docomo.ne.jp/article/jiji/sports/jiji-202612300094830260",
-        "publishedAt": "2026-12-30",
-        "publishedAtRaw": "時事通信　12月30日 15時28分",
+        "id": "dmenu-docomo-f-bt-tp1-261231-202612310001280",
+        "title": "元横綱貴乃花、サングラス姿で愛犬と「散歩納め」ワイルドな装いで年末のあいさつ",
+        "url": "https://topics.smt.docomo.ne.jp/article/nikkansports/sports/f-bt-tp1-261231-202612310001280",
+        "publishedAt": "2026-12-31",
+        "publishedAtRaw": "日刊スポーツ　12月31日 17時11分",
         "sourceId": "dmenu-docomo",
         "sourceLabel": "dmenuスポーツ"
       },
       {
-        "id": "dmenu-docomo-jiji-2026123000590",
-        "title": "藤ノ川、躍進の一年＝大相撲",
-        "url": "https://topics.smt.docomo.ne.jp/article/jiji/sports/jiji-2026123000590",
-        "publishedAt": "2026-12-30",
-        "publishedAtRaw": "時事通信　12月30日 15時24分",
+        "id": "dmenu-docomo-sanspo-_sports_sumo_I4UFXDMRBBJNTM7SSZE3AMZJRM",
+        "title": "大相撲コラム　朝白龍が自己最高位で初場所へ　モンゴル出身で英語が堪能　豊昇龍との対戦を心待ち",
+        "url": "https://topics.smt.docomo.ne.jp/article/sanspo/sports/sanspo-_sports_sumo_I4UFXDMRBBJNTM7SSZE3AMZJRM",
+        "publishedAt": "2026-12-31",
+        "publishedAtRaw": "SANSPO　12月31日 17時00分",
         "sourceId": "dmenu-docomo",
         "sourceLabel": "dmenuスポーツ"
       },
       {
-        "id": "dmenu-docomo-tokyosports-414217",
-        "title": "【大相撲】炎鵬が歩んだ奇跡の復活劇　幕内復帰も射程圏「今日の自分より強くなれるように」",
-        "url": "https://topics.smt.docomo.ne.jp/article/tokyosports/sports/tokyosports-414217",
-        "publishedAt": "2026-12-30",
-        "publishedAtRaw": "東スポWEB　12月30日 6時00分",
+        "id": "dmenu-docomo-20261231062",
+        "title": "大みそかに稽古納めの琴桜「辛抱できた。来年を飛躍の年に」ブレずに横綱狙う【大相撲】",
+        "url": "https://topics.smt.docomo.ne.jp/article/dailysports/sports/20261231062",
+        "publishedAt": "2026-12-31",
+        "publishedAtRaw": "デイリースポーツ　12月31日 15時47分",
         "sourceId": "dmenu-docomo",
         "sourceLabel": "dmenuスポーツ"
       },
@@ -92,8 +92,8 @@
     ],
     "lastFailureStreak": 0
   },
-  "lastAttemptAt": "2026-12-31T00:29:01.825850+00:00",
-  "lastSuccessAt": "2026-12-31T00:29:01.815110+00:00",
+  "lastAttemptAt": "2026-12-31T10:13:29.158445+00:00",
+  "lastSuccessAt": "2026-12-31T10:13:29.148518+00:00",
   "consecutiveFailures": 0,
   "processedRuns": {
     "35048162526": {
@@ -1455,9 +1455,13 @@
     "52870665423": {
       "attemptedAt": "2026-12-31T00:29:01.825850+00:00",
       "outcome": "success"
+    },
+    "52945954478": {
+      "attemptedAt": "2026-12-31T10:13:29.158445+00:00",
+      "outcome": "success"
     }
   },
-  "lastRunId": "52870665423",
+  "lastRunId": "52945954478",
   "lastPublishedDate": "2026-12-30",
   "lastPublishedSha": "2df584f5b837cc416d804d378165f0b4603f6284",
   "initializedAt": "2026-09-16T02:29:25.410449+00:00"
