@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "latestGood": {
-    "updatedAt": "2027-01-01T00:33:12.729004+00:00",
+    "updatedAt": "2027-01-01T10:13:02.410032+00:00",
     "sources": [
       {
         "id": "sumo-association",
@@ -17,6 +17,15 @@
       }
     ],
     "items": [
+      {
+        "id": "dmenu-docomo-nikkangendai-1274425",
+        "title": "高見盛はハワイで珍行動連発！ 金髪美女に囲まれご満悦、ウクレレを手に取って…【海外興行「裸の大使」裏話】#1",
+        "url": "https://topics.smt.docomo.ne.jp/article/nikkangendai/sports/nikkangendai-1274425",
+        "publishedAt": "2027-01-01",
+        "publishedAtRaw": "日刊ゲンダイDIGITAL　1月1日 11時04分",
+        "sourceId": "dmenu-docomo",
+        "sourceLabel": "dmenuスポーツ"
+      },
       {
         "id": "dmenu-docomo-tokyosports-414239",
         "title": "【大相撲】豊昇龍は威信回復なるか　立浪親方が吐露した師匠の気苦労「このところずっと…」",
@@ -54,15 +63,6 @@
         "sourceLabel": "dmenuスポーツ"
       },
       {
-        "id": "dmenu-docomo-chuspo-1360469",
-        "title": "【RIZIN】「俺が負けると言った奴全員くたばれ！」元十両・貴ノ富士のスダリオ剛、無敗のエドポロキングに1回4分14秒豪快KO勝利でうっぷん爆発",
-        "url": "https://topics.smt.docomo.ne.jp/article/chuspo/sports/chuspo-1360469",
-        "publishedAt": "2026-12-31",
-        "publishedAtRaw": "中日スポーツ　12月31日 19時20分",
-        "sourceId": "dmenu-docomo",
-        "sourceLabel": "dmenuスポーツ"
-      },
-      {
         "id": "sumo-association-771",
         "title": "「大相撲展」開催に関するお知らせ",
         "url": "https://www.sumo.or.jp/IrohaKyokaiInformation/detail?id=771",
@@ -92,8 +92,8 @@
     ],
     "lastFailureStreak": 0
   },
-  "lastAttemptAt": "2027-01-01T00:33:12.741372+00:00",
-  "lastSuccessAt": "2027-01-01T00:33:12.729004+00:00",
+  "lastAttemptAt": "2027-01-01T10:13:02.420999+00:00",
+  "lastSuccessAt": "2027-01-01T10:13:02.410032+00:00",
   "consecutiveFailures": 0,
   "processedRuns": {
     "35048162526": {
@@ -1463,9 +1463,13 @@
     "53062826617": {
       "attemptedAt": "2027-01-01T00:33:12.741372+00:00",
       "outcome": "success"
+    },
+    "53124030946": {
+      "attemptedAt": "2027-01-01T10:13:02.420999+00:00",
+      "outcome": "success"
     }
   },
-  "lastRunId": "53062826617",
+  "lastRunId": "53124030946",
   "lastPublishedDate": "2026-12-31",
   "lastPublishedSha": "17562b5b9dd4286bc743cb349c41705b5195d697",
   "initializedAt": "2026-09-16T02:29:25.410449+00:00"
