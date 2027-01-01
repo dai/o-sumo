@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "latestGood": {
-    "updatedAt": "2026-12-31T10:13:29.148518+00:00",
+    "updatedAt": "2027-01-01T00:33:12.729004+00:00",
     "sources": [
       {
         "id": "sumo-association",
@@ -18,47 +18,47 @@
     ],
     "items": [
       {
-        "id": "dmenu-docomo-20261231083",
-        "title": "スダリオ剛が涙の１回ＴＫＯ勝ち！“怪物”エドポロキングとの壮絶打撃戦、劇的逆転で制す　ヘビー級初代王者に「諦めずに立ち向かえば勝てるっていうところをみせられてよかった」",
-        "url": "https://topics.smt.docomo.ne.jp/article/dailysports/sports/20261231083",
-        "publishedAt": "2026-12-31",
-        "publishedAtRaw": "デイリースポーツ　12月31日 18時24分",
+        "id": "dmenu-docomo-tokyosports-414239",
+        "title": "【大相撲】豊昇龍は威信回復なるか　立浪親方が吐露した師匠の気苦労「このところずっと…」",
+        "url": "https://topics.smt.docomo.ne.jp/article/tokyosports/sports/tokyosports-414239",
+        "publishedAt": "2027-01-01",
+        "publishedAtRaw": "東スポWEB　1月1日 6時00分",
         "sourceId": "dmenu-docomo",
         "sourceLabel": "dmenuスポーツ"
       },
       {
-        "id": "dmenu-docomo-sponichi-spngoo-20261231-0269",
-        "title": "【RIZIN】スダリオ剛が涙のヘビー級日本一！「諦めずにここまで…」　無敗のエドポロに衝撃TKO勝利",
-        "url": "https://topics.smt.docomo.ne.jp/article/sponichi/sports/sponichi-spngoo-20261231-0269",
-        "publishedAt": "2026-12-31",
-        "publishedAtRaw": "スポニチアネックス　12月31日 18時23分",
+        "id": "dmenu-docomo-sponichi-spngoo-20270101-0114",
+        "title": "大関・琴桜　2027年は「飛躍の年にできれば」　10日初日　大相撲初場所",
+        "url": "https://topics.smt.docomo.ne.jp/article/sponichi/sports/sponichi-spngoo-20270101-0114",
+        "publishedAt": "2027-01-01",
+        "publishedAtRaw": "スポニチアネックス　1月1日 5時27分",
         "sourceId": "dmenu-docomo",
         "sourceLabel": "dmenuスポーツ"
       },
       {
-        "id": "dmenu-docomo-f-bt-tp1-261231-202612310001280",
-        "title": "元横綱貴乃花、サングラス姿で愛犬と「散歩納め」ワイルドな装いで年末のあいさつ",
-        "url": "https://topics.smt.docomo.ne.jp/article/nikkansports/sports/f-bt-tp1-261231-202612310001280",
-        "publishedAt": "2026-12-31",
-        "publishedAtRaw": "日刊スポーツ　12月31日 17時11分",
+        "id": "dmenu-docomo-ans-771823",
+        "title": "「ちょ、山本さんw」　大晦日に公開された大相撲の1枚に笑撃　1人だけ…気づいたファン「笑っちゃった！」",
+        "url": "https://topics.smt.docomo.ne.jp/article/ans/sports/ans-771823",
+        "publishedAt": "2027-01-01",
+        "publishedAtRaw": "THE ANSWER　1月1日 4時43分",
         "sourceId": "dmenu-docomo",
         "sourceLabel": "dmenuスポーツ"
       },
       {
-        "id": "dmenu-docomo-sanspo-_sports_sumo_I4UFXDMRBBJNTM7SSZE3AMZJRM",
-        "title": "大相撲コラム　朝白龍が自己最高位で初場所へ　モンゴル出身で英語が堪能　豊昇龍との対戦を心待ち",
-        "url": "https://topics.smt.docomo.ne.jp/article/sanspo/sports/sanspo-_sports_sumo_I4UFXDMRBBJNTM7SSZE3AMZJRM",
+        "id": "dmenu-docomo-20261231094",
+        "title": "キャリア初黒星のエドポロキング「ボロクソ書かれてると思いますけど」スダリオ剛に１回ＴＫＯ負け「キャリアの差が出た」再戦訴える「次やったら勝てます」",
+        "url": "https://topics.smt.docomo.ne.jp/article/dailysports/sports/20261231094",
         "publishedAt": "2026-12-31",
-        "publishedAtRaw": "SANSPO　12月31日 17時00分",
+        "publishedAtRaw": "デイリースポーツ　12月31日 20時05分",
         "sourceId": "dmenu-docomo",
         "sourceLabel": "dmenuスポーツ"
       },
       {
-        "id": "dmenu-docomo-20261231062",
-        "title": "大みそかに稽古納めの琴桜「辛抱できた。来年を飛躍の年に」ブレずに横綱狙う【大相撲】",
-        "url": "https://topics.smt.docomo.ne.jp/article/dailysports/sports/20261231062",
+        "id": "dmenu-docomo-chuspo-1360469",
+        "title": "【RIZIN】「俺が負けると言った奴全員くたばれ！」元十両・貴ノ富士のスダリオ剛、無敗のエドポロキングに1回4分14秒豪快KO勝利でうっぷん爆発",
+        "url": "https://topics.smt.docomo.ne.jp/article/chuspo/sports/chuspo-1360469",
         "publishedAt": "2026-12-31",
-        "publishedAtRaw": "デイリースポーツ　12月31日 15時47分",
+        "publishedAtRaw": "中日スポーツ　12月31日 19時20分",
         "sourceId": "dmenu-docomo",
         "sourceLabel": "dmenuスポーツ"
       },
@@ -92,8 +92,8 @@
     ],
     "lastFailureStreak": 0
   },
-  "lastAttemptAt": "2026-12-31T10:13:29.158445+00:00",
-  "lastSuccessAt": "2026-12-31T10:13:29.148518+00:00",
+  "lastAttemptAt": "2027-01-01T00:33:12.741372+00:00",
+  "lastSuccessAt": "2027-01-01T00:33:12.729004+00:00",
   "consecutiveFailures": 0,
   "processedRuns": {
     "35048162526": {
@@ -1459,9 +1459,13 @@
     "52945954478": {
       "attemptedAt": "2026-12-31T10:13:29.158445+00:00",
       "outcome": "success"
+    },
+    "53062826617": {
+      "attemptedAt": "2027-01-01T00:33:12.741372+00:00",
+      "outcome": "success"
     }
   },
-  "lastRunId": "52945954478",
+  "lastRunId": "53062826617",
   "lastPublishedDate": "2026-12-31",
   "lastPublishedSha": "17562b5b9dd4286bc743cb349c41705b5195d697",
   "initializedAt": "2026-09-16T02:29:25.410449+00:00"
