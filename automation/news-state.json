@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "latestGood": {
-    "updatedAt": "2027-01-02T00:27:41.257394+00:00",
+    "updatedAt": "2027-01-02T10:11:11.643347+00:00",
     "sources": [
       {
         "id": "sumo-association",
@@ -18,47 +18,47 @@
     ],
     "items": [
       {
-        "id": "dmenu-docomo-nikkangendai-1274425",
-        "title": "高見盛はハワイで珍行動連発！ 金髪美女に囲まれご満悦、ウクレレを手に取って…【海外興行「裸の大使」裏話】#1",
-        "url": "https://topics.smt.docomo.ne.jp/article/nikkangendai/sports/nikkangendai-1274425",
-        "publishedAt": "2027-01-01",
-        "publishedAtRaw": "日刊ゲンダイDIGITAL　1月1日 11時04分",
+        "id": "dmenu-docomo-kyodo_nor-2027010201000789",
+        "title": "横綱大の里「正月気分はない」　新年初稽古、初の3連覇へ",
+        "url": "https://topics.smt.docomo.ne.jp/article/kyodo_nor/sports/kyodo_nor-2027010201000789",
+        "publishedAt": "2027-01-02",
+        "publishedAtRaw": "共同通信　1月2日 18時05分",
         "sourceId": "dmenu-docomo",
         "sourceLabel": "dmenuスポーツ"
       },
       {
-        "id": "dmenu-docomo-tokyosports-414239",
-        "title": "【大相撲】豊昇龍は威信回復なるか　立浪親方が吐露した師匠の気苦労「このところずっと…」",
-        "url": "https://topics.smt.docomo.ne.jp/article/tokyosports/sports/tokyosports-414239",
-        "publishedAt": "2027-01-01",
-        "publishedAtRaw": "東スポWEB　1月1日 6時00分",
+        "id": "dmenu-docomo-kyodo_nor-2027010201000816",
+        "title": "幕下白熊、初場所へ意欲　「今年はけがをせず、健康で」",
+        "url": "https://topics.smt.docomo.ne.jp/article/kyodo_nor/sports/kyodo_nor-2027010201000816",
+        "publishedAt": "2027-01-02",
+        "publishedAtRaw": "共同通信　1月2日 18時03分",
         "sourceId": "dmenu-docomo",
         "sourceLabel": "dmenuスポーツ"
       },
       {
-        "id": "dmenu-docomo-sponichi-spngoo-20270101-0114",
-        "title": "大関・琴桜　2027年は「飛躍の年にできれば」　10日初日　大相撲初場所",
-        "url": "https://topics.smt.docomo.ne.jp/article/sponichi/sports/sponichi-spngoo-20270101-0114",
-        "publishedAt": "2027-01-01",
-        "publishedAtRaw": "スポニチアネックス　1月1日 5時27分",
+        "id": "dmenu-docomo-hochi-20270102-OHT1T51298",
+        "title": "横綱・大の里が新年初稽古「今年はケガなく全場所で優勝に絡む」地元・石川の能登半島地震被災者のためにも雄姿見せること誓う",
+        "url": "https://topics.smt.docomo.ne.jp/article/hochi/sports/hochi-20270102-OHT1T51298",
+        "publishedAt": "2027-01-02",
+        "publishedAtRaw": "スポーツ報知　1月2日 17時47分",
         "sourceId": "dmenu-docomo",
         "sourceLabel": "dmenuスポーツ"
       },
       {
-        "id": "dmenu-docomo-ans-771823",
-        "title": "「ちょ、山本さんw」　大晦日に公開された大相撲の1枚に笑撃　1人だけ…気づいたファン「笑っちゃった！」",
-        "url": "https://topics.smt.docomo.ne.jp/article/ans/sports/ans-771823",
-        "publishedAt": "2027-01-01",
-        "publishedAtRaw": "THE ANSWER　1月1日 4時43分",
+        "id": "dmenu-docomo-sanspo-_sports_sumo_Y7YOMXXV5RCENIJ6SGFO6OVEGU",
+        "title": "横綱大の里が新年最初の稽古「正月気分はほとんどない」　3場所連続優勝狙う初場所へ「基礎基本を怠らずに」",
+        "url": "https://topics.smt.docomo.ne.jp/article/sanspo/sports/sanspo-_sports_sumo_Y7YOMXXV5RCENIJ6SGFO6OVEGU",
+        "publishedAt": "2027-01-02",
+        "publishedAtRaw": "SANSPO　1月2日 17時11分",
         "sourceId": "dmenu-docomo",
         "sourceLabel": "dmenuスポーツ"
       },
       {
-        "id": "dmenu-docomo-20261231094",
-        "title": "キャリア初黒星のエドポロキング「ボロクソ書かれてると思いますけど」スダリオ剛に１回ＴＫＯ負け「キャリアの差が出た」再戦訴える「次やったら勝てます」",
-        "url": "https://topics.smt.docomo.ne.jp/article/dailysports/sports/20261231094",
-        "publishedAt": "2026-12-31",
-        "publishedAtRaw": "デイリースポーツ　12月31日 20時05分",
+        "id": "dmenu-docomo-nikkangendai-1274436",
+        "title": "白鵬から2mも吹っ飛ばされて天地が逆転…ハワイの浜辺で身をもって知った角界の鍛錬のすさまじさ【海外興行「裸の大使」裏話】#2",
+        "url": "https://topics.smt.docomo.ne.jp/article/nikkangendai/sports/nikkangendai-1274436",
+        "publishedAt": "2027-01-02",
+        "publishedAtRaw": "日刊ゲンダイDIGITAL　1月2日 11時02分",
         "sourceId": "dmenu-docomo",
         "sourceLabel": "dmenuスポーツ"
       },
@@ -92,8 +92,8 @@
     ],
     "lastFailureStreak": 0
   },
-  "lastAttemptAt": "2027-01-02T00:27:41.269580+00:00",
-  "lastSuccessAt": "2027-01-02T00:27:41.257394+00:00",
+  "lastAttemptAt": "2027-01-02T10:11:11.653717+00:00",
+  "lastSuccessAt": "2027-01-02T10:11:11.643347+00:00",
   "consecutiveFailures": 0,
   "processedRuns": {
     "35048162526": {
@@ -1471,9 +1471,13 @@
     "53222878488": {
       "attemptedAt": "2027-01-02T00:27:41.269580+00:00",
       "outcome": "success"
+    },
+    "53282864833": {
+      "attemptedAt": "2027-01-02T10:11:11.653717+00:00",
+      "outcome": "success"
     }
   },
-  "lastRunId": "53222878488",
+  "lastRunId": "53282864833",
   "lastPublishedDate": "2027-01-01",
   "lastPublishedSha": "36fbd53358ebbebd1f11a39dde0b92206d760ef2",
   "initializedAt": "2026-09-16T02:29:25.410449+00:00"
